@@ -45,7 +45,7 @@ Priority order (from the project decision): 1 Android app foundation, 2 protocol
 - [x] **3.9** Two-phone BLE connection and HELLO (realme Note 50 and itel A669L). *Validated, both directions.* Evidence: `docs/validation/2026-11-14-realme-note50-itel-a669l-pair/` and `…-message-transfer/`. Session IDs match on both ends.
 - [x] **3.9a** MTU fallback. Missing MTU callback no longer stalls the link. Continues at ATT MTU 23. *Validated by simulation* (realme as client, `requestMtu` skipped). The natural missing-callback case happened once before the fix and did not recur.
 - [x] **3.10** MESSAGE transfer over the established link, both directions, with validation, reverse-direction notification and developer receipt. *Validated, transport level.* Small (21 bytes) and large (900 bytes, fragmented) messages in both roles. Persistence not included. Evidence: `docs/validation/2026-11-14-realme-note50-itel-a669l-message-transfer/`.
-- [ ] **3.11** Fix the open ghost server-side `in:` link timeouts seen on both phones. Investigate whether closing them tears down the shared connection.
+- [ ] **3.11** Fix the open ghost server-side `in:` link timeouts seen on both phones. Investigate whether closing them tears down the shared connection. *Partly addressed:* duplicate incoming links are ignored without `cancelConnection`, HELLO-based identity resolves duplicates, and `OutgoingConnectionPolicy` bounds retries (JVM-tested, physical validation pending). Root cause not closed. See `docs/ADDRESS_ROTATION_AND_IDENTITY.md`.
 - [ ] **3.12** Frame size: the 247-byte cap is verified only for this pair. Test more sizes and devices before making a claim about maximum payload.
 - [ ] **3.11** Nearby Connections as optional transport. Deferred. The PoC in `android-poc/` is reference only.
 - [ ] **3.12** Local Wi-Fi/LAN transport. Deferred.
@@ -61,15 +61,15 @@ Priority order (from the project decision): 1 Android app foundation, 2 protocol
 - [ ] **4.7** Expiry cleanup of a forwarding queue.
 - [ ] **4.9** Diagnostics screen now re-measures capabilities on resume (fixes a stale `Bluetooth turned on: no` after Bluetooth was enabled). Compiles. Forwarding queue does not exist yet. Expired reports show as `Expired` in the UI only.
 - [ ] **4.8** Known UI bug: tapping the "Include my location" text does not toggle the switch. Only the switch control does.
-- [ ] **4.10** Incoming MESSAGE persistence: write validated bodies to Room in one transaction, then send `ACK STORED` (protocol `ACK`, not the developer receipt). Not started. The developer test does not touch Room.
+- [x] **4.10** Incoming MESSAGE persistence: validated bodies written to Room in one transaction, then `ACK STORED` after commit. Compiles. *Validated on physical pairs:* realme-itel (2026-11-14), realme-SEGO and realme-Samsung A21s (2026-11-16), both directions for small and 900-byte messages. Evidence: `docs/validation/`. Rollback without ACK (commit failure) and lost-ACK recovery were validated on realme-itel only.
 
 ## Phase 5: Multi-hop routing (after Phase 4)
 
-- [ ] **5.1** ACK and NACK handling; ACK sent only after commit.
+- [x] **5.1** ACK and NACK handling; ACK sent only after commit. Implemented (`IncomingMessageHandler`, `OutgoingDelivery`). *Validated* on the three physical pairs listed under 4.10.
 - [ ] **5.2** INVENTORY exchange on ESTABLISHED links.
 - [ ] **5.3** Offer loop using `Routing.transferOrder`, with budgets applied only after ACK.
 - [ ] **5.4** Retry policy: 3 attempts, 10 s timeout, 2 s and 4 s backoff.
-- [ ] **5.5** Duplicate handling with `DUPLICATE_STORED`.
+- [x] **5.5** Duplicate handling with `DUPLICATE_STORED`. Implemented. *Validated* after receiver restart on realme-SEGO and realme-Samsung (one row kept).
 - [ ] **5.6** Delivery state updates (`RECEIVED_BY_PEER`, `FORWARDED`, `RECEIVED_BY_GATEWAY`).
 - [ ] **5.7** Three-phone test A to B to C. *Not validated.*
 
@@ -95,6 +95,54 @@ Priority order (from the project decision): 1 Android app foundation, 2 protocol
 
 ## Phase 9: Validation
 
-- [ ] **9.1** Physical matrix: realme Note 50, SEGO Note 70, Samsung Galaxy A21s. Record capabilities, HELLO results and link states.
+- [~] **9.1** Physical matrix: realme Note 50, SEGO Note 70, Samsung Galaxy A21s. *Partly done:* realme-SEGO and realme-Samsung completed both GATT roles with persistence and ACK_STORED; realme-itel completed the failure-injection cases. Pair-level only. Not universal compatibility. Remaining: failure injection and heartbeat stale detection on the SEGO and Samsung pairs.
 - [ ] **9.2** Record evidence under `docs/validation/` with date, device model, OS version and step results.
 - [ ] **9.3** Update the status tables in `docs/AFTERNET_PROTOCOL.md` section 14 and `docs/NETWORKING_ARCHITECTURE.md` section 6 only after the evidence exists.
+
+## Phase 10: Repository and privacy hygiene (2026-11-16)
+- [x] **10.1** Source-control baseline: local commit `84de8be` with app source, protocol, docs and sanitised validation records. Nothing pushed.
+- [x] **10.2** Validation records sanitised before commit. Hardware serials replaced by placeholders, BLE addresses by stable pseudonyms. Unredacted originals and the mapping kept outside the repository.
+- [x] **10.3** Screenshot review: all 15 tracked PNGs checked for personal content. None found. Record in `docs/validation/SCREENSHOT_REVIEW.md`.
+- [x] **10.4** Personal notes file untracked (`git rm --cached`), exact name in `.gitignore`. Local file kept.
+- [x] **10.5** `.gitignore` covers keystores, `.env`, local databases and raw captures.
+- [ ] **10.6** Push to GitHub. *Not done. Requires explicit approval.*
+- [ ] **10.7** Verify the commit author identity against the GitHub account. *Not verified: no network check performed.*
+
+## Phase 11: BLE reliability mitigation (2026-11-16)
+- [x] **11.1** `OutgoingConnectionPolicy` (protocol module): per-address cooldown, exponential backoff after duplicates and failed outgoing handshakes, reset on ESTABLISHED. Nine JVM tests pass, including a 30-minute rotation simulation (7 attempts versus about 90 with cooldown alone).
+- [x] **11.2** `NativeBleTransport` uses the policy. Compiles (`:app:assembleDebug`).
+- [x] **11.3** Scanner watchdog: restart the BLE scan after 5 minutes without any scan result. Compiles. Mitigation for the Realme scanner stall; root cause not known.
+- [ ] **11.4** Physical validation of 11.1 to 11.3 on two or more devices. *Pending.*
+- [x] **11.5** Architecture decision record `docs/adr/0001-advertisement-token.md`. Compares no token, random encounter token, derived token, pairing key and connection-side resolution. Decision: no advertisement change now.
+- [ ] **11.6** Advertisement token: *not approved*. Deferred until the ADR trade-offs are reviewed and a hardware test plan exists.
+
+## Phase 12: Product application (not started)
+- [ ] **12.1** Design system: colour tokens, typography (Manrope, Inter, Roboto Mono bundled locally with licence files), elevation, motion with reduced-motion support.
+- [ ] **12.2** Onboarding screens.
+- [ ] **12.3** Home dashboard using real Room and transport state only.
+- [ ] **12.4** SOS creation flow with local save before transmission and optional location.
+- [ ] **12.5** My reports and received reports, labels derived from delivery state.
+- [ ] **12.6** Incident details.
+- [ ] **12.7** Nearby devices and Relay Mode screen.
+- [ ] **12.8** Settings and privacy screen.
+- [ ] **12.9** Developer diagnostics only in debug builds (release variant excludes test controls).
+- [ ] **12.10** Responsive layouts, light and dark themes, large font scale, TalkBack labels, RTL-ready strings.
+- [ ] **12.11** Lint and Compose UI tests.
+
+## Phase 13: Routing engine (not started; `Routing.kt` holds planning functions only)
+- [ ] **13.1** Persistent forwarding queue.
+- [ ] **13.2** Inventory exchange and missing-message discovery.
+- [ ] **13.3** Bounded replication, expiry, hop limits, priority scheduling.
+- [ ] **13.4** Relay-event history.
+- [ ] **13.5** Three-node software simulation with independent persistent state (A → B → C). Software simulation only; not physical multi-hop.
+
+## Phase 14: Local emergency gateway (not started)
+- [ ] **14.1** FastAPI gateway with SQLite persistence.
+- [ ] **14.2** React and TypeScript dashboard.
+- [ ] **14.3** Gateway receipt shown separately from responder acknowledgement.
+
+## Phase 15: Android release (not started)
+- [ ] **15.1** Release signing with credentials outside Git.
+- [ ] **15.2** Release APK installs and launches without USB debugging.
+- [ ] **15.3** GitHub Actions run from a clean checkout (see 1.5).
+- [ ] **15.4** Installation instructions for ordinary users.
