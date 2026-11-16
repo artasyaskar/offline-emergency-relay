@@ -30,3 +30,6 @@ signing.properties
 *.db-shm
 *.logcat
 continuous-*.txt
+
+# Personal working notes (not a product deliverable). Kept locally, not tracked.
+updated_chatgpt_recommendations.txt
