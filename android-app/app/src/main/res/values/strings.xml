@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AFTERNET</string>
+    <string name="app_description">Offline Emergency Communication Network</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">AFTERNET</string>
+    <string name="onboarding_subtitle">Emergency Communication Without Internet</string>
+    <string name="onboarding_description">Share emergency reports offline. Your SOS are relayed through nearby devices when network unavailable.</string>
+    <string name="onboarding_relay_mode_label">Enable Emergency Relay Mode</string>
+    <string name="onboarding_relay_mode_description">When enabled, your phone helps relay emergency messages from nearby devices.</string>
+    <string name="onboarding_privacy_notice">Your location is never shared without your permission.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_no_sos">No emergency reports yet</string>
+    <string name="dashboard_create_sos">Create SOS</string>
+
+    <!-- SOS Creator -->
+    <string name="sos_creator_title">Create Emergency SOS</string>
+    <string name="sos_category_label">Emergency Type</string>
+    <string name="sos_category_medical">Medical Emergency</string>
+    <string name="sos_category_structural">Structural Damage</string>
+    <string name="sos_category_security">Security Threat</string>
+    <string name="sos_category_utilities">Utilities Problem</string>
+    <string name="sos_category_other">Other</string>
+    <string name="sos_priority_label">Priority</string>
+    <string name="sos_priority_critical">Critical</string>
+    <string name="sos_priority_high">High</string>
+    <string name="sos_priority_medium">Medium</string>
+    <string name="sos_priority_low">Low</string>
+    <string name="sos_priority_routine">Routine</string>
+    <string name="sos_description_label">Description</string>
+    <string name="sos_description_hint">Describe the emergency...</string>
+    <string name="sos_location_label">Include Location</string>
+    <string name="sos_location_requesting">Requesting location...</string>
+    <string name="sos_location_error">Location unavailable</string>
+    <string name="sos_submit">Create SOS</string>
+    <string name="sos_cancel">Cancel</string>
+    <string name="sos_created_success">SOS created and saved locally</string>
+    <string name="sos_validation_error">Please fill all required fields</string>
+
+    <!-- Incident History -->
+    <string name="history_title">Incident History</string>
+    <string name="history_status_saved">Saved Locally</string>
+    <string name="history_status_queued">Queued for Relay</string>
+    <string name="history_status_received">Received by Peer</string>
+    <string name="history_status_responder">Acknowledged by Responder</string>
+    <string name="history_status_expired">Expired</string>
+    <string name="history_status_failed">Failed</string>
+
+    <!-- Nearby Peers -->
+    <string name="peers_title">Nearby Devices</string>
+    <string name="peers_no_devices">No nearby AFTERNET devices detected</string>
+    <string name="peers_connecting">Connecting...</string>
+    <string name="peers_connected">Connected</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_relay_mode">Emergency Relay Mode</string>
+    <string name="settings_relay_active">Relay Active</string>
+    <string name="settings_relay_inactive">Relay Inactive</string>
+    <string name="settings_relay_description">When enabled, your phone will relay emergency messages from nearby devices.</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_allow_location">Allow location sharing in messages</string>
+    <string name="settings_device_info">Device Information</string>
+    <string name="settings_device_id">Device ID</string>
+    <string name="settings_capabilities">Capabilities</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version 0.1.0-alpha</string>
+    <string name="settings_feedback">Send Feedback</string>
+</resources>

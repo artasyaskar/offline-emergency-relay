@@ -1,0 +1,15 @@
+﻿total_rows=12
+prefix=2e750675 rows=1
+  messageId=2e750675-848f-4341-9ed5-785b2061f805 digest=654facc88d7fadca bytes=900 local=0
+prefix=b9fc1441 rows=1
+  messageId=b9fc1441-91a4-4ee3-8601-2f7a7909d04f digest=53bfbc9faf968c9e bytes=21 local=0
+prefix=7c2bc1c4 rows=1
+  messageId=7c2bc1c4-5733-4228-ad74-9006546c6d3c digest=4170b60d3c000c16 bytes=900 local=1
+prefix=29670b53 rows=1
+  messageId=29670b53-db81-4149-bf56-7544dc994cdb digest=b3e1b8df21ed4bfb bytes=21 local=1
+prefix=60c2dd0f rows=1
+  messageId=60c2dd0f-6dd8-4fd1-9680-ccf9ad95a40a digest=8a6d253cadb3f1db bytes=900 local=0
+prefix=d99f3cb7 rows=1
+  messageId=d99f3cb7-cc83-46e1-b820-518d02273a9e digest=ab69c987fced9fd9 bytes=21 local=0
+prefix=97ad37da rows=1
+  messageId=97ad37da-fefb-40d1-8e5f-293ee3f47bf0 digest=1350c86fe49b1268 bytes=900 local=0

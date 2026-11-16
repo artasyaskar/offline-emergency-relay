@@ -1,0 +1,11 @@
+﻿--------- beginning of main
+11-14 18:45:43.036 I/AfternetBle( 4373): AFTERNET advertisement seen: ble-addr-0007 rssi=-50
+11-14 18:45:51.314 I/AfternetDevTest( 4373): OUT SEND_QUEUED msg=32290a65-003d-4a84-a9fd-0c2d94933e85 bytes=21 peer=2c624cab session=dc6f99ef99e0 note=MESSAGE on RX/notify path
+11-14 18:45:51.460 I/AfternetBle( 4373): Received ACK_NACK (109 bytes) on out:ble-addr-0007
+11-14 18:45:51.460 I/AfternetDevTest( 4373): OUT SEND_WRITTEN msg=32290a65-003d-4a84-a9fd-0c2d94933e85 bytes=21 peer=2c624cab session=dc6f99ef99e0 note=all fragments written ok=true
+11-14 18:45:51.466 I/AfternetBle( 4373): Received MESSAGE (368 bytes) on out:ble-addr-0007
+11-14 18:45:51.468 I/AfternetDevTest( 4373): IN ACK_RECEIVED msg=32290a65-003d-4a84-a9fd-0c2d94933e85 bytes=109 peer=2c624cab session=dc6f99ef99e0 note=developer receipt only; not a persistence proof
+11-14 18:45:51.473 I/AfternetDevTest( 4373): IN REPLY_RECEIVED msg=56966c08-5ec5-44f1-a2ca-f0486712ff50 bytes=78 peer=2c624cab session=dc6f99ef99e0 note=reverse-direction MESSAGE
+11-14 18:45:56.122 I/AfternetBle( 4373): AFTERNET advertisement seen: ble-addr-0007 rssi=-50
+
+

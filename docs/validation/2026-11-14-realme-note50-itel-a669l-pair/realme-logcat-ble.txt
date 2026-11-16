@@ -1,0 +1,26 @@
+﻿--------- beginning of main
+11-14 18:25:27.631 I/AfternetBle(12427): Capabilities: BleCapabilities(hasBleFeature=true, adapterPresent=true, bluetoothEnabled=true, canScan=true, canAdvertise=true, canGattServer=true, canGattClient=true, missingPermissions=[])
+11-14 18:25:27.653 I/AfternetBle(12427): GATT server opened; registering AFTERNET service
+11-14 18:25:27.660 I/AfternetBle(12427): GATT server initialized: AFTERNET service registered
+11-14 18:25:27.700 I/AfternetBle(12427): Scanner initialized: filtering on AFTERNET service UUID
+11-14 18:25:27.736 I/AfternetBle(12427): Advertiser initialized: started, service UUID only
+11-14 18:25:56.260 I/AfternetBle(12427): GATT server peer in:ble-addr-0015: status=0 newState=2
+11-14 18:25:57.045 I/AfternetBle(12427): Peer in:ble-addr-0015 subscribed to CONTROL notifications
+11-14 18:25:57.045 I/AfternetBle(12427): Sending HELLO on in:ble-addr-0015
+11-14 18:25:57.079 I/AfternetBle(12427): HELLO send on in:ble-addr-0015 finished ok=true
+11-14 18:25:57.209 I/AfternetBle(12427): Received HELLO (226 bytes) on in:ble-addr-0015
+11-14 18:25:57.227 I/AfternetBle(12427): Link ESTABLISHED: in:ble-addr-0015, protocol v1, peer 37f85c7a
+11-14 18:26:39.199 I/AfternetBle(12427): AFTERNET advertisement seen: ble-addr-0016 rssi=-58
+11-14 18:26:39.199 I/AfternetBle(12427): GATT client initialized: connecting to advertising peer
+11-14 18:26:49.505 I/AfternetBle(12427): GATT server peer in:ble-addr-0016: status=0 newState=2
+11-14 18:26:49.518 I/AfternetBle(12427): GATT client out:ble-addr-0016: status=0 newState=2
+11-14 18:27:04.517 I/AfternetBle(12427): GATT server peer in:ble-addr-0016: status=0 newState=0
+11-14 18:27:04.521 I/AfternetBle(12427): GATT client out:ble-addr-0016: status=22 newState=0
+11-14 18:27:09.229 I/AfternetBle(12427): AFTERNET advertisement seen: ble-addr-0016 rssi=-57
+11-14 18:27:09.229 I/AfternetBle(12427): GATT client initialized: connecting to advertising peer
+11-14 18:27:13.622 I/AfternetBle(12427): GATT server peer in:ble-addr-0016: status=0 newState=2
+11-14 18:27:13.637 I/AfternetBle(12427): GATT client out:ble-addr-0016: status=0 newState=2
+11-14 18:27:28.631 I/AfternetBle(12427): GATT server peer in:ble-addr-0016: status=0 newState=0
+11-14 18:27:28.635 I/AfternetBle(12427): GATT client out:ble-addr-0016: status=22 newState=0
+
+

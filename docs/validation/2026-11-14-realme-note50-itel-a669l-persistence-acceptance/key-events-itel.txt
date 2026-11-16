@@ -1,0 +1,24 @@
+﻿11-14 19:52:24.987 21202 21768 I AfternetBle: Link ESTABLISHED: in:ble-addr-0019, protocol v1, peer 2c624cab, session=059b75d8b0d0
+11-14 19:52:25.147 21202 21768 I AfternetBle: Received MESSAGE (311 bytes) on in:ble-addr-0019
+11-14 19:52:25.202 21202 21220 I AfternetIncoming: PERSISTED 83da0206-9fa0-493d-92f5-c9a50b481856 from 2c624cab session=059b75d8b0d0
+11-14 19:52:25.212 21202 21220 I AfternetIncoming: ACK STORED for 83da0206-9fa0-493d-92f5-c9a50b481856 sent to 2c624cab ok=true
+11-14 19:57:37.060 22208 22208 W AfternetBle: Handshake timed out on in:ble-addr-0019
+11-14 19:57:37.061 22208 22208 I AfternetBle: Closing in:ble-addr-0019 state=CONNECTING closeGatt=true
+11-14 20:49:26.171 32401 32430 W AfternetBle: Duplicate incoming connection from ble-addr-0020 ignored; a link already exists
+11-14 20:49:27.084 32401 32584 I AfternetBle: Link ESTABLISHED: out:ble-addr-0020, protocol v1, peer 2c624cab, session=c5ea342b5816
+11-14 20:56:08.934 32401 32401 I AfternetBle: Closing out:ble-addr-0020 state=ESTABLISHED closeGatt=true
+11-14 21:00:52.134  4752  4763 I AfternetBle: Link ESTABLISHED: in:ble-addr-0021, protocol v1, peer 2c624cab, session=83cd6aa11228
+11-14 21:00:52.299  4752  4763 I AfternetBle: Received MESSAGE (311 bytes) on in:ble-addr-0021
+11-14 21:00:52.355  4752  4772 I AfternetIncoming: PERSISTED 1323ff24-6f97-4d12-9e1a-e6839a4c6adc from 2c624cab session=83cd6aa11228
+11-14 21:00:52.362  4752  4772 I AfternetIncoming: ACK STORED for 1323ff24-6f97-4d12-9e1a-e6839a4c6adc sent to 2c624cab ok=true
+11-14 21:01:59.572  4752  4764 I AfternetBle: Received MESSAGE (311 bytes) on in:ble-addr-0021
+11-14 21:01:59.588  4752  4772 I AfternetIncoming: DUPLICATE 1323ff24-6f97-4d12-9e1a-e6839a4c6adc from 2c624cab: already stored, no new record
+11-14 21:01:59.593  4752  4772 I AfternetIncoming: ACK DUPLICATE_STORED for 1323ff24-6f97-4d12-9e1a-e6839a4c6adc sent to 2c624cab ok=true
+11-14 21:02:45.156  4752  4763 I AfternetBle: Received MESSAGE (1190 bytes) on in:ble-addr-0021
+11-14 21:02:45.194  4752  4772 I AfternetIncoming: PERSISTED 6f24dc3b-4944-49ac-bd84-d429311dc418 from 2c624cab session=83cd6aa11228
+11-14 21:02:45.199  4752  4772 I AfternetIncoming: ACK STORED for 6f24dc3b-4944-49ac-bd84-d429311dc418 sent to 2c624cab ok=true
+11-14 21:03:39.784  4752  4764 I AfternetBle: Received MESSAGE (1190 bytes) on in:ble-addr-0021
+11-14 21:03:39.822  4752  4772 I AfternetIncoming: PERSISTED f353d077-cab6-48d7-9a44-ff3cc3107232 from 2c624cab session=83cd6aa11228
+11-14 21:03:39.827  4752  4772 I AfternetIncoming: ACK STORED for f353d077-cab6-48d7-9a44-ff3cc3107232 sent to 2c624cab ok=true
+11-14 21:05:27.382  6828  6842 W AfternetBle: Duplicate incoming connection from ble-addr-0022 ignored; a link already exists
+11-14 21:05:28.303  6828  6839 I AfternetBle: Link ESTABLISHED: out:ble-addr-0022, protocol v1, peer 2c624cab, session=87e25e2b22e4

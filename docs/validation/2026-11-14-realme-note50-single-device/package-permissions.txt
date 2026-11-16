@@ -1,0 +1,203 @@
+﻿Activity Resolver Table:
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        3e60e2f com.afternet/.ui.MainActivity filter 8a08c3c
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        97e2dc5 com.afternet/androidx.profileinstaller.ProfileInstallReceiver filter 83028
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        97e2dc5 com.afternet/androidx.profileinstaller.ProfileInstallReceiver filter 809b31a
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        97e2dc5 com.afternet/androidx.profileinstaller.ProfileInstallReceiver filter cf5e4b
+          Action: "androidx.profileinstaller.action.SKIP_FILE"
+      androidx.profileinstaller.action.BENCHMARK_OPERATION:
+        97e2dc5 com.afternet/androidx.profileinstaller.ProfileInstallReceiver filter 918e141
+          Action: "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+
+Domain verification status:
+
+Permissions:
+  Permission [com.afternet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (b755b7f):
+    sourcePackage=com.afternet
+    uid=10202 gids=[] type=0 prot=signature
+    perm=PermissionInfo{2657d01 com.afternet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+    flags=0x0
+
+Registered ContentProviders:
+  com.afternet/androidx.startup.InitializationProvider:
+    Provider{112b7a6 com.afternet/androidx.startup.InitializationProvider}
+
+ContentProvider Authorities:
+  [com.afternet.androidx-startup]:
+    Provider{112b7a6 com.afternet/androidx.startup.InitializationProvider}
+      applicationInfo=ApplicationInfo{612d74c com.afternet}
+
+Key Set Manager:
+  [com.afternet]
+      Signing KeySets: 692
+
+Packages:
+  Package [com.afternet] (d5ed7e1):
+    appId=10202
+    pkg=Package{18cf377 com.afternet}
+    codePath=/data/app/~~qi6Z71EewlE646AYT2nyAg==/com.afternet-Cp-heoimKnyoMf6Bzbem_w==
+    resourcePath=/data/app/~~qi6Z71EewlE646AYT2nyAg==/com.afternet-Cp-heoimKnyoMf6Bzbem_w==
+    legacyNativeLibraryDir=/data/app/~~qi6Z71EewlE646AYT2nyAg==/com.afternet-Cp-heoimKnyoMf6Bzbem_w==/lib
+    extractNativeLibs=false
+    primaryCpuAbi=arm64-v8a
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=1 minSdk=26 targetSdk=36
+    minExtensionVersions=[]
+    versionName=0.1.0-alpha
+    hiddenApiEnforcementPolicy=2
+    usesNonSdkApi=false
+    splits=[base]
+    apkSigningVersion=2
+    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    scannedAsStoppedSystemApp=false
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    timeStamp=2026-11-14 16:40:22
+    lastUpdateTime=2026-11-14 16:40:28
+    installerPackageName=null
+    installerPackageUid=-1
+    initiatingPackageName=com.android.shell
+    originatingPackageName=null
+    packageSource=1
+    appMetadataFilePath=null
+    appMetadataSource=0
+    signatures=PackageSignatures{ce062d5 version:2, signatures:[c4fadf43], past signatures:[]}
+    installPermissionsFixed=false
+    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    apexModuleName=null
+    declared permissions:
+      com.afternet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature
+    requested permissions:
+      android.permission.POST_NOTIFICATIONS
+      android.permission.ACCESS_FINE_LOCATION
+      com.afternet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+      android.permission.FOREGROUND_SERVICE
+      android.permission.BLUETOOTH_CONNECT
+      android.permission.ACCESS_COARSE_LOCATION
+      android.permission.BLUETOOTH_ADVERTISE
+      android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE
+      android.permission.BLUETOOTH_SCAN
+    install permissions:
+      com.afternet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+      android.permission.FOREGROUND_SERVICE: granted=true
+      android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE: granted=true
+    User 0: ceDataInode=2001189 deDataInode=1999809 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=/data/user/0/com.afternet
+      firstInstallTime=2026-11-14 16:31:24
+      uninstallReason=0
+      overlay paths:
+        /product/overlay/DefaultBrowserConfig/DefaultBrowserConfigOverlay.apk
+        /data/resource-cache/com.android.systemui-neutral-KQV3.frro
+        /data/resource-cache/com.android.systemui-accent-aFzD.frro
+        /data/resource-cache/com.android.systemui-dynamic-MPTH.frro
+      legacy overlay paths:
+        /product/overlay/DefaultBrowserConfig/DefaultBrowserConfigOverlay.apk
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACCESS_FINE_LOCATION: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|524288]
+        android.permission.BLUETOOTH_CONNECT: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACCESS_COARSE_LOCATION: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.BLUETOOTH_ADVERTISE: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.BLUETOOTH_SCAN: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+    User 10: ceDataInode=1980253 deDataInode=2028291 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=true enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=/data/user/10/com.afternet
+      firstInstallTime=2026-11-14 16:31:24
+      uninstallReason=0
+      overlay paths:
+        /data/resource-cache/com.android.systemui-neutral-KQV3.frro
+        /data/resource-cache/com.android.systemui-accent-aFzD.frro
+        /data/resource-cache/com.android.systemui-dynamic-MPTH.frro
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACCESS_FINE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.BLUETOOTH_CONNECT: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACCESS_COARSE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.BLUETOOTH_ADVERTISE: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.BLUETOOTH_SCAN: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+    User 11: ceDataInode=0 deDataInode=0 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=true enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=/data/user/11/com.afternet
+      firstInstallTime=2026-11-14 16:31:24
+      uninstallReason=0
+      runtime permissions:
+
+Queries:
+  system apps queryable: false
+  queries via forceQueryable:
+  queries via package name:
+  queries via component:
+    com.taboola.scoop:
+      com.afternet
+    com.heytap.market:
+      com.afternet
+    com.google.android.as:
+      com.afternet
+    com.google.android.as.oss:
+      com.afternet
+    com.android.settings.intelligence:
+      com.afternet
+    com.instagram.lite:
+      com.afternet
+    com.android.launcher3:
+      com.afternet
+    com.oppo.quicksearchbox:
+      com.afternet
+    peachy.bodyeditor.faceapp:
+      com.afternet
+    com.snapchat.android:
+      com.afternet
+    com.realme.as.music:
+      com.afternet
+    com.whatsapp:
+      com.afternet
+    com.video.fun.app:
+      com.afternet
+    com.tianxingjian.supersound:
+      com.afternet
+    com.camerasideas.instashot:
+      com.afternet
+    com.openai.chatgpt:
+      com.afternet
+    com.fitbit.FitbitMobile:
+      com.afternet
+  queryable via interaction:
+    User 0:
+      [com.oplus.safecenter,com.nearme.statistics.rom,com.android.server.telecom,com.oplus.gamespace,com.android.DeviceAsWebcam,com.android.dynsystem,com.oplus.batterywarning,com.heytap.mcs,com.yha.engineersecret,com.yha.factory,com.unisoc.android.wifi,com.nearme.romupdate,com.oppo.engineermode.camera,com.android.keychain,com.oplus.postmanservice,com.oplus.audio.effectcenter,com.android.location.fused,com.android.inputdevices,com.android.providers.settings,com.oppo.engineermode,com.oplus.silentreboot,com.android.localtransport,com.yha.runtime,com.oplus.sau,com.oplus.lfeh,com.android.settings,com.sprd.validationtools,android,com.oplus.stdid,com.oppo.rftoolkit]:
+        com.afternet
+      [com.google.android.gms,com.google.android.gsf]:
+        com.afternet
+      com.google.android.inputmethod.latin:
+        com.afternet
+      com.google.android.permissioncontroller:
+        com.afternet
+    User 10:
+    User 11:
+  queryable via uses-library:
+
+Dexopt state:
+  [com.afternet]
+    path: /data/app/~~qi6Z71EewlE646AYT2nyAg==/com.afternet-Cp-heoimKnyoMf6Bzbem_w==/base.apk
+      arm64: [status=run-from-apk] [reason=unknown] [primary-abi]
+        [location is error]
+
+Compiler stats:
+  [com.afternet]
+    (No recorded stats)
+
+

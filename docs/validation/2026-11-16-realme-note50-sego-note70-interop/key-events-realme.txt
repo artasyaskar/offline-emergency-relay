@@ -1,0 +1,509 @@
+﻿11-16 12:03:56.523  1417  2976 W ActivityManager: pid 7597 com.google.android.gms sent binder code 4 with flags 1 to frozen apps and got error -32
+11-16 12:04:16.906  1417  2418 W ActivityManager: pid 7597 com.google.android.gms sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:04:43.464  1417  2947 W ActivityManager: pid 31799 com.android.vending sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:04:58.344  1417  1892 W ActivityManager: pid 4547 com.google.android.googlequicksearchbox:interactor sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:07:53.158  1417  7313 W ActivityManager: pid 4681 com.google.android.googlequicksearchbox:googleapp sent binder code 1 with flags 1 to frozen apps and got error -32
+11-16 12:08:25.547  1417  1442 W ActivityManager: pid 1417 system sent binder code 1 with flags 1 to frozen apps and got error -32
+11-16 12:09:48.349  1417  7313 W ActivityManager: pid 1417 system sent binder code 10 with flags 1 to frozen apps and got error -32
+11-16 12:09:48.645  1417  1777 W ActivityManager: pid 1417 system sent binder code 10 with flags 1 to frozen apps and got error -32
+11-16 12:09:49.109  1417  4083 W ActivityManager: pid 31799 com.android.vending sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:09:49.229  1417 11369 W ActivityManager: pid 1417 system sent binder code 1 with flags 1 to frozen apps and got error -2147483646
+11-16 12:09:50.181  1417  1450 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:09:50.190  1417  1450 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:09:50.461  1417  4083 W ActivityManager: pid 7487 com.coloros.phonemanager sent binder code 10022 with flags 2 to frozen apps and got error -74
+11-16 12:09:51.240  1417  4941 W ActivityManager: pid 7898 com.coloros.phonemanager sent binder code 10022 with flags 2 to frozen apps and got error -74
+11-16 12:09:51.991  1417  1450 W ActivityManager: pid 1417 system sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:10:36.994  1417  1889 W ActivityManager: pid 4681 com.google.android.googlequicksearchbox:googleapp sent binder code 1 with flags 1 to frozen apps and got error -32
+11-16 12:10:38.351  1417  1450 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:10:41.686  1417  1528 W ActivityManager: pid 8033 com.android.vending sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:10:42.831  1417  1529 W ActivityManager: pid 8711 com.android.bluetooth sent binder code 4 with flags 0 to frozen apps and got error -32
+11-16 12:10:55.792  1417  1441 V WindowManager: Sent Transition (#447) createdAt=11-16 12:10:55.548 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=1337 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.afternet/.ui.MainActivity } baseActivity=ComponentInfo{com.afternet/com.afternet.ui.MainActivity} topActivity=ComponentInfo{com.afternet/com.afternet.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.afternet/com.afternet.ui.MainActivity} numActivities=1 lastActiveTime=61408571 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{605026d Task{cfe758e #1337 type=standard A=10202:com.afternet}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 64 - 0, 0) topActivityInfo=ActivityInfo{42d6ea2 com.afternet.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1600 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 447 }
+11-16 12:17:56.130  1417  5115 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:17:56.137  1417  5115 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:17:57.264  1417  5173 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:00.587  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:00.593  1417  6288 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:01.690  1417  5173 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:04.994  1417  5115 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:05.003  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:06.094  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:07.367  1417  5173 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:07.372  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:08.437  1417  2417 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:13.918  1417  2417 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:13.926  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:15.027  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:16.306  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:16.313  1417  2417 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:17.390  1417  6288 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:18.640  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:18.646  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:18:19.723  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:20:34.241  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:20:34.247  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:20:35.354  1417  4941 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:20:38.616  1417  4941 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:20:38.622  1417  5173 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:20:39.719  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:20:40.971  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:20:40.979  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:20:42.037  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:21:40.179  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:21:40.185  1417  4941 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:21:41.276  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:21:42.525  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:21:42.532  1417  5173 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:21:43.589  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:23:35.585  1417  2709 W ActivityManager: pid 10338 com.android.vending sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:23:46.664  1417  1450 W ActivityManager: pid 1417 system sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:25:34.713  1417  4732 W ActivityManager: pid 10338 com.android.vending sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:26:31.667  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:26:31.674  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:26:32.753  1417  4941 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:26:36.022  1417  7313 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:26:36.028  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:26:37.115  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:26:38.380  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:26:38.387  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:26:39.443  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:27:34.964  1417  4732 W ActivityManager: pid 31073 com.heytap.mcs sent binder code 5 with flags 0 to frozen apps and got error -32
+11-16 12:28:59.561  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:28:59.568  1417  6288 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:00.665  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:01.934  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:01.943  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:03.006  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:04.277  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:04.285  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:05.344  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:10.746  1417  6288 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:10.758  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:11.845  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:15.131  1417  2418 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:15.138  1417  5173 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:16.211  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:19.497  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:19.508  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:20.582  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:21.834  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:21.840  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:22.890  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:24.154  1417  6288 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:24.160  1417  2388 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:25.208  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:26.559  1417  1441 V WindowManager: Sent Transition (#449) createdAt=11-16 12:29:26.249 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=1275 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/com.android.searchlauncher.SearchLauncher } baseActivity=ComponentInfo{com.android.launcher3/com.android.searchlauncher.SearchLauncher} topActivity=ComponentInfo{com.android.launcher3/com.android.searchlauncher.SearchLauncher} origActivity=null realActivity=ComponentInfo{com.android.launcher3/com.android.searchlauncher.SearchLauncher} numActivities=1 lastActiveTime=62519238 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{26f5dbd Task{c36dd9f #1275 type=home I=com.android.launcher3/com.android.searchlauncher.SearchLauncher}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{9fdc24b com.android.searchlauncher.SearchLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=LocusId[17_chars] displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1600 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 449 }
+11-16 12:29:28.626  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:28.632  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:29.747  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:32.525  1417  1441 V WindowManager: Sent Transition (#450) createdAt=11-16 12:29:31.092 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=1338 displayId=0 isRunning=true baseIntent=Intent { act=com.oppo.quicksearchbox.main flg=0x10000000 cmp=com.oppo.quicksearchbox/com.oplus.globalsearch.ui.SearchActivity } baseActivity=ComponentInfo{com.oppo.quicksearchbox/com.oplus.globalsearch.ui.SearchActivity} topActivity=ComponentInfo{com.oppo.quicksearchbox/com.oplus.globalsearch.ui.SearchActivity} origActivity=null realActivity=ComponentInfo{com.oppo.quicksearchbox/com.oplus.globalsearch.ui.SearchActivity} numActivities=1 lastActiveTime=62524072 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{3e7ebf9 Task{e518201 #1338 type=standard A=10170:com.oppo.quicksearchbox}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 64 - 0, 0) topActivityInfo=ActivityInfo{f3b873e com.oplus.globalsearch.ui.SearchActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1600 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 450 }
+11-16 12:29:32.793  1417  1893 W ActivityManager: pid 13094 com.heytap.mcs.appservice sent binder code 10049 with flags 2 to frozen apps and got error -74
+11-16 12:29:35.923  1417  1893 W VibratorManagerService: performHapticFeedback; vibration absent for constant 307
+11-16 12:29:36.748  1417  1893 W VibratorManagerService: performHapticFeedback; vibration absent for constant 307
+11-16 12:29:37.580  1417  1893 W VibratorManagerService: performHapticFeedback; vibration absent for constant 307
+11-16 12:29:38.689  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:38.697  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:39.948  1417  1893 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:41.246  1417  5115 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:41.255  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:42.394  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:29:48.060  1417  1450 W ActivityManager: pid 1417 system sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:30:24.495  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:30:24.506  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:30:25.683  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:03.443  1417  1441 V WindowManager: Sent Transition (#452) createdAt=11-16 12:31:03.329 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=1337 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.afternet/.ui.MainActivity } baseActivity=ComponentInfo{com.afternet/com.afternet.ui.MainActivity} topActivity=ComponentInfo{com.afternet/com.afternet.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.afternet/com.afternet.ui.MainActivity} numActivities=1 lastActiveTime=62519226 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{605026d Task{cfe758e #1337 type=standard A=10202:com.afternet}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 64 - 0, 0) topActivityInfo=ActivityInfo{42d6ea2 com.afternet.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1600 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 452 }
+11-16 12:31:07.724  1417  5115 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:07.730  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:08.795  1417  9644 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:12.062  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:12.069  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:13.155  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:16.431  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:16.439  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:17.510  1417  1893 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:20.810  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:20.819  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:21.885  1417  5115 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:25.158  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:25.170  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:26.236  1417  1893 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:29.503  1417  9644 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:29.511  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:30.587  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:33.916  1417  1893 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:33.928  1417  5115 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:35.008  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:38.295  1417  2388 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:38.307  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:39.380  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:42.667  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:42.678  1417  6288 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:43.745  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:47.014  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:47.024  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:48.086  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:51.394  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:51.406  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:52.471  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:55.759  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:55.769  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:31:56.834  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:00.101  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:00.108  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:01.176  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:06.446  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:06.457  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:07.529  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:08.790  1417  2388 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:08.798  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:09.852  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:11.112  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:11.120  1417  2388 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:12.172  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:13.431  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:13.440  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:14.498  1417  9644 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:17.852  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:17.860  1417  9644 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:18.932  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:26.700  1417  1528 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:26.709  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:27.788  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:29.047  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:29.058  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:30.100  1417  2709 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:31.349  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:31.359  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:32.406  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:33.389  9483  9483 I AfternetBle: Capabilities: BleCapabilities(hasBleFeature=true, adapterPresent=true, bluetoothEnabled=true, canScan=true, canAdvertise=true, canGattServer=true, canGattClient=true, missingPermissions=[])
+11-16 12:32:33.404  9483  9483 I AfternetBle: GATT server opened; registering AFTERNET service
+11-16 12:32:33.407  9483  9540 I AfternetBle: GATT server initialized: AFTERNET service registered
+11-16 12:32:33.424  9483  9540 I AfternetBle: Scanner initialized: filtering on AFTERNET service UUID
+11-16 12:32:33.459  9483  9483 I AfternetBle: Advertiser initialized: started, service UUID only
+11-16 12:32:39.823  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:39.831  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:40.908  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:32:49.506  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-57
+11-16 12:32:59.542  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-56
+11-16 12:33:03.361  1417  1889 D ConnectivityService: requestNetwork for uid/pid:10212/14669 activeRequest: null callbackRequest: 6224 [NetworkRequest [ TRACK_DEFAULT id=6225, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=6226, [ Transports: SATELLITE Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|UNAVAIL|BLK
+11-16 12:33:03.411  1417  4083 D ConnectivityService: requestNetwork for uid/pid:10212/14669 activeRequest: null callbackRequest: 6227 [NetworkRequest [ TRACK_DEFAULT id=6228, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=6229, [ Transports: SATELLITE Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+11-16 12:33:03.441 14669 14794 D WM-NetworkStateTracker: Network capabilities changed: [ Transports: VPN Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED TransportInfo: <VpnTransportInfo{type=1, sessionId=null, bypassable=false longLivedTcpConnectionsExpensive=false}> UnderlyingNetworks: Null]
+11-16 12:33:03.449  1417  1435 D ConnectivityService: requestNetwork for uid/pid:10150/14668 activeRequest: null callbackRequest: 6230 [NetworkRequest [ REQUEST id=6231, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|NC|BLK
+11-16 12:33:03.453  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6231, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.453  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6231, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.455  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6231, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.488  1417  1889 D ConnectivityService: requestNetwork for uid/pid:10150/14668 activeRequest: null callbackRequest: 6232 [NetworkRequest [ REQUEST id=6233, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+11-16 12:33:03.491  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6233, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.492  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6233, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.492  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6233, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.527  1417  1528 D ConnectivityService: requestNetwork for uid/pid:10150/14668 activeRequest: null callbackRequest: 6235 [NetworkRequest [ REQUEST id=6236, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+11-16 12:33:03.531  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6236, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.531  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6236, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.533  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6236, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.611  1417  4083 D ConnectivityService: requestNetwork for uid/pid:10150/14668 activeRequest: null callbackRequest: 6237 [NetworkRequest [ REQUEST id=6238, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|BLK
+11-16 12:33:03.614  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6238, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.615  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6238, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:03.615  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6238, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+11-16 12:33:57.882  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-55
+11-16 12:34:07.237  9483  9540 I AfternetBle: GATT server peer in:ble-addr-0050: connected reason=0 SUCCESS
+11-16 12:34:07.991  9483  9540 I AfternetBle: CCC write from in:ble-addr-0050 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0050
+11-16 12:34:08.013  9483  9540 I AfternetBle: CCC write from in:ble-addr-0050 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0050
+11-16 12:34:08.014  9483  9540 I AfternetBle: Sending HELLO on in:ble-addr-0050
+11-16 12:34:08.016  9483  9540 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0050: envelope=322B negotiatedMtu=517 frameMtu=247
+11-16 12:34:08.019  9483  9540 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0050: bytes=244 started=true
+11-16 12:34:08.020  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:34:08.022  9483  9540 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0050: bytes=90 started=true
+11-16 12:34:08.022  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:34:08.098  9483  9540 I AfternetBle: Received HELLO (290 bytes) on in:ble-addr-0050
+11-16 12:34:08.102  9483  9540 I AfternetBle: Link ESTABLISHED: in:ble-addr-0050, protocol v1, peer 91b4f5ce, session=a0f6f69cd621, heartbeat=true
+11-16 12:34:08.906  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-56
+11-16 12:34:38.294  9483  9540 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:34:38.296  9483  9540 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:34:38.298  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:35:08.500  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=4d049ccc593bc15f
+11-16 12:35:08.501  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:35:08.503  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:35:08.503  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:35:08.623  9483  9540 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=123 ms
+11-16 12:35:43.361  9483  9540 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:35:43.363  9483  9540 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:35:43.365  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:35:47.379  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-54
+11-16 12:35:58.417  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-55
+11-16 12:36:13.554  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=d928fb477331896b
+11-16 12:36:13.555  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:36:13.557  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:36:13.558  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:36:13.692  9483  9540 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=137 ms
+11-16 12:36:16.210  9483  9540 I AfternetBle: Received MESSAGE (311 bytes) on in:ble-addr-0050
+11-16 12:36:16.230  9483  9506 I AfternetIncoming: PERSISTED 407e8653-9b5f-4f35-8e14-33584d55fbd1 from 91b4f5ce session=a0f6f69cd621
+11-16 12:36:16.231  9483  9506 I AfternetBle: Queued 1 frame(s) for ACK_NACK on in:ble-addr-0050: envelope=115B negotiatedMtu=517 frameMtu=247
+11-16 12:36:16.233  9483  9506 I AfternetBle: Frame 1/1 ACK_NACK on in:ble-addr-0050: bytes=121 started=true
+11-16 12:36:16.234  9483  9506 I AfternetIncoming: ACK STORED for 407e8653-9b5f-4f35-8e14-33584d55fbd1 sent to 91b4f5ce ok=true
+11-16 12:36:16.234  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:36:48.385  9483  9540 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:36:48.387  9483  9540 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:36:48.389  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:36:49.925 15165 15191 D WM-WorkerWrapper: Status for 27475c84-9342-4e45-8874-ae3555a05a14 is ENQUEUED; not doing any work and rescheduling for later execution
+11-16 12:36:49.966  1417  1528 D ConnectivityService: requestNetwork for uid/pid:10212/15165 activeRequest: null callbackRequest: 6240 [NetworkRequest [ TRACK_DEFAULT id=6241, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=6242, [ Transports: SATELLITE Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+11-16 12:36:49.991 15165 15215 D WM-NetworkStateTracker: Network capabilities changed: [ Transports: VPN Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED TransportInfo: <VpnTransportInfo{type=1, sessionId=null, bypassable=false longLivedTcpConnectionsExpensive=false}> UnderlyingNetworks: Null]
+11-16 12:36:50.044  1417  1528 D ConnectivityService: requestNetwork for uid/pid:10212/15165 activeRequest: null callbackRequest: 6243 [NetworkRequest [ TRACK_DEFAULT id=6244, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=6245, [ Transports: SATELLITE Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|UNAVAIL|BLK
+11-16 12:37:15.720  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:15.732  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:16.811  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:18.614  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=f38c229348003c17
+11-16 12:37:18.614  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:37:18.616  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:37:18.616  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:37:18.668  9483  9540 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=54 ms
+11-16 12:37:20.101  1417  2388 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:20.113  1417  2388 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:21.181  1417  1529 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:24.432  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:24.440  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:25.512  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:26.778  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:26.789  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:27.836  1417  2388 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:37:28.851  9483  9506 I AfternetBle: Queued 2 frame(s) for MESSAGE on in:ble-addr-0050: envelope=343B negotiatedMtu=517 frameMtu=247
+11-16 12:37:28.853  9483  9506 I AfternetBle: Frame 1/2 MESSAGE on in:ble-addr-0050: bytes=244 started=true
+11-16 12:37:28.854  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:37:28.856  9483  9540 I AfternetBle: Frame 2/2 MESSAGE on in:ble-addr-0050: bytes=111 started=true
+11-16 12:37:28.857  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:37:28.860  9483  9506 I AfternetDelivery: SENT 89d21991-070d-4d5e-ad88-d5520040fdcb to 91b4f5ce session=a0f6f69cd621 attempt=1; awaiting ACK
+11-16 12:37:28.973  9483  9540 I AfternetBle: Received ACK_NACK (83 bytes) on in:ble-addr-0050
+11-16 12:37:28.983  9483  9511 I AfternetDelivery: STORED_BY_PEER 89d21991-070d-4d5e-ad88-d5520040fdcb by 91b4f5ce (STORED) session=a0f6f69cd621
+11-16 12:37:32.882  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-54
+11-16 12:37:45.885  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-55
+11-16 12:37:55.930  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-57
+11-16 12:38:03.488  9483  9540 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:38:03.491  9483  9540 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:38:03.493  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:38:29.221  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:38:29.229  1417  2388 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:38:30.309  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:38:31.569  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:38:31.579  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:38:32.621  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-16 12:38:33.632  9483  9511 I AfternetBle: Queued 6 frame(s) for MESSAGE on in:ble-addr-0050: envelope=1222B negotiatedMtu=517 frameMtu=247
+11-16 12:38:33.634  9483  9511 I AfternetBle: Frame 1/6 MESSAGE on in:ble-addr-0050: bytes=244 started=true
+11-16 12:38:33.635  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:38:33.638  9483  9540 I AfternetBle: Frame 2/6 MESSAGE on in:ble-addr-0050: bytes=244 started=true
+11-16 12:38:33.639  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:38:33.641  9483  9540 I AfternetBle: Frame 3/6 MESSAGE on in:ble-addr-0050: bytes=244 started=true
+11-16 12:38:33.641  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:38:33.643  9483  9540 I AfternetBle: Frame 4/6 MESSAGE on in:ble-addr-0050: bytes=244 started=true
+11-16 12:38:33.644  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:38:33.645  9483  9540 I AfternetBle: Frame 5/6 MESSAGE on in:ble-addr-0050: bytes=244 started=true
+11-16 12:38:33.646  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:38:33.648  9483  9540 I AfternetBle: Frame 6/6 MESSAGE on in:ble-addr-0050: bytes=38 started=true
+11-16 12:38:33.649  9483  9540 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:38:33.652  9483  9511 I AfternetDelivery: SENT 97ad37da-fefb-40d1-8e5f-293ee3f47bf0 to 91b4f5ce session=a0f6f69cd621 attempt=1; awaiting ACK
+11-16 12:38:33.771  9483  9540 I AfternetBle: Received ACK_NACK (83 bytes) on in:ble-addr-0050
+11-16 12:38:33.780  9483  9506 I AfternetDelivery: STORED_BY_PEER 97ad37da-fefb-40d1-8e5f-293ee3f47bf0 by 91b4f5ce (STORED) session=a0f6f69cd621
+11-16 12:39:08.513  9483  9538 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:39:08.516  9483  9538 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:39:08.518  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:39:35.368  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-60
+11-16 12:39:38.711  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=1c1739eb391b34cf
+11-16 12:39:38.712  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:39:38.714  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:39:38.714  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:39:38.886  9483  9538 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=175 ms
+11-16 12:39:45.413  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-54
+11-16 12:39:48.065  9483  9538 I AfternetBle: Received MESSAGE (1190 bytes) on in:ble-addr-0050
+11-16 12:39:48.111  9483  9506 I AfternetIncoming: PERSISTED 7776da47-0c05-4bef-88f8-b30d555b67e8 from 91b4f5ce session=a0f6f69cd621
+11-16 12:39:48.113  9483  9506 I AfternetBle: Queued 1 frame(s) for ACK_NACK on in:ble-addr-0050: envelope=115B negotiatedMtu=517 frameMtu=247
+11-16 12:39:48.114  9483  9506 I AfternetBle: Frame 1/1 ACK_NACK on in:ble-addr-0050: bytes=121 started=true
+11-16 12:39:48.115  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:39:48.116  9483  9506 I AfternetIncoming: ACK STORED for 7776da47-0c05-4bef-88f8-b30d555b67e8 sent to 91b4f5ce ok=true
+11-16 12:40:18.575  9483  9538 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:40:18.577  9483  9538 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:40:18.578  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:40:19.574  1417  1436 W ActivityManager: pid 11953 com.heytap.mcs sent binder code 5 with flags 0 to frozen apps and got error -32
+11-16 12:40:22.383  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-54
+11-16 12:40:32.405  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-55
+11-16 12:40:48.759  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=4617d166968363e6
+11-16 12:40:48.759  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:40:48.762  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:40:48.762  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:40:48.814  9483  9538 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=55 ms
+11-16 12:41:03.552  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-55
+11-16 12:41:59.993  1417  2388 W ActivityManager: pid 13049 com.android.vending sent binder code 2 with flags 1 to frozen apps and got error -32
+11-16 12:44:18.539  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-58
+11-16 12:44:33.568  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-58
+11-16 12:44:38.847  9483  9538 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:44:38.849  9483  9538 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:44:38.852  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:45:08.973  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=9d0b552ae89d91ce
+11-16 12:45:08.974  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:45:08.976  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:45:08.976  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:45:09.042  9483  9538 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=68 ms
+11-16 12:45:43.916  9483  9538 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:45:43.918  9483  9538 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:45:43.919  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:46:13.024  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-62
+11-16 12:46:14.034  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=215bf647ddbe336a
+11-16 12:46:14.035  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:46:14.037  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:46:14.037  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:46:14.156  9483  9538 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=121 ms
+11-16 12:46:48.939  9483  9538 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:46:48.941  9483  9538 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:46:48.942  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:47:19.095  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=799ba45fa8d92e2d
+11-16 12:47:19.096  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:47:19.098  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:47:19.099  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:47:19.179  9483  9538 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=84 ms
+11-16 12:47:34.530  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-57
+11-16 12:47:48.532  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-58
+11-16 12:47:54.052  9483  9538 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:47:54.054  9483  9538 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:47:54.056  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:47:59.531  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-54
+11-16 12:48:14.971  9483  9538 I AfternetBle: GATT server peer in:ble-addr-0051: connected reason=0 SUCCESS
+11-16 12:48:15.624  1417  1436 D ConnectivityService: requestNetwork for uid/pid:10212/17183 activeRequest: null callbackRequest: 6296 [NetworkRequest [ TRACK_DEFAULT id=6297, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=6298, [ Transports: SATELLITE Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|UNAVAIL|BLK
+11-16 12:48:15.733  9483  9538 I AfternetBle: CCC write from in:ble-addr-0051 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0051
+11-16 12:48:15.776  9483  9538 I AfternetBle: CCC write from in:ble-addr-0051 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0051
+11-16 12:48:15.777  9483  9538 I AfternetBle: Sending HELLO on in:ble-addr-0051
+11-16 12:48:15.781  9483  9538 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0051: envelope=322B negotiatedMtu=517 frameMtu=247
+11-16 12:48:15.782  9483  9538 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0051: bytes=244 started=true
+11-16 12:48:15.784  9483  9538 I AfternetBle: Notification callback in:ble-addr-0051 status=0
+11-16 12:48:15.786  9483  9538 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0051: bytes=90 started=true
+11-16 12:48:15.786  9483  9538 I AfternetBle: Notification callback in:ble-addr-0051 status=0
+11-16 12:48:16.340 17183 17306 D WM-Processor: Work WorkGenerationalId(workSpecId=66cb7284-e583-4037-a451-686e939ba5cb, generation=0) is already enqueued for processing
+11-16 12:48:16.342 17183 17306 D WM-WorkerWrapper: Status for 2dd91dd7-3514-42d6-96e3-6966750726b9 is ENQUEUED; not doing any work and rescheduling for later execution
+11-16 12:48:16.372  1417  1529 D ConnectivityService: requestNetwork for uid/pid:10212/17183 activeRequest: null callbackRequest: 6299 [NetworkRequest [ TRACK_DEFAULT id=6300, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=6301, [ Transports: SATELLITE Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+11-16 12:48:16.387 17183 17315 D WM-Processor: Work WorkGenerationalId(workSpecId=2ee211b4-da4a-496e-bd47-2b28646e7bdc, generation=0) is already enqueued for processing
+11-16 12:48:16.394 17183 17318 D WM-NetworkStateTracker: Network capabilities changed: [ Transports: CELLULAR|VPN Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED LinkUpBandwidth>=14Kbps LinkDnBandwidth>=14Kbps TransportInfo: <VpnTransportInfo{type=1, sessionId=null, bypassable=false longLivedTcpConnectionsExpensive=false}> UnderlyingNetworks: Null]
+11-16 12:48:17.325  9483  9538 I AfternetBle: GATT server peer in:ble-addr-0051: disconnected reason=0 SUCCESS
+11-16 12:48:17.326  9483  9538 I AfternetBle: Closing in:ble-addr-0051 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+11-16 12:48:24.145  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=7bd5bf75d1879416
+11-16 12:48:24.145  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:48:24.147  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:48:24.148  9483  9538 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:48:24.202  9483  9538 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=56 ms
+11-16 12:48:37.109  9483  9538 I AfternetBle: GATT server peer in:ble-addr-0051: connected reason=0 SUCCESS
+11-16 12:48:37.863  9483  9538 I AfternetBle: CCC write from in:ble-addr-0051 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0051
+11-16 12:48:37.885  9483  9538 I AfternetBle: CCC write from in:ble-addr-0051 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0051
+11-16 12:48:37.886  9483  9538 I AfternetBle: Sending HELLO on in:ble-addr-0051
+11-16 12:48:37.888  9483  9538 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0051: envelope=322B negotiatedMtu=517 frameMtu=247
+11-16 12:48:37.890  9483  9538 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0051: bytes=244 started=true
+11-16 12:48:37.892  9483  9538 I AfternetBle: Notification callback in:ble-addr-0051 status=0
+11-16 12:48:37.893  9483  9538 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0051: bytes=90 started=true
+11-16 12:48:37.894  9483  9538 I AfternetBle: Notification callback in:ble-addr-0051 status=0
+11-16 12:48:39.366  9483  9499 I AfternetBle: Closing in:ble-addr-0051 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+11-16 12:48:39.366  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0051: disconnected reason=0 SUCCESS
+11-16 12:48:59.076  9483  9499 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:48:59.078  9483  9499 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:48:59.080  9483  9499 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:48:59.248  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0051: connected reason=0 SUCCESS
+11-16 12:48:59.995  9483  9499 I AfternetBle: CCC write from in:ble-addr-0051 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0051
+11-16 12:49:00.025  9483  9499 I AfternetBle: CCC write from in:ble-addr-0051 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0051
+11-16 12:49:00.026  9483  9499 I AfternetBle: Sending HELLO on in:ble-addr-0051
+11-16 12:49:00.028  9483  9499 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0051: envelope=322B negotiatedMtu=517 frameMtu=247
+11-16 12:49:00.030  9483  9499 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0051: bytes=244 started=true
+11-16 12:49:00.032  9483  9499 I AfternetBle: Notification callback in:ble-addr-0051 status=0
+11-16 12:49:00.034  9483  9499 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0051: bytes=90 started=true
+11-16 12:49:00.034  9483  9499 I AfternetBle: Notification callback in:ble-addr-0051 status=0
+11-16 12:49:01.507  9483  9499 I AfternetBle: Closing in:ble-addr-0051 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+11-16 12:49:01.507  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0051: disconnected reason=0 SUCCESS
+11-16 12:49:07.922  1417  5368 D ConnectivityService: requestNetwork for uid/pid:10207/17386 activeRequest: null callbackRequest: 6304 [NetworkRequest [ REQUEST id=6305, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOSING|LOST|UNAVAIL|NC|LP
+11-16 12:49:07.926  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6305, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]
+11-16 12:49:07.927  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6305, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]
+11-16 12:49:07.928  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6305, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]
+11-16 12:49:07.930  1417  5368 D ConnectivityService: requestNetwork for uid/pid:10207/17386 activeRequest: null callbackRequest: 6306 [NetworkRequest [ REQUEST id=6307, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOSING|LOST|UNAVAIL|NC|LP
+11-16 12:49:07.934  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6307, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]
+11-16 12:49:07.934  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6307, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]
+11-16 12:49:07.935  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6307, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]
+11-16 12:49:07.976  1417  5368 D ConnectivityService: requestNetwork for uid/pid:10207/17386 activeRequest: null callbackRequest: 6308 [NetworkRequest [ REQUEST id=6309, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+11-16 12:49:07.980  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6309, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]
+11-16 12:49:07.980  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6309, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]
+11-16 12:49:07.981  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6309, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ]
+11-16 12:49:09.026  1417  9644 D ConnectivityService: requestNetwork for uid/pid:10151/17383 activeRequest: null callbackRequest: 6311 [NetworkRequest [ REQUEST id=6312, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10151 RequestorUid: 10151 RequestorPkg: com.google.android.gm UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST
+11-16 12:49:09.030  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6312, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10151 RequestorUid: 10151 RequestorPkg: com.google.android.gm UnderlyingNetworks: Null] ]
+11-16 12:49:09.031  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6312, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10151 RequestorUid: 10151 RequestorPkg: com.google.android.gm UnderlyingNetworks: Null] ]
+11-16 12:49:09.033  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6312, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10151 RequestorUid: 10151 RequestorPkg: com.google.android.gm UnderlyingNetworks: Null] ]
+11-16 12:49:09.035  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=6216, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10127 RequestorUid: 10127 RequestorPkg: com.android.vending UnderlyingNetworks: Null] ] (release request)
+11-16 12:49:09.225  1417  9644 D ConnectivityService: requestNetwork for uid/pid:10151/17383 activeRequest: null callbackRequest: 6313 [NetworkRequest [ REQUEST id=6314, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10151 RequestorUid: 10151 RequestorPkg: com.google.android.gm UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+11-16 12:49:09.230  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6314, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10151 RequestorUid: 10151 RequestorPkg: com.google.android.gm UnderlyingNetworks: Null] ]
+11-16 12:49:09.233  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6314, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10151 RequestorUid: 10151 RequestorPkg: com.google.android.gm UnderlyingNetworks: Null] ]
+11-16 12:49:09.235  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=6314, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10151 RequestorUid: 10151 RequestorPkg: com.google.android.gm UnderlyingNetworks: Null] ]
+11-16 12:49:09.678  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=6307, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ] (release request)
+11-16 12:49:09.679  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=6309, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10207 RequestorUid: 10207 RequestorPkg: com.snapchat.android UnderlyingNetworks: Null] ] (release request)
+11-16 12:49:13.055  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-54
+11-16 12:49:24.314  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0051: connected reason=0 SUCCESS
+11-16 12:49:25.052  9483  9499 I AfternetBle: CCC write from in:ble-addr-0051 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0051
+11-16 12:49:25.074  9483  9499 I AfternetBle: CCC write from in:ble-addr-0051 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0051
+11-16 12:49:25.075  9483  9499 I AfternetBle: Sending HELLO on in:ble-addr-0051
+11-16 12:49:25.078  9483  9499 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0051: envelope=322B negotiatedMtu=517 frameMtu=247
+11-16 12:49:25.080  9483  9499 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0051: bytes=244 started=true
+11-16 12:49:25.081  9483  9499 I AfternetBle: Notification callback in:ble-addr-0051 status=0
+11-16 12:49:25.083  9483  9499 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0051: bytes=90 started=true
+11-16 12:49:25.083  9483  9499 I AfternetBle: Notification callback in:ble-addr-0051 status=0
+11-16 12:49:26.526  9483  9499 I AfternetBle: Closing in:ble-addr-0051 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+11-16 12:49:26.526  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0051: disconnected reason=0 SUCCESS
+11-16 12:49:29.184  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=262053626b994f80
+11-16 12:49:29.184  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:49:29.186  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:49:29.187  9483  9499 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:49:29.271  9483  9499 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=86 ms
+11-16 12:49:41.040  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-54
+11-16 12:49:46.452  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0051: connected reason=0 SUCCESS
+11-16 12:49:47.206  9483  9499 I AfternetBle: CCC write from in:ble-addr-0051 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0051
+11-16 12:49:47.229  9483  9499 I AfternetBle: CCC write from in:ble-addr-0051 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0051
+11-16 12:49:47.230  9483  9499 I AfternetBle: Sending HELLO on in:ble-addr-0051
+11-16 12:49:47.232  9483  9499 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0051: envelope=322B negotiatedMtu=517 frameMtu=247
+11-16 12:49:47.234  9483  9499 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0051: bytes=244 started=true
+11-16 12:49:47.236  9483  9499 I AfternetBle: Notification callback in:ble-addr-0051 status=0
+11-16 12:49:47.238  9483  9499 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0051: bytes=90 started=true
+11-16 12:49:47.238  9483  9499 I AfternetBle: Notification callback in:ble-addr-0051 status=0
+11-16 12:49:48.711  9483  9499 I AfternetBle: Closing in:ble-addr-0051 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+11-16 12:49:48.711  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0051: disconnected reason=0 SUCCESS
+11-16 12:50:04.099  9483  9499 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:50:04.101  9483  9499 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:50:04.103  9483  9499 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:50:12.642  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0052: connected reason=0 SUCCESS
+11-16 12:50:13.403  9483  9499 I AfternetBle: CCC write from in:ble-addr-0052 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0052
+11-16 12:50:13.433  9483  9499 I AfternetBle: CCC write from in:ble-addr-0052 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0052
+11-16 12:50:13.434  9483  9499 I AfternetBle: Sending HELLO on in:ble-addr-0052
+11-16 12:50:13.436  9483  9499 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0052: envelope=322B negotiatedMtu=517 frameMtu=247
+11-16 12:50:13.438  9483  9499 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0052: bytes=244 started=true
+11-16 12:50:13.440  9483  9499 I AfternetBle: Notification callback in:ble-addr-0052 status=0
+11-16 12:50:13.441  9483  9499 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0052: bytes=90 started=true
+11-16 12:50:13.442  9483  9499 I AfternetBle: Notification callback in:ble-addr-0052 status=0
+11-16 12:50:14.990  9483  9499 I AfternetBle: Closing in:ble-addr-0052 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+11-16 12:50:14.990  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0052: disconnected reason=0 SUCCESS
+11-16 12:50:34.230  9483  9483 I AfternetBle: Heartbeat PING on in:ble-addr-0050 nonce=944c2b128d14309a
+11-16 12:50:34.231  9483  9483 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:50:34.232  9483  9483 I AfternetBle: Frame 1/1 PING on in:ble-addr-0050: bytes=80 started=true
+11-16 12:50:34.233  9483  9499 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:50:34.294  9483  9499 I AfternetBle: Heartbeat PONG from in:ble-addr-0050 rtt=63 ms
+11-16 12:50:44.726  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0052: connected reason=0 SUCCESS
+11-16 12:50:45.480  9483  9499 I AfternetBle: CCC write from in:ble-addr-0052 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0052
+11-16 12:50:45.502  9483  9499 I AfternetBle: CCC write from in:ble-addr-0052 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0052
+11-16 12:50:45.503  9483  9499 I AfternetBle: Sending HELLO on in:ble-addr-0052
+11-16 12:50:45.505  9483  9499 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0052: envelope=322B negotiatedMtu=517 frameMtu=247
+11-16 12:50:45.507  9483  9499 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0052: bytes=244 started=true
+11-16 12:50:45.509  9483  9499 I AfternetBle: Notification callback in:ble-addr-0052 status=0
+11-16 12:50:45.510  9483  9499 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0052: bytes=90 started=true
+11-16 12:50:45.510  9483  9499 I AfternetBle: Notification callback in:ble-addr-0052 status=0
+11-16 12:50:46.984  9483  9499 I AfternetBle: Closing in:ble-addr-0052 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+11-16 12:50:46.984  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0052: disconnected reason=0 SUCCESS
+11-16 12:51:05.575  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-55
+11-16 12:51:09.168  9483  9499 I AfternetBle: Queued 1 frame(s) for PONG on in:ble-addr-0050: envelope=74B negotiatedMtu=517 frameMtu=247
+11-16 12:51:09.169  9483  9499 I AfternetBle: Frame 1/1 PONG on in:ble-addr-0050: bytes=80 started=true
+11-16 12:51:09.172  9483  9499 I AfternetBle: Notification callback in:ble-addr-0050 status=0
+11-16 12:51:14.921  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0052: connected reason=0 SUCCESS
+11-16 12:51:15.674  9483  9499 I AfternetBle: CCC write from in:ble-addr-0052 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0052
+11-16 12:51:15.697  9483  9499 I AfternetBle: CCC write from in:ble-addr-0052 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0052
+11-16 12:51:15.697  9483  9499 I AfternetBle: Sending HELLO on in:ble-addr-0052
+11-16 12:51:15.700  9483  9499 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0052: envelope=322B negotiatedMtu=517 frameMtu=247
+11-16 12:51:15.701  9483  9499 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0052: bytes=244 started=true
+11-16 12:51:15.703  9483  9499 I AfternetBle: Notification callback in:ble-addr-0052 status=0
+11-16 12:51:15.704  9483  9499 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0052: bytes=90 started=true
+11-16 12:51:15.705  9483  9499 I AfternetBle: Notification callback in:ble-addr-0052 status=0
+11-16 12:51:17.179  9483  9499 I AfternetBle: Closing in:ble-addr-0052 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+11-16 12:51:17.179  9483  9499 I AfternetBle: GATT server peer in:ble-addr-0052: disconnected reason=0 SUCCESS
+11-16 12:51:21.569  9483  9483 I AfternetBle: AFTERNET advertisement seen: ble-addr-0049 rssi=-55

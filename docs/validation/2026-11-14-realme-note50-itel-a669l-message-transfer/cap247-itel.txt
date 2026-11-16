@@ -1,0 +1,26 @@
+﻿--------- beginning of main
+11-14 19:11:07.684 I/AfternetBle(11440): AFTERNET advertisement seen: ble-addr-0001 rssi=-52
+11-14 19:11:10.434 I/AfternetDevTest(11440): OUT SEND_QUEUED msg=b754177c-bf0b-4a97-a8b8-9b25e03e904e bytes=900 peer=2c624cab session=5fba02b6504b note=MESSAGE on RX/notify path
+11-14 19:11:10.442 I/AfternetBle(11440): Queued 6 frame(s) for MESSAGE on out:ble-addr-0001: envelope=1222B negotiatedMtu=517 frameMtu=247
+11-14 19:11:10.446 I/AfternetBle(11440): Frame 1/6 MESSAGE on out:ble-addr-0001: bytes=244 started=true
+11-14 19:11:10.520 I/AfternetBle(11440): GATT client out:ble-addr-0001: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:11:10.523 I/AfternetBle(11440): Frame 2/6 MESSAGE on out:ble-addr-0001: bytes=244 started=true
+11-14 19:11:10.610 I/AfternetBle(11440): GATT client out:ble-addr-0001: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:11:10.613 I/AfternetBle(11440): Frame 3/6 MESSAGE on out:ble-addr-0001: bytes=244 started=true
+11-14 19:11:10.701 I/AfternetBle(11440): GATT client out:ble-addr-0001: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:11:10.704 I/AfternetBle(11440): Frame 4/6 MESSAGE on out:ble-addr-0001: bytes=244 started=true
+11-14 19:11:10.790 I/AfternetBle(11440): GATT client out:ble-addr-0001: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:11:10.793 I/AfternetBle(11440): Frame 5/6 MESSAGE on out:ble-addr-0001: bytes=244 started=true
+11-14 19:11:10.880 I/AfternetBle(11440): GATT client out:ble-addr-0001: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:11:10.884 I/AfternetBle(11440): Frame 6/6 MESSAGE on out:ble-addr-0001: bytes=38 started=true
+11-14 19:11:10.970 I/AfternetBle(11440): GATT client out:ble-addr-0001: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:11:10.972 I/AfternetDevTest(11440): OUT SEND_WRITTEN msg=b754177c-bf0b-4a97-a8b8-9b25e03e904e bytes=900 peer=2c624cab session=5fba02b6504b note=all fragments written ok=true
+11-14 19:11:10.973 I/AfternetBle(11440): Received ACK_NACK (109 bytes) on out:ble-addr-0001
+11-14 19:11:10.977 I/AfternetBle(11440): Received MESSAGE (369 bytes) on out:ble-addr-0001
+11-14 19:11:10.979 I/AfternetDevTest(11440): IN ACK_RECEIVED msg=b754177c-bf0b-4a97-a8b8-9b25e03e904e bytes=109 peer=2c624cab session=5fba02b6504b note=developer receipt only; not a persistence proof
+11-14 19:11:10.985 I/AfternetDevTest(11440): IN REPLY_RECEIVED msg=1fafc398-9662-45ec-addd-c73c96d77bdc bytes=79 peer=2c624cab session=5fba02b6504b note=reverse-direction MESSAGE
+11-14 19:11:18.739 I/AfternetBle(11440): AFTERNET advertisement seen: ble-addr-0001 rssi=-52
+11-14 19:11:31.845 I/AfternetBle(11440): AFTERNET advertisement seen: ble-addr-0001 rssi=-52
+11-14 19:11:42.863 I/AfternetBle(11440): AFTERNET advertisement seen: ble-addr-0001 rssi=-52
+
+

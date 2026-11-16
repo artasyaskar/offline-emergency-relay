@@ -1,0 +1,13 @@
+﻿--------- beginning of main
+11-14 18:15:39.341 I/AfternetBle( 6791): GATT server peer in:ble-addr-0017: status=0 newState=0
+11-14 18:15:39.346 I/AfternetBle( 6791): GATT client out:ble-addr-0017: status=22 newState=0
+11-14 18:15:46.048 I/AfternetBle( 6791): AFTERNET advertisement seen: ble-addr-0017 rssi=-53
+11-14 18:15:46.048 I/AfternetBle( 6791): GATT client initialized: connecting to advertising peer
+11-14 18:15:46.907 W/AfternetBle( 6791): Handshake timed out on out:ble-addr-0018
+11-14 18:15:46.925 I/AfternetBle( 6791): GATT server peer in:ble-addr-0018: status=0 newState=0
+11-14 18:15:48.379 I/AfternetBle( 6791): GATT server peer in:ble-addr-0017: status=0 newState=2
+11-14 18:15:48.390 I/AfternetBle( 6791): GATT client out:ble-addr-0017: status=0 newState=2
+11-14 18:16:03.388 I/AfternetBle( 6791): GATT server peer in:ble-addr-0017: status=0 newState=0
+11-14 18:16:03.392 I/AfternetBle( 6791): GATT client out:ble-addr-0017: status=22 newState=0
+
+

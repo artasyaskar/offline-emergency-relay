@@ -1,0 +1,10 @@
+﻿--------- beginning of main
+11-14 18:57:20.607 I/AfternetBle( 7944): AFTERNET advertisement seen: ble-addr-0010 rssi=-47
+11-14 18:57:22.393 I/AfternetDevTest( 7944): OUT SEND_QUEUED msg=c2a67cff-864b-49a7-81bf-e7dac1ede3cf bytes=900 peer=2c624cab session=f55f118023e4 note=MESSAGE on RX/notify path
+11-14 18:57:22.401 I/AfternetBle( 7944): Queued 3 frame(s) for MESSAGE on out:ble-addr-0010: envelope=1222B mtu=517
+11-14 18:57:22.405 I/AfternetBle( 7944): Frame 1/3 MESSAGE on out:ble-addr-0010: bytes=514 started=true
+11-14 18:57:33.656 I/AfternetBle( 7944): AFTERNET advertisement seen: ble-addr-0010 rssi=-47
+11-14 18:57:44.703 I/AfternetBle( 7944): AFTERNET advertisement seen: ble-addr-0010 rssi=-47
+11-14 18:57:54.749 I/AfternetBle( 7944): AFTERNET advertisement seen: ble-addr-0010 rssi=-52
+
+

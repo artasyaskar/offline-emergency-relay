@@ -1,0 +1,58 @@
+﻿11-14 22:16:43.191 14472 14500 W AfternetBle: Duplicate incoming connection from ble-addr-0032 ignored; a link already exists
+11-14 22:16:44.081 14472 14501 I AfternetBle: Queued 2 frame(s) for HELLO on out:ble-addr-0032: envelope=322B negotiatedMtu=517 frameMtu=247
+11-14 22:16:44.156 14472 14500 I AfternetBle: Link ESTABLISHED: out:ble-addr-0032, protocol v1, peer 37f85c7a, session=e783b7b8f07e, heartbeat=true
+11-14 22:17:18.221 14472 14472 I AfternetBle: Heartbeat PING on out:ble-addr-0032 nonce=f8936500a4b250b1
+11-14 22:17:18.223 14472 14472 I AfternetBle: Queued 1 frame(s) for PING on out:ble-addr-0032: envelope=74B negotiatedMtu=517 frameMtu=247
+11-14 22:17:18.294 14472 14500 W AfternetBle: Heartbeat PING on out:ble-addr-0032 could not be written
+11-14 22:17:28.236 14472 14472 W AfternetBle: Heartbeat: no PONG from out:ble-addr-0032 within 10000 ms (missed=1 of 2)
+11-14 22:17:28.238 14472 14472 I AfternetBle: Heartbeat PING on out:ble-addr-0032 nonce=d88fa48fbab399cb
+11-14 22:17:28.238 14472 14472 I AfternetBle: Queued 1 frame(s) for PING on out:ble-addr-0032: envelope=74B negotiatedMtu=517 frameMtu=247
+11-14 22:17:28.328 14472 14500 W AfternetBle: Heartbeat PING on out:ble-addr-0032 could not be written
+11-14 22:17:38.251 14472 14472 W AfternetBle: Heartbeat: no PONG from out:ble-addr-0032 within 10000 ms (missed=2 of 2)
+11-14 22:17:38.253 14472 14472 I AfternetBle: Closing out:ble-addr-0032 state=CLOSING closeGatt=true reason="heartbeat: 2 probes unanswered (suspected stale)"
+11-14 22:19:17.226 14472 14500 W AfternetBle: Duplicate incoming connection from ble-addr-0033 ignored; a link already exists
+11-14 22:19:18.094 14472 14501 I AfternetBle: Queued 2 frame(s) for HELLO on out:ble-addr-0033: envelope=322B negotiatedMtu=517 frameMtu=247
+11-14 22:19:18.224 14472 14501 I AfternetBle: Link ESTABLISHED: out:ble-addr-0033, protocol v1, peer 37f85c7a, session=65071758232a, heartbeat=true
+11-14 22:19:18.243 14472 14575 I AfternetBle: Queued 2 frame(s) for MESSAGE on out:ble-addr-0033: envelope=343B negotiatedMtu=517 frameMtu=247
+11-14 22:19:18.675 14472 14575 I AfternetDelivery: SENT c76e392f-5be7-49fa-98af-0cac1ebf0013 to 37f85c7a session=65071758232a attempt=1; awaiting ACK
+11-14 22:19:18.715 14472 14501 I AfternetBle: Received ACK_NACK (92 bytes) on out:ble-addr-0033
+11-14 22:19:18.735 14472 14575 W AfternetDelivery: NACK STORAGE_FAILED for c76e392f-5be7-49fa-98af-0cac1ebf0013 from 37f85c7a -> QUEUED_FOR_TRANSFER
+11-14 22:19:52.555 14472 14501 I AfternetBle: Queued 1 frame(s) for PONG on out:ble-addr-0033: envelope=74B negotiatedMtu=517 frameMtu=247
+11-14 22:20:23.384 14472 14472 I AfternetBle: Heartbeat PING on out:ble-addr-0033 nonce=ce87ea9edb114d5f
+11-14 22:20:23.385 14472 14472 I AfternetBle: Queued 1 frame(s) for PING on out:ble-addr-0033: envelope=74B negotiatedMtu=517 frameMtu=247
+11-14 22:20:23.559 14472 14501 I AfternetBle: Heartbeat PONG from out:ble-addr-0033 rtt=174 ms
+11-14 22:20:34.593 14472 14575 I AfternetBle: Queued 2 frame(s) for MESSAGE on out:ble-addr-0033: envelope=343B negotiatedMtu=517 frameMtu=247
+11-14 22:20:34.766 14472 14575 I AfternetDelivery: SENT c76e392f-5be7-49fa-98af-0cac1ebf0013 to 37f85c7a session=65071758232a attempt=1; awaiting ACK
+11-14 22:20:34.808 14472 14501 I AfternetBle: Received ACK_NACK (83 bytes) on out:ble-addr-0033
+11-14 22:20:34.815 14472 14575 I AfternetDelivery: STORED_BY_PEER c76e392f-5be7-49fa-98af-0cac1ebf0013 by 37f85c7a (STORED) session=65071758232a
+11-14 22:21:07.613 14472 14501 I AfternetBle: Queued 1 frame(s) for PONG on out:ble-addr-0033: envelope=74B negotiatedMtu=517 frameMtu=247
+11-14 22:21:28.103 14472 14575 I AfternetBle: Queued 2 frame(s) for MESSAGE on out:ble-addr-0033: envelope=343B negotiatedMtu=517 frameMtu=247
+11-14 22:21:28.270 14472 14575 I AfternetDelivery: SENT 9eba962a-783d-46d7-807e-bc21254272eb to 37f85c7a session=65071758232a attempt=1; awaiting ACK
+11-14 22:21:38.277 14472 14575 W AfternetDelivery: No ACK for 9eba962a-783d-46d7-807e-bc21254272eb from 37f85c7a; retry in 2000 ms
+11-14 22:21:40.296 14472 14575 I AfternetBle: Queued 2 frame(s) for MESSAGE on out:ble-addr-0033: envelope=343B negotiatedMtu=517 frameMtu=247
+11-14 22:21:40.506 14472 14501 I AfternetBle: Received ACK_NACK (93 bytes) on out:ble-addr-0033
+11-14 22:21:40.507 14472 14573 I AfternetDelivery: SENT 9eba962a-783d-46d7-807e-bc21254272eb to 37f85c7a session=65071758232a attempt=2; awaiting ACK
+11-14 22:21:40.514 14472 16688 I AfternetDelivery: STORED_BY_PEER 9eba962a-783d-46d7-807e-bc21254272eb by 37f85c7a (DUPLICATE_STORED) session=65071758232a
+11-14 22:22:12.637 14472 14501 I AfternetBle: Queued 1 frame(s) for PONG on out:ble-addr-0033: envelope=74B negotiatedMtu=517 frameMtu=247
+11-14 22:22:43.476 14472 14472 I AfternetBle: Heartbeat PING on out:ble-addr-0033 nonce=78c6560f145f9d8c
+11-14 22:22:43.476 14472 14472 I AfternetBle: Queued 1 frame(s) for PING on out:ble-addr-0033: envelope=74B negotiatedMtu=517 frameMtu=247
+11-14 22:22:43.550 14472 14501 I AfternetBle: Heartbeat PONG from out:ble-addr-0033 rtt=74 ms
+11-14 22:22:43.659 14472 16688 I AfternetBle: Queued 6 frame(s) for MESSAGE on out:ble-addr-0033: envelope=1222B negotiatedMtu=517 frameMtu=247
+11-14 22:22:43.661 14472 16688 I AfternetBle: Frame 1/6 MESSAGE on out:ble-addr-0033: bytes=244 started=true
+11-14 22:22:43.818 14472 14501 W AfternetBle: DEV: cutting out:ble-addr-0033 after fragment 2 of 6 (injected)
+11-14 22:22:43.818 14472 14501 I AfternetBle: Closing out:ble-addr-0033 state=CLOSING closeGatt=true reason="dev fault: cut after fragment 2 of 6"
+11-14 22:22:43.824 14472 16688 W AfternetDelivery: Transfer of 182f19d6-e87e-4577-b1d3-681e3a7fbc47 to 37f85c7a failed while writing; queued
+11-14 22:23:07.259 14472 14501 W AfternetBle: Duplicate incoming connection from ble-addr-0033 ignored; a link already exists
+11-14 22:23:08.129 14472 14501 I AfternetBle: Queued 2 frame(s) for HELLO on out:ble-addr-0033: envelope=322B negotiatedMtu=517 frameMtu=247
+11-14 22:23:08.171 14472 14501 I AfternetBle: Link ESTABLISHED: out:ble-addr-0033, protocol v1, peer 37f85c7a, session=4c4565a7937a, heartbeat=true
+11-14 22:23:08.198 14472 16688 I AfternetBle: Queued 6 frame(s) for MESSAGE on out:ble-addr-0033: envelope=1222B negotiatedMtu=517 frameMtu=247
+11-14 22:23:08.299 14472 14501 I AfternetBle: Frame 1/6 MESSAGE on out:ble-addr-0033: bytes=244 started=true
+11-14 22:23:08.794 14472 14501 I AfternetBle: Frame 6/6 MESSAGE on out:ble-addr-0033: bytes=38 started=true
+11-14 22:23:08.884 14472 14501 I AfternetBle: Received ACK_NACK (83 bytes) on out:ble-addr-0033
+11-14 22:23:08.890 14472 16688 I AfternetDelivery: SENT 182f19d6-e87e-4577-b1d3-681e3a7fbc47 to 37f85c7a session=4c4565a7937a attempt=1; awaiting ACK
+11-14 22:23:08.896 14472 14573 I AfternetDelivery: STORED_BY_PEER 182f19d6-e87e-4577-b1d3-681e3a7fbc47 by 37f85c7a (STORED) session=4c4565a7937a
+11-14 22:23:42.770 14472 14501 I AfternetBle: Queued 1 frame(s) for PONG on out:ble-addr-0033: envelope=74B negotiatedMtu=517 frameMtu=247
+11-14 22:23:59.291 14472 14573 I AfternetBle: Queued 2 frame(s) for MESSAGE on out:ble-addr-0033: envelope=346B negotiatedMtu=517 frameMtu=247
+11-14 22:23:59.463 14472 14501 I AfternetBle: Received ACK_NACK (99 bytes) on out:ble-addr-0033
+11-14 22:23:59.468 14472 14573 W AfternetDelivery: NACK CONFLICTING_DUPLICATE for 182f19d6-e87e-4577-b1d3-681e3a7fbc47 from 37f85c7a ignored: already STORED_BY_PEER
+11-14 22:24:32.763 14472 14501 I AfternetBle: Queued 1 frame(s) for PONG on out:ble-addr-0033: envelope=74B negotiatedMtu=517 frameMtu=247

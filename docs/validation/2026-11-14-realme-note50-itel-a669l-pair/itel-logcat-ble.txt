@@ -1,0 +1,25 @@
+﻿--------- beginning of main
+11-14 18:25:28.409 I/AfternetBle(32690): Capabilities: BleCapabilities(hasBleFeature=true, adapterPresent=true, bluetoothEnabled=true, canScan=true, canAdvertise=true, canGattServer=true, canGattClient=true, missingPermissions=[])
+11-14 18:25:28.448 I/AfternetBle(32690): GATT server opened; registering AFTERNET service
+11-14 18:25:28.453 I/AfternetBle(32690): GATT server initialized: AFTERNET service registered
+11-14 18:25:28.484 I/AfternetBle(32690): Scanner initialized: filtering on AFTERNET service UUID
+11-14 18:25:28.636 I/AfternetBle(32690): Advertiser initialized: started, service UUID only
+11-14 18:25:30.418 I/AfternetBle(32690): AFTERNET advertisement seen: ble-addr-0013 rssi=-54
+11-14 18:25:30.420 I/AfternetBle(32690): GATT client initialized: connecting to advertising peer
+11-14 18:25:33.812 I/AfternetBle(32690): GATT server peer in:ble-addr-0013: status=0 newState=2
+11-14 18:25:33.825 I/AfternetBle(32690): GATT client out:ble-addr-0013: status=0 newState=2
+11-14 18:25:34.584 I/AfternetBle(32690): GATT client out:ble-addr-0013: MTU callback mtu=517 status=0
+11-14 18:25:34.590 I/AfternetBle(32690): GATT client out:ble-addr-0013: services discovered status=0 afternetService=true tx=true control=true rx=true
+11-14 18:25:34.596 I/AfternetBle(32690): Sending HELLO on out:ble-addr-0013
+11-14 18:25:34.631 I/AfternetBle(32690): GATT client out:ble-addr-0013: CCC write on a1f70e03-7a0b-4c6e-9b00-000000000001 status=0
+11-14 18:25:34.716 I/AfternetBle(32690): Received HELLO (226 bytes) on out:ble-addr-0013
+11-14 18:25:34.734 I/AfternetBle(32690): Link ESTABLISHED: out:ble-addr-0013, protocol v1, peer 2c624cab
+11-14 18:25:34.735 I/AfternetBle(32690): GATT client out:ble-addr-0013: CCC write on a1f70e04-7a0b-4c6e-9b00-000000000001 status=0
+11-14 18:25:34.846 I/AfternetBle(32690): HELLO send on out:ble-addr-0013 finished ok=true
+11-14 18:25:42.449 I/AfternetBle(32690): AFTERNET advertisement seen: ble-addr-0013 rssi=-54
+11-14 18:25:55.506 I/AfternetBle(32690): AFTERNET advertisement seen: ble-addr-0013 rssi=-55
+11-14 18:26:03.813 W/AfternetBle(32690): Handshake timed out on in:ble-addr-0013
+11-14 18:26:08.555 I/AfternetBle(32690): AFTERNET advertisement seen: ble-addr-0013 rssi=-52
+11-14 18:26:18.860 I/AfternetBle(32690): AFTERNET advertisement seen: ble-addr-0013 rssi=-50
+
+

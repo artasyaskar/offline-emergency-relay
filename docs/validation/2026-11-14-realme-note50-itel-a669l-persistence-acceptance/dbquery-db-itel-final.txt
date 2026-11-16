@@ -1,0 +1,17 @@
+﻿user_version: 2
+tables: android_metadata, copy_state, emergency_messages, peer_delivery, room_master_table
+
+== emergency_messages (canonical reports) ==
+count: 4
+  83da0206-9fa0-493d-92f5-c9a50b481856 local=0 origin=2c624cab created=2026-11-14 14:40:28.272Z expires=2026-11-15 14:40:28.272Z cat=OTHER pri=5 bytes=21 digest=43ca46400774 from=2c624cab session=059b75d8b0d0 received=2026-11-14 14:52:25.170Z preview='AFTERNET_TEST_SMALL 1'
+  1323ff24-6f97-4d12-9e1a-e6839a4c6adc local=0 origin=2c624cab created=2026-11-14 15:55:11.755Z expires=2026-11-15 15:55:11.755Z cat=OTHER pri=5 bytes=21 digest=eab9fd4a3899 from=2c624cab session=83cd6aa11228 received=2026-11-14 16:00:52.312Z preview='AFTERNET_TEST_SMALL 1'
+  6f24dc3b-4944-49ac-bd84-d429311dc418 local=0 origin=2c624cab created=2026-11-14 16:03:07.034Z expires=2026-11-15 16:03:07.034Z cat=OTHER pri=5 bytes=900 digest=55ef86949eab from=2c624cab session=83cd6aa11228 received=2026-11-14 16:02:45.166Z preview='AFTERNET_TEST_LARGE 01234567890123456789'
+  f353d077-cab6-48d7-9a44-ff3cc3107232 local=0 origin=2c624cab created=2026-11-14 16:04:01.656Z expires=2026-11-15 16:04:01.656Z cat=OTHER pri=5 bytes=900 digest=4ab8a21aa7b6 from=2c624cab session=83cd6aa11228 received=2026-11-14 16:03:39.795Z preview='AFTERNET_TEST_LARGE 01234567890123456789'
+
+== copy_state (per-device relay state) ==
+  83da0206-9fa0-493d-92f5-c9a50b481856 hops=8 repl=16 state=SAVED_LOCALLY cancelled=0
+  1323ff24-6f97-4d12-9e1a-e6839a4c6adc hops=8 repl=16 state=SAVED_LOCALLY cancelled=0
+  6f24dc3b-4944-49ac-bd84-d429311dc418 hops=8 repl=16 state=SAVED_LOCALLY cancelled=0
+  f353d077-cab6-48d7-9a44-ff3cc3107232 hops=8 repl=16 state=SAVED_LOCALLY cancelled=0
+
+== peer_delivery (sender state per peer) ==

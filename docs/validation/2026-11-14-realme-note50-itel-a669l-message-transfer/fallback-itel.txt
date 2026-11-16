@@ -1,0 +1,55 @@
+﻿--------- beginning of main
+11-14 19:17:14.443 I/AfternetBle(13151): GATT server peer in:ble-addr-0004: status=0 newState=2
+11-14 19:17:16.156 I/AfternetBle(13151): AFTERNET advertisement seen: ble-addr-0005 rssi=-57
+11-14 19:17:17.685 I/AfternetBle(13151): Peer in:ble-addr-0004 subscribed to CONTROL notifications
+11-14 19:17:17.686 I/AfternetBle(13151): Sending HELLO on in:ble-addr-0004
+11-14 19:17:17.715 I/AfternetBle(13151): Queued 22 frame(s) for HELLO on in:ble-addr-0004: envelope=305B negotiatedMtu=23 frameMtu=23
+11-14 19:17:17.718 I/AfternetBle(13151): Frame 1/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.723 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.725 I/AfternetBle(13151): Frame 2/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.726 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.728 I/AfternetBle(13151): Frame 3/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.728 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.731 I/AfternetBle(13151): Frame 4/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.731 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.734 I/AfternetBle(13151): Frame 5/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.734 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.736 I/AfternetBle(13151): Frame 6/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.736 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.738 I/AfternetBle(13151): Frame 7/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.739 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.741 I/AfternetBle(13151): Frame 8/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.741 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.743 I/AfternetBle(13151): Frame 9/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.744 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.746 I/AfternetBle(13151): Frame 10/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.746 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.748 I/AfternetBle(13151): Frame 11/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.748 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.750 I/AfternetBle(13151): Frame 12/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.751 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.753 I/AfternetBle(13151): Frame 13/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.753 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.755 I/AfternetBle(13151): Frame 14/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.755 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.757 I/AfternetBle(13151): Frame 15/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.758 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.760 I/AfternetBle(13151): Frame 16/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.760 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.762 I/AfternetBle(13151): Frame 17/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.763 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.765 I/AfternetBle(13151): Frame 18/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.765 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.767 I/AfternetBle(13151): Frame 19/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.767 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.769 I/AfternetBle(13151): Frame 20/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.770 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.772 I/AfternetBle(13151): Frame 21/22 HELLO on in:ble-addr-0004: bytes=20 started=true
+11-14 19:17:17.772 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.774 I/AfternetBle(13151): Frame 22/22 HELLO on in:ble-addr-0004: bytes=17 started=true
+11-14 19:17:17.775 I/AfternetBle(13151): Notification callback in:ble-addr-0004 status=0
+11-14 19:17:17.775 I/AfternetBle(13151): HELLO send on in:ble-addr-0004 finished ok=true
+11-14 19:17:19.622 I/AfternetBle(13151): Received HELLO (273 bytes) on in:ble-addr-0004
+11-14 19:17:19.638 I/AfternetBle(13151): Link ESTABLISHED: in:ble-addr-0004, protocol v1, peer 2c624cab, session=2a2eb9edecf6
+
+

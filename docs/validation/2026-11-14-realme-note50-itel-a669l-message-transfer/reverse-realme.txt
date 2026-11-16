@@ -1,0 +1,23 @@
+﻿--------- beginning of main
+11-14 19:13:23.999 I/AfternetBle(27928): GATT server peer in:ble-addr-0012: status=0 newState=2
+11-14 19:13:24.019 I/AfternetBle(27928): GATT client out:ble-addr-0012: status=0 newState=2
+11-14 19:13:24.021 I/AfternetBle(27928): GATT client out:ble-addr-0012: requestMtu(517) returned true
+11-14 19:13:24.858 I/AfternetBle(27928): GATT client out:ble-addr-0012: MTU callback mtu=517 status=0 pending=true
+11-14 19:13:24.858 I/AfternetBle(27928): GATT client out:ble-addr-0012: MTU step done ok=true mtu=517; discovering services
+11-14 19:13:24.873 I/AfternetBle(27928): GATT client out:ble-addr-0012: services discovered status=0 afternetService=true tx=true control=true rx=true
+11-14 19:13:24.877 I/AfternetBle(27928): Sending HELLO on out:ble-addr-0012
+11-14 19:13:24.880 I/AfternetBle(27928): Queued 2 frame(s) for HELLO on out:ble-addr-0012: envelope=305B negotiatedMtu=517 frameMtu=247
+11-14 19:13:24.895 I/AfternetBle(27928): GATT client out:ble-addr-0012: CCC write on a1f70e03-7a0b-4c6e-9b00-000000000001 status=0
+11-14 19:13:24.950 I/AfternetBle(27928): GATT client out:ble-addr-0012: CCC write on a1f70e04-7a0b-4c6e-9b00-000000000001 status=0
+11-14 19:13:24.952 I/AfternetBle(27928): Frame 1/2 HELLO on out:ble-addr-0012: bytes=244 started=true
+11-14 19:13:24.953 I/AfternetBle(27928): Received HELLO (273 bytes) on out:ble-addr-0012
+11-14 19:13:24.956 I/AfternetBle(27928): Link ESTABLISHED: out:ble-addr-0012, protocol v1, peer 37f85c7a, session=200e492b39e8
+11-14 19:13:25.082 I/AfternetBle(27928): GATT client out:ble-addr-0012: write callback ok on a1f70e04-7a0b-4c6e-9b00-000000000001
+11-14 19:13:25.084 I/AfternetBle(27928): Frame 2/2 HELLO on out:ble-addr-0012: bytes=73 started=true
+11-14 19:13:25.172 I/AfternetBle(27928): GATT client out:ble-addr-0012: write callback ok on a1f70e04-7a0b-4c6e-9b00-000000000001
+11-14 19:13:25.172 I/AfternetBle(27928): HELLO send on out:ble-addr-0012 finished ok=true
+11-14 19:13:32.774 I/AfternetBle(27928): AFTERNET advertisement seen: ble-addr-0012 rssi=-62
+11-14 19:13:54.013 W/AfternetBle(27928): Handshake timed out on in:ble-addr-0012
+11-14 19:13:54.013 I/AfternetBle(27928): Closing in:ble-addr-0012 state=CONNECTING closeGatt=true
+
+

@@ -1,0 +1,57 @@
+﻿11-14 19:52:47.168  9815  9826 I AfternetBle: Link ESTABLISHED: out:ble-addr-0023, protocol v1, peer 37f85c7a, session=059b75d8b0d0
+11-14 19:52:47.181  9815  9832 I AfternetBle: Queued 2 frame(s) for MESSAGE on out:ble-addr-0023: envelope=343B negotiatedMtu=517 frameMtu=247
+11-14 19:52:47.605  9815  9832 I AfternetDelivery: SENT 83da0206-9fa0-493d-92f5-c9a50b481856 to 37f85c7a session=059b75d8b0d0 attempt=1; awaiting ACK
+11-14 19:52:47.649  9815  9826 I AfternetBle: Received ACK_NACK (83 bytes) on out:ble-addr-0023
+11-14 19:52:47.673  9815  9838 I AfternetDelivery: STORED_BY_PEER 83da0206-9fa0-493d-92f5-c9a50b481856 by 37f85c7a (STORED) session=059b75d8b0d0
+11-14 19:53:10.913  9815  9815 W AfternetBle: Handshake timed out on out:ble-addr-0018
+11-14 19:53:10.913  9815  9815 I AfternetBle: Closing out:ble-addr-0018 state=CONNECTING closeGatt=true
+11-14 19:53:16.166  9815  9815 W AfternetBle: Handshake timed out on in:ble-addr-0023
+11-14 19:53:16.166  9815  9815 I AfternetBle: Closing in:ble-addr-0023 state=CONNECTING closeGatt=true
+11-14 19:57:47.037  9815  9826 I AfternetBle: Closing in:ble-addr-0024 state=CONNECTING closeGatt=false
+11-14 19:57:47.040  9815  9825 I AfternetBle: Closing out:ble-addr-0024 state=CONNECTING closeGatt=true
+11-14 19:58:06.882  9815  9825 I AfternetBle: Closing in:ble-addr-0024 state=CONNECTING closeGatt=false
+11-14 19:58:06.885  9815  9826 I AfternetBle: Closing out:ble-addr-0024 state=CONNECTING closeGatt=true
+11-14 20:49:49.632 22458 22469 I AfternetBle: Link ESTABLISHED: in:ble-addr-0025, protocol v1, peer 37f85c7a, session=c5ea342b5816
+11-14 20:50:37.890 22458 22469 W AfternetBle: Duplicate incoming connection from ble-addr-0026 ignored; a link already exists
+11-14 20:50:52.896 22458 22470 I AfternetBle: Closing out:ble-addr-0026 state=CONNECTING closeGatt=true
+11-14 20:50:59.039 22458 22470 W AfternetBle: Duplicate incoming connection from ble-addr-0026 ignored; a link already exists
+11-14 20:51:14.041 22458 22470 I AfternetBle: Closing out:ble-addr-0026 state=CONNECTING closeGatt=true
+11-14 20:55:11.778 22458 22482 I AfternetBle: Queued 2 frame(s) for MESSAGE on in:ble-addr-0025: envelope=343B negotiatedMtu=517 frameMtu=247
+11-14 20:55:11.786 22458 22482 I AfternetDelivery: SENT 1323ff24-6f97-4d12-9e1a-e6839a4c6adc to 37f85c7a session=c5ea342b5816 attempt=1; awaiting ACK
+11-14 20:55:21.790 22458 22482 W AfternetDelivery: No ACK for 1323ff24-6f97-4d12-9e1a-e6839a4c6adc from 37f85c7a; retry in 2000 ms
+11-14 20:55:23.799 22458 22489 I AfternetBle: Queued 2 frame(s) for MESSAGE on in:ble-addr-0025: envelope=343B negotiatedMtu=517 frameMtu=247
+11-14 20:55:23.808 22458 22489 I AfternetDelivery: SENT 1323ff24-6f97-4d12-9e1a-e6839a4c6adc to 37f85c7a session=c5ea342b5816 attempt=2; awaiting ACK
+11-14 20:55:33.813 22458 22489 W AfternetDelivery: No ACK for 1323ff24-6f97-4d12-9e1a-e6839a4c6adc from 37f85c7a; retry in 4000 ms
+11-14 20:55:37.820 22458 22482 I AfternetBle: Queued 2 frame(s) for MESSAGE on in:ble-addr-0025: envelope=343B negotiatedMtu=517 frameMtu=247
+11-14 20:55:37.826 22458 22482 I AfternetDelivery: SENT 1323ff24-6f97-4d12-9e1a-e6839a4c6adc to 37f85c7a session=c5ea342b5816 attempt=3; awaiting ACK
+11-14 20:55:47.832 22458 22489 W AfternetDelivery: FAILED 1323ff24-6f97-4d12-9e1a-e6839a4c6adc to 37f85c7a: no ACK after 3 attempts
+11-14 20:57:54.599 22458 22458 I AfternetBle: Closing in:ble-addr-0025 state=ESTABLISHED closeGatt=true
+11-14 21:01:13.326 22458 24288 W AfternetBle: Duplicate incoming connection from ble-addr-0027 ignored; a link already exists
+11-14 21:01:14.373 22458 24288 I AfternetBle: Link ESTABLISHED: out:ble-addr-0027, protocol v1, peer 37f85c7a, session=83cd6aa11228
+11-14 21:01:14.400 22458 22489 I AfternetBle: Queued 2 frame(s) for MESSAGE on out:ble-addr-0027: envelope=343B negotiatedMtu=517 frameMtu=247
+11-14 21:01:14.770 22458 22489 I AfternetDelivery: SENT 1323ff24-6f97-4d12-9e1a-e6839a4c6adc to 37f85c7a session=83cd6aa11228 attempt=1; awaiting ACK
+11-14 21:01:14.813 22458 24288 I AfternetBle: Received ACK_NACK (83 bytes) on out:ble-addr-0027
+11-14 21:01:14.836 22458 22489 I AfternetDelivery: STORED_BY_PEER 1323ff24-6f97-4d12-9e1a-e6839a4c6adc by 37f85c7a (STORED) session=83cd6aa11228
+11-14 21:02:21.815 22458 22489 I AfternetBle: Queued 2 frame(s) for MESSAGE on out:ble-addr-0027: envelope=343B negotiatedMtu=517 frameMtu=247
+11-14 21:02:22.043 22458 22489 I AfternetDelivery: SENT 1323ff24-6f97-4d12-9e1a-e6839a4c6adc to 37f85c7a session=83cd6aa11228 attempt=1; awaiting ACK
+11-14 21:02:22.087 22458 24288 I AfternetBle: Received ACK_NACK (93 bytes) on out:ble-addr-0027
+11-14 21:02:22.093 22458 22489 I AfternetDelivery: STORED_BY_PEER 1323ff24-6f97-4d12-9e1a-e6839a4c6adc by 37f85c7a (DUPLICATE_STORED) session=83cd6aa11228
+11-14 21:03:07.063 22458 22489 I AfternetBle: Queued 6 frame(s) for MESSAGE on out:ble-addr-0027: envelope=1222B negotiatedMtu=517 frameMtu=247
+11-14 21:03:07.535 22458 24288 I AfternetBle: Frame 6/6 MESSAGE on out:ble-addr-0027: bytes=38 started=true
+11-14 21:03:07.627 22458 22489 I AfternetDelivery: SENT 6f24dc3b-4944-49ac-bd84-d429311dc418 to 37f85c7a session=83cd6aa11228 attempt=1; awaiting ACK
+11-14 21:03:07.670 22458 24288 I AfternetBle: Received ACK_NACK (83 bytes) on out:ble-addr-0027
+11-14 21:03:07.676 22458 22481 I AfternetDelivery: STORED_BY_PEER 6f24dc3b-4944-49ac-bd84-d429311dc418 by 37f85c7a (STORED) session=83cd6aa11228
+11-14 21:04:01.679 22458 22481 I AfternetBle: Queued 6 frame(s) for MESSAGE on out:ble-addr-0027: envelope=1222B negotiatedMtu=517 frameMtu=247
+11-14 21:04:02.164 22458 24288 I AfternetBle: Frame 6/6 MESSAGE on out:ble-addr-0027: bytes=38 started=true
+11-14 21:04:02.255 22458 22481 I AfternetDelivery: SENT f353d077-cab6-48d7-9a44-ff3cc3107232 to 37f85c7a session=83cd6aa11228 attempt=1; awaiting ACK
+11-14 21:04:02.299 22458 24288 I AfternetBle: Received ACK_NACK (83 bytes) on out:ble-addr-0027
+11-14 21:04:02.307 22458 22482 I AfternetDelivery: STORED_BY_PEER f353d077-cab6-48d7-9a44-ff3cc3107232 by 37f85c7a (STORED) session=83cd6aa11228
+11-14 21:04:05.496 22458 24288 I AfternetBle: GATT client out:ble-addr-0027: disconnected reason=19 REMOTE_TERMINATED
+11-14 21:04:05.496 22458 24288 I AfternetBle: Closing out:ble-addr-0027 state=ESTABLISHED closeGatt=true
+11-14 21:05:50.848 22458 24288 I AfternetBle: Link ESTABLISHED: in:ble-addr-0028, protocol v1, peer 37f85c7a, session=87e25e2b22e4
+11-14 21:06:02.894 22458 24288 W AfternetBle: Duplicate incoming connection from ble-addr-0029 ignored; a link already exists
+11-14 21:06:17.901 22458 22468 I AfternetBle: Closing out:ble-addr-0029 state=CONNECTING closeGatt=true
+11-14 21:06:35.022 22458 22468 W AfternetBle: Duplicate incoming connection from ble-addr-0029 ignored; a link already exists
+11-14 21:06:50.024 22458 24288 I AfternetBle: Closing out:ble-addr-0029 state=CONNECTING closeGatt=true
+11-14 21:07:02.731 22458 22458 W AfternetBle: Handshake timed out on out:ble-addr-0018
+11-14 21:07:02.731 22458 22458 I AfternetBle: Closing out:ble-addr-0018 state=CONNECTING closeGatt=true

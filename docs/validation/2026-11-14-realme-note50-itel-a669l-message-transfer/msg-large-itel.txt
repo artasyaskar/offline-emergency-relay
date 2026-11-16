@@ -1,0 +1,5 @@
+﻿--------- beginning of main
+11-14 18:46:27.846 I/AfternetDevTest( 4373): OUT SEND_QUEUED msg=1375c2da-a537-499e-85ab-3260385db13a bytes=900 peer=2c624cab session=dc6f99ef99e0 note=MESSAGE on RX/notify path
+11-14 18:46:31.261 I/AfternetBle( 4373): AFTERNET advertisement seen: ble-addr-0007 rssi=-50
+
+

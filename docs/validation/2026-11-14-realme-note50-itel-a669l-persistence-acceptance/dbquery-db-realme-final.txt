@@ -1,0 +1,23 @@
+﻿user_version: 2
+tables: android_metadata, copy_state, emergency_messages, peer_delivery, room_master_table
+
+== emergency_messages (canonical reports) ==
+count: 5
+  cea68dba-9874-44a1-9306-b05aed0163cb local=1 origin=2c624cab created=2026-11-14 11:42:32.364Z expires=2026-11-15 11:42:32.364Z cat=MEDICAL pri=1 bytes=40 digest=- from=- session=- received=- preview='Two injured near the bridge road blocked'
+  83da0206-9fa0-493d-92f5-c9a50b481856 local=1 origin=2c624cab created=2026-11-14 14:40:28.272Z expires=2026-11-15 14:40:28.272Z cat=OTHER pri=5 bytes=21 digest=43ca46400774 from=- session=- received=- preview='AFTERNET_TEST_SMALL 1'
+  1323ff24-6f97-4d12-9e1a-e6839a4c6adc local=1 origin=2c624cab created=2026-11-14 15:55:11.755Z expires=2026-11-15 15:55:11.755Z cat=OTHER pri=5 bytes=21 digest=eab9fd4a3899 from=- session=- received=- preview='AFTERNET_TEST_SMALL 1'
+  6f24dc3b-4944-49ac-bd84-d429311dc418 local=1 origin=2c624cab created=2026-11-14 16:03:07.034Z expires=2026-11-15 16:03:07.034Z cat=OTHER pri=5 bytes=900 digest=55ef86949eab from=- session=- received=- preview='AFTERNET_TEST_LARGE 01234567890123456789'
+  f353d077-cab6-48d7-9a44-ff3cc3107232 local=1 origin=2c624cab created=2026-11-14 16:04:01.656Z expires=2026-11-15 16:04:01.656Z cat=OTHER pri=5 bytes=900 digest=4ab8a21aa7b6 from=- session=- received=- preview='AFTERNET_TEST_LARGE 01234567890123456789'
+
+== copy_state (per-device relay state) ==
+  cea68dba-9874-44a1-9306-b05aed0163cb hops=8 repl=16 state=SAVED_LOCALLY cancelled=1
+  83da0206-9fa0-493d-92f5-c9a50b481856 hops=8 repl=16 state=SAVED_LOCALLY cancelled=0
+  1323ff24-6f97-4d12-9e1a-e6839a4c6adc hops=8 repl=16 state=SAVED_LOCALLY cancelled=0
+  6f24dc3b-4944-49ac-bd84-d429311dc418 hops=8 repl=16 state=SAVED_LOCALLY cancelled=0
+  f353d077-cab6-48d7-9a44-ff3cc3107232 hops=8 repl=16 state=SAVED_LOCALLY cancelled=0
+
+== peer_delivery (sender state per peer) ==
+  83da0206-9fa0-493d-92f5-c9a50b481856 peer=37f85c7a state=STORED_BY_PEER attempts=1 session=059b75d8b0d0 error=-
+  1323ff24-6f97-4d12-9e1a-e6839a4c6adc peer=37f85c7a state=STORED_BY_PEER attempts=1 session=83cd6aa11228 error=-
+  6f24dc3b-4944-49ac-bd84-d429311dc418 peer=37f85c7a state=STORED_BY_PEER attempts=1 session=83cd6aa11228 error=-
+  f353d077-cab6-48d7-9a44-ff3cc3107232 peer=37f85c7a state=STORED_BY_PEER attempts=1 session=83cd6aa11228 error=-

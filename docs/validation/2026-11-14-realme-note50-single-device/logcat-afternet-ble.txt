@@ -1,0 +1,15 @@
+﻿# AfternetBle logcat (tag AfternetBle, all levels), single device, realme RMX3834, Android 15
+# Source: `adb logcat -d -v time -s AfternetBle:V`, run at about 16:41 right after "Start BLE" was tapped.
+# A second capture after app restart returned no AfternetBle lines because BLE was not started again.
+# The buffer had rotated by the time the file was saved, so these lines are copied verbatim from the 16:41 output.
+
+--------- beginning of main
+11-14 16:41:15.971 I/AfternetBle(30468): Capabilities: BleCapabilities(hasBleFeature=true, adapterPresent=true, bluetoothEnabled=true, canScan=true, canAdvertise=true, canGattServer=true, canGattClient=true, missingPermissions=[])
+11-14 16:41:16.001 I/AfternetBle(30468): GATT server opened; registering AFTERNET service
+11-14 16:41:16.007 I/AfternetBle(30468): GATT server initialized: AFTERNET service registered
+11-14 16:41:16.031 I/AfternetBle(30468): Scanner initialized: filtering on AFTERNET service UUID
+11-14 16:41:16.072 I/AfternetBle(30468): Advertiser initialized: started, service UUID only
+
+# Not present: "GATT client initialized: connecting to advertising peer".
+# That line is logged only when a scan result leads to an outgoing connection. No peer was in range.
+# Not present: "Link ESTABLISHED". No second device was available, so no handshake was attempted.

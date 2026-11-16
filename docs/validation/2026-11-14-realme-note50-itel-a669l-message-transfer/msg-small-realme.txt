@@ -1,0 +1,7 @@
+﻿--------- beginning of main
+11-14 18:46:13.824 I/AfternetBle(17946): Received MESSAGE (311 bytes) on in:ble-addr-0009
+11-14 18:46:13.830 I/AfternetDevTest(17946): IN RECEIVED_VALID msg=32290a65-003d-4a84-a9fd-0c2d94933e85 bytes=21 peer=37f85c7a session=dc6f99ef99e0 note=protocol validation passed; NOT written to Room
+11-14 18:46:13.837 I/AfternetDevTest(17946): OUT RECEIPT_WRITTEN msg=32290a65-003d-4a84-a9fd-0c2d94933e85 bytes=109 peer=37f85c7a session=dc6f99ef99e0 note=CONTROL ok=true
+11-14 18:46:13.843 I/AfternetDevTest(17946): OUT REPLY_WRITTEN msg=56966c08-5ec5-44f1-a2ca-f0486712ff50 bytes=368 peer=37f85c7a session=dc6f99ef99e0 note=MESSAGE ok=true
+
+

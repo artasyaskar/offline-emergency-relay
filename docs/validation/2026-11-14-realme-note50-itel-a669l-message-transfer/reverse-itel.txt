@@ -1,0 +1,17 @@
+﻿--------- beginning of main
+11-14 19:12:59.448 I/AfternetBle(11771): AFTERNET advertisement seen: ble-addr-0001 rssi=-53
+11-14 19:13:01.593 I/AfternetBle(11771): GATT server peer in:ble-addr-0011: status=0 newState=2
+11-14 19:13:02.495 I/AfternetBle(11771): Peer in:ble-addr-0011 subscribed to CONTROL notifications
+11-14 19:13:02.496 I/AfternetBle(11771): Sending HELLO on in:ble-addr-0011
+11-14 19:13:02.531 I/AfternetBle(11771): Queued 2 frame(s) for HELLO on in:ble-addr-0011: envelope=305B negotiatedMtu=517 frameMtu=247
+11-14 19:13:02.535 I/AfternetBle(11771): Frame 1/2 HELLO on in:ble-addr-0011: bytes=244 started=true
+11-14 19:13:02.538 I/AfternetBle(11771): Notification callback in:ble-addr-0011 status=0
+11-14 19:13:02.540 I/AfternetBle(11771): Frame 2/2 HELLO on in:ble-addr-0011: bytes=73 started=true
+11-14 19:13:02.541 I/AfternetBle(11771): Notification callback in:ble-addr-0011 status=0
+11-14 19:13:02.541 I/AfternetBle(11771): HELLO send on in:ble-addr-0011 finished ok=true
+11-14 19:13:02.722 I/AfternetBle(11771): Received HELLO (273 bytes) on in:ble-addr-0011
+11-14 19:13:02.737 I/AfternetBle(11771): Link ESTABLISHED: in:ble-addr-0011, protocol v1, peer 2c624cab, session=200e492b39e8
+11-14 19:13:10.346 I/AfternetBle(11771): AFTERNET advertisement seen: ble-addr-0001 rssi=-53
+11-14 19:13:26.419 I/AfternetBle(11771): AFTERNET advertisement seen: ble-addr-0001 rssi=-55
+
+

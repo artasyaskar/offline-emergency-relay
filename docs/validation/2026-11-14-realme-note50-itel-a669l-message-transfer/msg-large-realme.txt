@@ -1,0 +1,4 @@
+﻿--------- beginning of main
+11-14 18:47:01.763 I/AfternetBle(17946): AFTERNET advertisement seen: ble-addr-0008 rssi=-60
+
+

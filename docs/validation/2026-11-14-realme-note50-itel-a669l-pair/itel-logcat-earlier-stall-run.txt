@@ -1,0 +1,4 @@
+﻿--------- beginning of main
+11-14 18:15:23.844 W/AfternetBle(29936): Handshake timed out on in:ble-addr-0014
+
+

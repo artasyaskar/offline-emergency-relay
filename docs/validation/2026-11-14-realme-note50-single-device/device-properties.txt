@@ -1,0 +1,10 @@
+﻿# Device properties (adb getprop)
+ro.product.model = RMX3834
+ro.product.brand = realme
+ro.product.device = RE5C9F
+ro.build.display.id = RMX3834export_15_H.08
+ro.build.version.release = 15
+ro.build.version.sdk = 35
+ro.build.version.security_patch = 2026-09-01
+bluetooth_le_feature = true
+google_play_services = versionName=26.43.30 (260400-1006944126)

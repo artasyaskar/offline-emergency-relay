@@ -1,0 +1,386 @@
+﻿TEST-A 11-16 14:22:22.925  1417  5115 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:22:22.931  1417  5115 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:22:24.030  1417  2709 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:06.730  1417  2709 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:06.737  1417  2709 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:07.814  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:09.076  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:09.081  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:10.156  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:11.434  1417  4941 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:11.440  1417  7555 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:12.513  1417  2709 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:13.790  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:13.798  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:14.866  1417  2417 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:20.273  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:20.279  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:21.378  1417  1435 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:22.657  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:22.665  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:23.731  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:24.989  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:24.995  1417  7555 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:23:26.053  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:29:36.548  1417  1889 W ActivityManager: pid 22739 com.android.vending:background sent binder code 2 with flags 1 to frozen apps and got error -32
+TEST-A 11-16 14:30:42.326  1417  1450 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:30:49.907  1417  1450 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:30:53.700  1417  2947 W ActivityManager: pid 23463 com.android.bluetooth sent binder code 4 with flags 0 to frozen apps and got error -32
+TEST-A 11-16 14:31:00.000  1417  2947 W ActivityManager: pid 4547 com.google.android.googlequicksearchbox:interactor sent binder code 2 with flags 1 to frozen apps and got error -32
+TEST-A 11-16 14:31:29.894  1417  1450 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:31:35.799  1417  1450 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:37:54.888  1417  1893 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:37:54.895  1417  4941 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:37:56.002  1417  9644 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:37:59.343  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:37:59.355  1417  4941 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:38:00.435  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:38:03.796  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:38:03.802  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:38:04.882  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:38:06.149  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:38:06.157  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:38:07.204  1417  4941 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:39:23.255  1417  9644 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:39:23.262  1417  9644 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:39:24.341  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:39:25.600  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:39:25.609  1417  2388 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:39:26.651  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:25.808  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:25.814  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:26.875  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:30.081  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:30.087  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:31.166  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:34.365  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:34.371  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:35.456  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:38.766  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:38.771  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:39.845  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:43.081  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:43.087  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:44.152  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:47.313  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:47.319  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:48.393  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:51.533  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:51.539  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:52.613  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:55.778  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:55.784  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:42:56.863  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:00.059  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:00.065  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:01.126  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:04.274  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:04.279  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:05.348  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:08.497  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:08.504  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:09.567  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:12.749  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:12.755  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:13.819  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:16.985  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:16.992  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:18.077  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:21.239  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:21.244  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:22.313  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:25.474  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:25.482  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:26.557  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:29.757  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:29.764  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:30.831  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:37.020  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:37.025  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:38.088  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:39.397  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:39.402  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:40.458  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:43.856  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:43.861  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:44.933  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:46.197  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:46.203  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:47.262  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:50.428  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:50.433  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:51.493  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:54.702  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:54.708  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:55.790  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:58.972  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:43:58.978  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:00.043  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:03.192  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:03.199  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:04.260  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:07.442  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:07.448  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:08.512  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:09.011 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-55
+TEST-A 11-16 14:44:11.745  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:11.750  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:12.814  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:15.984  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:15.991  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:17.056  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:20.241  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:20.246  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:20.517 18270 18270 I AfternetBle: Queued 1 frame(s) for PING on out:ble-addr-0035: envelope=74B negotiatedMtu=517 frameMtu=247
+TEST-A 11-16 14:44:20.569 18270 19801 I AfternetBle: Notification from peer on out:ble-addr-0035: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=80
+TEST-A 11-16 14:44:21.317  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:23.519 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-60
+TEST-A 11-16 14:44:24.495  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:24.501  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:25.569  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:28.780  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:28.787  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:29.856  1417  5368 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:33.023  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:33.030  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:34.098  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:37.006 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-54
+TEST-A 11-16 14:44:37.282  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:37.289  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:38.356  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:41.532  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:41.538  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:42.601  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:45.829  1417  4732 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:45.834  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:46.899  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:50.079  1417  1778 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:50.087  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:51.152  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:44:52.250 18270 18281 I AfternetBle: Notification from peer on out:ble-addr-0035: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=80
+TEST-A 11-16 14:44:52.253 18270 18281 I AfternetBle: Queued 1 frame(s) for PONG on out:ble-addr-0035: envelope=74B negotiatedMtu=517 frameMtu=247
+TEST-A 11-16 14:44:57.742 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-61
+TEST-A 11-16 14:45:13.267 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-60
+TEST-A 11-16 14:45:21.913 23463 23484 W btm_acl : system/stack/acl/btm_acl.cc:420 btm_acl_created: Unable to create duplicate acl when one already exists handle:18 role:peripheral transport:BT_TRANSPORT_LE
+TEST-A 11-16 14:45:22.399 18270 19801 I AfternetBle: Notification from peer on out:ble-addr-0035: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=80
+TEST-A 11-16 14:45:22.401 18270 19801 I AfternetBle: Queued 1 frame(s) for PONG on out:ble-addr-0035: envelope=74B negotiatedMtu=517 frameMtu=247
+TEST-A 11-16 14:45:22.990  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=7667, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ] (release request)
+TEST-A 11-16 14:45:22.990  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=7669, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ] (release request)
+TEST-A 11-16 14:45:22.991  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=7672, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ] (release request)
+TEST-A 11-16 14:45:23.313 18270 19801 I AfternetBle: CCC write from in:ble-addr-0036 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0036
+TEST-A 11-16 14:45:23.337 18270 19801 I AfternetBle: CCC write from in:ble-addr-0036 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0036
+TEST-A 11-16 14:45:23.338 18270 19801 I AfternetBle: Sending HELLO on in:ble-addr-0036
+TEST-A 11-16 14:45:23.340 18270 19801 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0036: envelope=322B negotiatedMtu=517 frameMtu=247
+TEST-A 11-16 14:45:23.342 18270 19801 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0036: bytes=244 started=true
+TEST-A 11-16 14:45:23.344 18270 19801 I AfternetBle: Notification callback in:ble-addr-0036 status=0
+TEST-A 11-16 14:45:23.346 18270 19801 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0036: bytes=90 started=true
+TEST-A 11-16 14:45:23.346 18270 19801 I AfternetBle: Notification callback in:ble-addr-0036 status=0
+TEST-A 11-16 14:45:27.765 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-56
+TEST-A 11-16 14:45:28.385 18270 18281 I AfternetBle: Closing out:ble-addr-0035 state=CLOSING closeGatt=true reason="peer disconnected (client, 8 CONNECTION_TIMEOUT)"
+TEST-A 11-16 14:45:28.655 18270 18281 I AfternetBle: Received HELLO (290 bytes) on in:ble-addr-0036
+TEST-A 11-16 14:45:28.659 18270 18281 I AfternetBle: Link ESTABLISHED: in:ble-addr-0036, protocol v1, peer 2a5efc55, session=429c50a6f191, heartbeat=true
+TEST-A 11-16 14:45:41.243 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-57
+TEST-A 11-16 14:45:55.742 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-57
+TEST-A 11-16 14:45:59.084 23463 23484 W btm_acl : system/stack/acl/btm_acl.cc:420 btm_acl_created: Unable to create duplicate acl when one already exists handle:16 role:peripheral transport:BT_TRANSPORT_LE
+TEST-A 11-16 14:46:00.576 18270 18270 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0036: envelope=74B negotiatedMtu=517 frameMtu=247
+TEST-A 11-16 14:46:00.579 18270 18281 I AfternetBle: Notification callback in:ble-addr-0036 status=0
+TEST-A 11-16 14:46:01.196 18270 18281 I AfternetBle: Closing in:ble-addr-0036 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+TEST-A 11-16 14:46:10.239 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-68
+TEST-A 11-16 14:46:18.810  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:18.817  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:19.888  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:21.152  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:21.159  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:22.197  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:23.459  1417  2947 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:23.465  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:24.510  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:24.743 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-63
+TEST-A 11-16 14:46:30.902  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:30.907  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:31.988  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:33.261  1417  1889 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:33.266  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:34.305  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:35.551  1417  1890 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:35.559  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:36.599  1417  2417 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:37.584 18270 18270 I AfternetBle: Capabilities: BleCapabilities(hasBleFeature=true, adapterPresent=true, bluetoothEnabled=true, canScan=true, canAdvertise=true, canGattServer=true, canGattClient=true, missingPermissions=[])
+TEST-A 11-16 14:46:37.590 18270 18281 I AfternetBle: GATT server initialized: AFTERNET service registered
+TEST-A 11-16 14:46:37.600 18270 18281 I AfternetBle: Scanner initialized: filtering on AFTERNET service UUID
+TEST-A 11-16 14:46:37.638 18270 18270 I AfternetBle: Advertiser initialized: started, service UUID only
+TEST-A 11-16 14:46:42.309 18270 18281 I AfternetBle: CCC write from in:ble-addr-0036 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0036
+TEST-A 11-16 14:46:42.331 18270 18281 I AfternetBle: CCC write from in:ble-addr-0036 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0036
+TEST-A 11-16 14:46:42.332 18270 18281 I AfternetBle: Sending HELLO on in:ble-addr-0036
+TEST-A 11-16 14:46:42.334 18270 18281 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0036: envelope=322B negotiatedMtu=517 frameMtu=247
+TEST-A 11-16 14:46:42.336 18270 18281 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0036: bytes=244 started=true
+TEST-A 11-16 14:46:42.338 18270 18281 I AfternetBle: Notification callback in:ble-addr-0036 status=0
+TEST-A 11-16 14:46:42.339 18270 18281 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0036: bytes=90 started=true
+TEST-A 11-16 14:46:42.340 18270 18281 I AfternetBle: Notification callback in:ble-addr-0036 status=0
+TEST-A 11-16 14:46:42.498 18270 18281 I AfternetBle: Received HELLO (290 bytes) on in:ble-addr-0036
+TEST-A 11-16 14:46:42.502 18270 18281 I AfternetBle: Link ESTABLISHED: in:ble-addr-0036, protocol v1, peer 2a5efc55, session=0cffceec9f90, heartbeat=true
+TEST-A 11-16 14:46:43.981  1417  7116 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:43.987  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:45.051  1417  2976 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-A 11-16 14:46:48.681 23463 23484 W btm_acl : system/stack/acl/btm_acl.cc:420 btm_acl_created: Unable to create duplicate acl when one already exists handle:17 role:peripheral transport:BT_TRANSPORT_LE
+TEST-A 11-16 14:46:53.754 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-68
+TEST-A 11-16 14:47:00.775 18270 19801 I AfternetBle: Closing in:ble-addr-0036 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+TEST-A 11-16 14:47:08.263 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-57
+TEST-A 11-16 14:47:22.760 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-64
+TEST-A 11-16 14:47:26.810 18270 19801 I AfternetBle: CCC write from in:ble-addr-0036 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0036
+TEST-A 11-16 14:47:26.833 18270 19801 I AfternetBle: CCC write from in:ble-addr-0036 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0036
+TEST-A 11-16 14:47:26.834 18270 19801 I AfternetBle: Sending HELLO on in:ble-addr-0036
+TEST-A 11-16 14:47:26.836 18270 19801 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0036: envelope=322B negotiatedMtu=517 frameMtu=247
+TEST-A 11-16 14:47:26.838 18270 19801 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0036: bytes=244 started=true
+TEST-A 11-16 14:47:26.839 18270 19801 I AfternetBle: Notification callback in:ble-addr-0036 status=0
+TEST-A 11-16 14:47:26.841 18270 19801 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0036: bytes=90 started=true
+TEST-A 11-16 14:47:26.841 18270 19801 I AfternetBle: Notification callback in:ble-addr-0036 status=0
+TEST-A 11-16 14:47:26.872 18270 19801 I AfternetBle: Received HELLO (290 bytes) on in:ble-addr-0036
+TEST-A 11-16 14:47:26.876 18270 19801 I AfternetBle: Link ESTABLISHED: in:ble-addr-0036, protocol v1, peer 2a5efc55, session=750c3c0baa1d, heartbeat=true
+TEST-A 11-16 14:47:37.254 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0034 rssi=-59
+TEST-B 11-16 14:53:32.497  1417  1893 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:32.503  1417  2709 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:33.575  1417  2418 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:36.859  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:36.864  1417  4083 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:37.930  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:41.207  1417  9644 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:41.213  1417  1854 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:42.269  1417  2417 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:45.544  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:45.550  1417  2418 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:46.621  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:47.876  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:47.882  1417  5115 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:53:48.925  1417  2403 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:55:51.789  1417  7555 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:55:51.796  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:55:52.866  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:55:54.120  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:55:54.126  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 14:55:55.173  1417  2709 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:03:15.667  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:03:15.676  1417  4321 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:03:16.739  1417  7313 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:03:17.997  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:03:18.003  1417  1527 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:03:19.056  1417  5173 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:05:23.410 18270 18270 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0037: envelope=74B negotiatedMtu=517 frameMtu=247
+TEST-B 11-16 15:05:23.412 18270 18280 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:05:23.575  1417  6288 D ConnectivityService: requestNetwork for uid/pid:1001000/31892 activeRequest: null callbackRequest: 7782 [NetworkRequest [ REQUEST id=7783, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+TEST-B 11-16 15:05:23.585  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=7783, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:05:23.585  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=7783, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:05:23.585  1417  1615 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=7783, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:05:23.585  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=7783, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:05:23.724  1417  1436 D ConnectivityService: requestNetwork for uid/pid:1001000/31857 activeRequest: null callbackRequest: 7784 [NetworkRequest [ REQUEST id=7785, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+TEST-B 11-16 15:05:23.726  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=7785, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:05:23.727  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=7785, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:05:23.728  1417  1615 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=7785, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:05:23.728  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=7785, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:05:27.984 18270 18280 I AfternetBle: Closing in:ble-addr-0037 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+TEST-B 11-16 15:05:28.860  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=7783, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1001000 RequestorUid: 1001000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ] (release request)
+TEST-B 11-16 15:05:46.149 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-59
+TEST-B 11-16 15:05:57.219 18270 19801 I AfternetBle: CCC write from in:ble-addr-0037 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0037
+TEST-B 11-16 15:05:57.242 18270 19801 I AfternetBle: CCC write from in:ble-addr-0037 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0037
+TEST-B 11-16 15:05:57.242 18270 19801 I AfternetBle: Sending HELLO on in:ble-addr-0037
+TEST-B 11-16 15:05:57.244 18270 19801 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0037: envelope=322B negotiatedMtu=517 frameMtu=247
+TEST-B 11-16 15:05:57.246 18270 19801 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0037: bytes=244 started=true
+TEST-B 11-16 15:05:57.248 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:05:57.249 18270 19801 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0037: bytes=90 started=true
+TEST-B 11-16 15:05:57.250 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:05:57.588 18270 19801 I AfternetBle: Received HELLO (290 bytes) on in:ble-addr-0037
+TEST-B 11-16 15:05:57.592 18270 19801 I AfternetBle: Link ESTABLISHED: in:ble-addr-0037, protocol v1, peer 2a5efc55, session=2b6c72311ac5, heartbeat=true
+TEST-B 11-16 15:06:01.674 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-54
+TEST-B 11-16 15:06:10.036  1417  4732 D ConnectivityService: requestNetwork for uid/pid:1000/32053 activeRequest: null callbackRequest: 7787 [NetworkRequest [ REQUEST id=7788, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+TEST-B 11-16 15:06:10.039  1417  1615 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=7788, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:06:10.039  1417  1615 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=7788, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:06:10.041  1417  1615 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=7788, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ]
+TEST-B 11-16 15:06:10.122  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=7763, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ] (release request)
+TEST-B 11-16 15:06:10.122  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=7766, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ] (release request)
+TEST-B 11-16 15:06:10.123  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=7761, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ] (release request)
+TEST-B 11-16 15:06:13.014 23463 23484 W btm_acl : system/stack/acl/btm_acl.cc:420 btm_acl_created: Unable to create duplicate acl when one already exists handle:16 role:peripheral transport:BT_TRANSPORT_LE
+TEST-B 11-16 15:06:15.106  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=7788, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 1000 RequestorUid: 1000 RequestorPkg: com.heytap.mcs UnderlyingNetworks: Null] ] (release request)
+TEST-B 11-16 15:06:15.154 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-55
+TEST-B 11-16 15:06:25.088 18270 19801 I AfternetBle: Closing in:ble-addr-0037 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+TEST-B 11-16 15:06:29.644 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-64
+TEST-B 11-16 15:06:37.798  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=7768, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10151 RequestorUid: 10151 RequestorPkg: com.google.android.gm UnderlyingNetworks: Null] ] (release request)
+TEST-B 11-16 15:06:37.798  1417  1622 D ConnectivityService: releasing NetworkRequest [ REQUEST id=7770, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10151 RequestorUid: 10151 RequestorPkg: com.google.android.gm UnderlyingNetworks: Null] ] (release request)
+TEST-B 11-16 15:06:44.243 18270 19801 I AfternetBle: CCC write from in:ble-addr-0037 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0037
+TEST-B 11-16 15:06:44.266 18270 19801 I AfternetBle: CCC write from in:ble-addr-0037 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0037
+TEST-B 11-16 15:06:44.266 18270 19801 I AfternetBle: Sending HELLO on in:ble-addr-0037
+TEST-B 11-16 15:06:44.269 18270 19801 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0037: envelope=322B negotiatedMtu=517 frameMtu=247
+TEST-B 11-16 15:06:44.270 18270 19801 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0037: bytes=244 started=true
+TEST-B 11-16 15:06:44.272 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:06:44.274 18270 19801 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0037: bytes=90 started=true
+TEST-B 11-16 15:06:44.274 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:06:44.613 18270 19801 I AfternetBle: Received HELLO (290 bytes) on in:ble-addr-0037
+TEST-B 11-16 15:06:44.616 18270 19801 I AfternetBle: Link ESTABLISHED: in:ble-addr-0037, protocol v1, peer 2a5efc55, session=bc3e109b1922, heartbeat=true
+TEST-B 11-16 15:06:59.688 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-53
+TEST-B 11-16 15:07:12.532 23463 23484 W btm_acl : system/stack/acl/btm_acl.cc:420 btm_acl_created: Unable to create duplicate acl when one already exists handle:17 role:peripheral transport:BT_TRANSPORT_LE
+TEST-B 11-16 15:07:18.492 18270 18270 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0037: envelope=74B negotiatedMtu=517 frameMtu=247
+TEST-B 11-16 15:07:18.495 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:07:24.577 18270 19801 I AfternetBle: Closing in:ble-addr-0037 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+TEST-B 11-16 15:07:28.674 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-55
+TEST-B 11-16 15:07:43.185 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-56
+TEST-B 11-16 15:07:48.721 18270 18280 I AfternetBle: CCC write from in:ble-addr-0037 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0037
+TEST-B 11-16 15:07:48.743 18270 18280 I AfternetBle: CCC write from in:ble-addr-0037 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0037
+TEST-B 11-16 15:07:48.744 18270 18280 I AfternetBle: Sending HELLO on in:ble-addr-0037
+TEST-B 11-16 15:07:48.746 18270 18280 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0037: envelope=322B negotiatedMtu=517 frameMtu=247
+TEST-B 11-16 15:07:48.748 18270 18280 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0037: bytes=244 started=true
+TEST-B 11-16 15:07:48.749 18270 18280 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:07:48.751 18270 18280 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0037: bytes=90 started=true
+TEST-B 11-16 15:07:48.752 18270 18280 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:07:49.098 18270 18280 I AfternetBle: Received HELLO (290 bytes) on in:ble-addr-0037
+TEST-B 11-16 15:07:49.101 18270 18280 I AfternetBle: Link ESTABLISHED: in:ble-addr-0037, protocol v1, peer 2a5efc55, session=92e33a02bdd1, heartbeat=true
+TEST-B 11-16 15:07:53.039  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:07:53.047  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:07:54.110  1417  2388 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:07:55.359  1417  5648 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:07:55.365  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:07:56.410  1417  1436 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+TEST-B 11-16 15:07:56.668 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-53
+TEST-B 11-16 15:07:57.413 18270 18290 I AfternetDevTest: resending 2e750675 with the same ID
+TEST-B 11-16 15:07:57.421 18270 18290 I AfternetBle: Queued 6 frame(s) for MESSAGE on in:ble-addr-0037: envelope=1222B negotiatedMtu=517 frameMtu=247
+TEST-B 11-16 15:07:57.423 18270 18290 I AfternetBle: Frame 1/6 MESSAGE on in:ble-addr-0037: bytes=244 started=true
+TEST-B 11-16 15:07:57.424 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:07:57.426 18270 19801 I AfternetBle: Frame 2/6 MESSAGE on in:ble-addr-0037: bytes=244 started=true
+TEST-B 11-16 15:07:57.427 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:07:57.428 18270 19801 I AfternetBle: Frame 3/6 MESSAGE on in:ble-addr-0037: bytes=244 started=true
+TEST-B 11-16 15:07:57.429 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:07:57.430 18270 19801 I AfternetBle: Frame 4/6 MESSAGE on in:ble-addr-0037: bytes=244 started=true
+TEST-B 11-16 15:07:57.431 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:07:57.432 18270 19801 I AfternetBle: Frame 5/6 MESSAGE on in:ble-addr-0037: bytes=244 started=true
+TEST-B 11-16 15:07:57.433 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:07:57.435 18270 19801 I AfternetBle: Frame 6/6 MESSAGE on in:ble-addr-0037: bytes=38 started=true
+TEST-B 11-16 15:07:57.436 18270 19801 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:07:57.438 18270 18290 I AfternetDelivery: SENT 2e750675-848f-4341-9ed5-785b2061f805 to 2a5efc55 session=92e33a02bdd1 attempt=1; awaiting ACK
+TEST-B 11-16 15:07:57.600 18270 19801 I AfternetBle: Received ACK_NACK (93 bytes) on in:ble-addr-0037
+TEST-B 11-16 15:07:57.609 18270 18290 I AfternetDelivery: STORED_BY_PEER 2e750675-848f-4341-9ed5-785b2061f805 by 2a5efc55 (DUPLICATE_STORED) session=92e33a02bdd1
+TEST-B 11-16 15:08:12.196 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-56
+TEST-B 11-16 15:08:25.660 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-54
+TEST-B 11-16 15:08:28.535 18270 18270 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0037: envelope=74B negotiatedMtu=517 frameMtu=247
+TEST-B 11-16 15:08:28.537 18270 18280 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:08:36.829 23463 23484 W btm_acl : system/stack/acl/btm_acl.cc:420 btm_acl_created: Unable to create duplicate acl when one already exists handle:16 role:peripheral transport:BT_TRANSPORT_LE
+TEST-B 11-16 15:08:42.201 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-54
+TEST-B 11-16 15:08:48.907 18270 18281 I AfternetBle: Closing in:ble-addr-0037 state=CLOSING closeGatt=false reason="peer disconnected (server, 0 SUCCESS)"
+TEST-B 11-16 15:08:56.702 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-55
+TEST-B 11-16 15:09:19.525 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-63
+TEST-B 11-16 15:09:21.572 23463 23484 W btm_acl : system/stack/acl/btm_acl.cc:420 btm_acl_created: Unable to create duplicate acl when one already exists handle:17 role:peripheral transport:BT_TRANSPORT_LE
+TEST-B 11-16 15:09:23.095 18270 18280 I AfternetBle: CCC write from in:ble-addr-0037 on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0037
+TEST-B 11-16 15:09:23.118 18270 18280 I AfternetBle: CCC write from in:ble-addr-0037 on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:ble-addr-0037
+TEST-B 11-16 15:09:23.118 18270 18280 I AfternetBle: Sending HELLO on in:ble-addr-0037
+TEST-B 11-16 15:09:23.120 18270 18280 I AfternetBle: Queued 2 frame(s) for HELLO on in:ble-addr-0037: envelope=322B negotiatedMtu=517 frameMtu=247
+TEST-B 11-16 15:09:23.122 18270 18280 I AfternetBle: Frame 1/2 HELLO on in:ble-addr-0037: bytes=244 started=true
+TEST-B 11-16 15:09:23.124 18270 18280 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:09:23.125 18270 18280 I AfternetBle: Frame 2/2 HELLO on in:ble-addr-0037: bytes=90 started=true
+TEST-B 11-16 15:09:23.126 18270 18280 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:09:23.322 18270 18280 I AfternetBle: Received HELLO (290 bytes) on in:ble-addr-0037
+TEST-B 11-16 15:09:23.326 18270 18280 I AfternetBle: Link ESTABLISHED: in:ble-addr-0037, protocol v1, peer 2a5efc55, session=c083b202806b, heartbeat=true
+TEST-B 11-16 15:09:34.028 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-66
+TEST-B 11-16 15:09:49.568 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-54
+TEST-B 11-16 15:09:53.605 18270 18270 I AfternetBle: Queued 1 frame(s) for PING on in:ble-addr-0037: envelope=74B negotiatedMtu=517 frameMtu=247
+TEST-B 11-16 15:09:53.608 18270 18280 I AfternetBle: Notification callback in:ble-addr-0037 status=0
+TEST-B 11-16 15:09:59.488  1417  4321 D ConnectivityService: requestNetwork for uid/pid:10212/32459 activeRequest: null callbackRequest: 7792 [NetworkRequest [ TRACK_DEFAULT id=7793, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=7794, [ Transports: SATELLITE Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|UNAVAIL|BLK
+TEST-B 11-16 15:09:59.545  1417  1436 D ConnectivityService: requestNetwork for uid/pid:10212/32459 activeRequest: null callbackRequest: 7795 [NetworkRequest [ TRACK_DEFAULT id=7796, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ], NetworkRequest [ REQUEST id=7797, [ Transports: SATELLITE Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10212 RequestorUid: 10212 RequestorPkg: com.whatsapp UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC
+TEST-B 11-16 15:09:59.571 32459 32551 D WM-NetworkStateTracker: Network capabilities changed: [ Transports: VPN Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED TransportInfo: <VpnTransportInfo{type=1, sessionId=null, bypassable=false longLivedTcpConnectionsExpensive=false}> UnderlyingNetworks: Null]
+TEST-B 11-16 15:10:03.040 18270 18270 I AfternetBle: AFTERNET advertisement seen: ble-addr-0038 rssi=-55

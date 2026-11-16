@@ -1,0 +1,32 @@
+# Build outputs and local tool state
+android-app/.gradle/
+android-app/.kotlin/
+android-app/**/build/
+protocol/.gradle/
+protocol/build/
+local.properties
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Signing material and credentials. Never commit these. Future release signing reads them from environment variables
+# or from a keystore.properties file kept outside the repository.
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties
+.env
+.env.*
+
+# Local databases and raw device captures. Validation records are committed only as sanitised text.
+*.db
+*.db-wal
+*.db-shm
+*.logcat
+continuous-*.txt

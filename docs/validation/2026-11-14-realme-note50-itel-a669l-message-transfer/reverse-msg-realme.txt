@@ -1,0 +1,247 @@
+﻿--------- beginning of main
+11-14 19:18:31.998 I/AfternetDevTest(31547): OUT SEND_QUEUED msg=90ab2550-6c21-4df9-b967-d4cfd24a8386 bytes=21 peer=37f85c7a session=2a2eb9edecf6 note=MESSAGE on RX/notify path
+11-14 19:18:32.000 I/AfternetBle(31547): Queued 25 frame(s) for MESSAGE on out:ble-addr-0006: envelope=343B negotiatedMtu=23 frameMtu=23
+11-14 19:18:32.002 I/AfternetBle(31547): Frame 1/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.066 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.068 I/AfternetBle(31547): Frame 2/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.156 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.158 I/AfternetBle(31547): Frame 3/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.246 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.248 I/AfternetBle(31547): Frame 4/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.336 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.338 I/AfternetBle(31547): Frame 5/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.426 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.428 I/AfternetBle(31547): Frame 6/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.516 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.518 I/AfternetBle(31547): Frame 7/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.606 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.608 I/AfternetBle(31547): Frame 8/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.696 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.698 I/AfternetBle(31547): Frame 9/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.786 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.788 I/AfternetBle(31547): Frame 10/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.876 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.878 I/AfternetBle(31547): Frame 11/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:32.966 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:32.968 I/AfternetBle(31547): Frame 12/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.056 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.058 I/AfternetBle(31547): Frame 13/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.146 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.148 I/AfternetBle(31547): Frame 14/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.236 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.238 I/AfternetBle(31547): Frame 15/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.326 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.328 I/AfternetBle(31547): Frame 16/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.416 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.418 I/AfternetBle(31547): Frame 17/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.506 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.508 I/AfternetBle(31547): Frame 18/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.596 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.598 I/AfternetBle(31547): Frame 19/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.686 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.688 I/AfternetBle(31547): Frame 20/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.776 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.778 I/AfternetBle(31547): Frame 21/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.866 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.868 I/AfternetBle(31547): Frame 22/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:33.956 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:33.958 I/AfternetBle(31547): Frame 23/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:34.046 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:34.048 I/AfternetBle(31547): Frame 24/25 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:34.136 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:34.138 I/AfternetBle(31547): Frame 25/25 MESSAGE on out:ble-addr-0006: bytes=13 started=true
+11-14 19:18:34.226 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:34.227 I/AfternetDevTest(31547): OUT SEND_WRITTEN msg=90ab2550-6c21-4df9-b967-d4cfd24a8386 bytes=21 peer=37f85c7a session=2a2eb9edecf6 note=all fragments written ok=true
+11-14 19:18:34.278 I/AfternetBle(31547): Received ACK_NACK (109 bytes) on out:ble-addr-0006
+11-14 19:18:34.280 I/AfternetDevTest(31547): IN ACK_RECEIVED msg=90ab2550-6c21-4df9-b967-d4cfd24a8386 bytes=109 peer=37f85c7a session=2a2eb9edecf6 note=developer receipt only; not a persistence proof
+11-14 19:18:34.369 I/AfternetBle(31547): Received MESSAGE (368 bytes) on out:ble-addr-0006
+11-14 19:18:34.371 I/AfternetDevTest(31547): IN REPLY_RECEIVED msg=0058da28-c6ad-46cc-b51c-fefc5de07255 bytes=78 peer=37f85c7a session=2a2eb9edecf6 note=reverse-direction MESSAGE
+11-14 19:18:51.905 I/AfternetDevTest(31547): OUT SEND_QUEUED msg=9c40f0bc-77e6-478a-a57e-f326f91783c7 bytes=900 peer=37f85c7a session=2a2eb9edecf6 note=MESSAGE on RX/notify path
+11-14 19:18:51.907 I/AfternetBle(31547): Queued 88 frame(s) for MESSAGE on out:ble-addr-0006: envelope=1222B negotiatedMtu=23 frameMtu=23
+11-14 19:18:51.909 I/AfternetBle(31547): Frame 1/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.001 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.003 I/AfternetBle(31547): Frame 2/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.091 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.093 I/AfternetBle(31547): Frame 3/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.181 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.183 I/AfternetBle(31547): Frame 4/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.271 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.273 I/AfternetBle(31547): Frame 5/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.361 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.363 I/AfternetBle(31547): Frame 6/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.451 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.452 I/AfternetBle(31547): Frame 7/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.541 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.542 I/AfternetBle(31547): Frame 8/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.631 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.633 I/AfternetBle(31547): Frame 9/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.721 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.723 I/AfternetBle(31547): Frame 10/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.811 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.813 I/AfternetBle(31547): Frame 11/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.901 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.902 I/AfternetBle(31547): Frame 12/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:52.991 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:52.993 I/AfternetBle(31547): Frame 13/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.081 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.082 I/AfternetBle(31547): Frame 14/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.171 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.172 I/AfternetBle(31547): Frame 15/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.261 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.262 I/AfternetBle(31547): Frame 16/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.351 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.353 I/AfternetBle(31547): Frame 17/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.441 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.442 I/AfternetBle(31547): Frame 18/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.531 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.532 I/AfternetBle(31547): Frame 19/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.621 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.622 I/AfternetBle(31547): Frame 20/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.711 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.712 I/AfternetBle(31547): Frame 21/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.801 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.802 I/AfternetBle(31547): Frame 22/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.891 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.892 I/AfternetBle(31547): Frame 23/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:53.981 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:53.983 I/AfternetBle(31547): Frame 24/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.071 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.072 I/AfternetBle(31547): Frame 25/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.161 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.162 I/AfternetBle(31547): Frame 26/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.251 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.252 I/AfternetBle(31547): Frame 27/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.341 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.342 I/AfternetBle(31547): Frame 28/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.431 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.432 I/AfternetBle(31547): Frame 29/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.521 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.522 I/AfternetBle(31547): Frame 30/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.611 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.612 I/AfternetBle(31547): Frame 31/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.701 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.702 I/AfternetBle(31547): Frame 32/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.791 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.792 I/AfternetBle(31547): Frame 33/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.881 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.882 I/AfternetBle(31547): Frame 34/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:54.971 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:54.973 I/AfternetBle(31547): Frame 35/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.061 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.062 I/AfternetBle(31547): Frame 36/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.151 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.152 I/AfternetBle(31547): Frame 37/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.240 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.242 I/AfternetBle(31547): Frame 38/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.331 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.332 I/AfternetBle(31547): Frame 39/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.421 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.422 I/AfternetBle(31547): Frame 40/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.511 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.512 I/AfternetBle(31547): Frame 41/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.601 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.602 I/AfternetBle(31547): Frame 42/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.690 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.692 I/AfternetBle(31547): Frame 43/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.781 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.782 I/AfternetBle(31547): Frame 44/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.871 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.872 I/AfternetBle(31547): Frame 45/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:55.961 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:55.962 I/AfternetBle(31547): Frame 46/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.050 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.052 I/AfternetBle(31547): Frame 47/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.140 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.142 I/AfternetBle(31547): Frame 48/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.144 I/AfternetBle(31547): AFTERNET advertisement seen: ble-addr-0006 rssi=-65
+11-14 19:18:56.231 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.232 I/AfternetBle(31547): Frame 49/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.321 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.322 I/AfternetBle(31547): Frame 50/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.411 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.412 I/AfternetBle(31547): Frame 51/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.501 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.502 I/AfternetBle(31547): Frame 52/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.591 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.592 I/AfternetBle(31547): Frame 53/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.680 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.682 I/AfternetBle(31547): Frame 54/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.771 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.772 I/AfternetBle(31547): Frame 55/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.860 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.862 I/AfternetBle(31547): Frame 56/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:56.951 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:56.952 I/AfternetBle(31547): Frame 57/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.041 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.042 I/AfternetBle(31547): Frame 58/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.130 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.132 I/AfternetBle(31547): Frame 59/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.221 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.222 I/AfternetBle(31547): Frame 60/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.310 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.312 I/AfternetBle(31547): Frame 61/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.401 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.402 I/AfternetBle(31547): Frame 62/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.490 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.492 I/AfternetBle(31547): Frame 63/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.580 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.582 I/AfternetBle(31547): Frame 64/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.671 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.672 I/AfternetBle(31547): Frame 65/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.760 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.762 I/AfternetBle(31547): Frame 66/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.851 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.852 I/AfternetBle(31547): Frame 67/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:57.940 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:57.942 I/AfternetBle(31547): Frame 68/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.031 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.032 I/AfternetBle(31547): Frame 69/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.121 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.122 I/AfternetBle(31547): Frame 70/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.210 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.212 I/AfternetBle(31547): Frame 71/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.300 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.302 I/AfternetBle(31547): Frame 72/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.391 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.392 I/AfternetBle(31547): Frame 73/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.481 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.482 I/AfternetBle(31547): Frame 74/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.570 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.572 I/AfternetBle(31547): Frame 75/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.661 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.662 I/AfternetBle(31547): Frame 76/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.750 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.752 I/AfternetBle(31547): Frame 77/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.840 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.842 I/AfternetBle(31547): Frame 78/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:58.930 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:58.932 I/AfternetBle(31547): Frame 79/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:59.020 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:59.022 I/AfternetBle(31547): Frame 80/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:59.111 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:59.112 I/AfternetBle(31547): Frame 81/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:59.200 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:59.202 I/AfternetBle(31547): Frame 82/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:59.290 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:59.292 I/AfternetBle(31547): Frame 83/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:59.381 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:59.382 I/AfternetBle(31547): Frame 84/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:59.471 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:59.472 I/AfternetBle(31547): Frame 85/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:59.560 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:59.562 I/AfternetBle(31547): Frame 86/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:59.650 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:59.652 I/AfternetBle(31547): Frame 87/88 MESSAGE on out:ble-addr-0006: bytes=20 started=true
+11-14 19:18:59.740 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:59.742 I/AfternetBle(31547): Frame 88/88 MESSAGE on out:ble-addr-0006: bytes=10 started=true
+11-14 19:18:59.830 I/AfternetBle(31547): GATT client out:ble-addr-0006: write callback ok on a1f70e02-7a0b-4c6e-9b00-000000000001
+11-14 19:18:59.832 I/AfternetDevTest(31547): OUT SEND_WRITTEN msg=9c40f0bc-77e6-478a-a57e-f326f91783c7 bytes=900 peer=37f85c7a session=2a2eb9edecf6 note=all fragments written ok=true
+11-14 19:18:59.882 I/AfternetBle(31547): Received ACK_NACK (109 bytes) on out:ble-addr-0006
+11-14 19:18:59.885 I/AfternetDevTest(31547): IN ACK_RECEIVED msg=9c40f0bc-77e6-478a-a57e-f326f91783c7 bytes=109 peer=37f85c7a session=2a2eb9edecf6 note=developer receipt only; not a persistence proof
+11-14 19:18:59.966 I/AfternetBle(31547): Received MESSAGE (369 bytes) on out:ble-addr-0006
+11-14 19:18:59.970 I/AfternetDevTest(31547): IN REPLY_RECEIVED msg=c3aef1bf-5f85-47e5-aff5-310e69cf1f3c bytes=79 peer=37f85c7a session=2a2eb9edecf6 note=reverse-direction MESSAGE
+11-14 19:19:21.206 I/AfternetBle(31547): GATT server peer in:ble-addr-0006: status=0 newState=0
+11-14 19:19:21.207 I/AfternetBle(31547): GATT client out:ble-addr-0006: status=19 newState=0
+11-14 19:19:21.207 I/AfternetBle(31547): Closing out:ble-addr-0006 state=ESTABLISHED closeGatt=true
+
+

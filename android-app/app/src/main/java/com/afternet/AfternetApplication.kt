@@ -1,0 +1,111 @@
+package com.afternet
+
+import android.app.Application
+import android.content.Context
+import com.afternet.devtest.DevSwitches
+import com.afternet.devtest.DeveloperMessageTest
+import com.afternet.messaging.IncomingMessageHandler
+import com.afternet.messaging.OutgoingDelivery
+import com.afternet.protocol.FrameKind
+import com.afternet.storage.AfternettDatabase
+import com.afternet.storage.ReportRepository
+import com.afternet.transport.BleCapabilityDetector
+import com.afternet.transport.NativeBleTransport
+import com.afternet.transport.LinkState
+import com.afternet.transport.TransportKind
+import com.afternet.transport.TransportManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+/**
+ * Holds process-wide objects. The database, repository, transport and message handlers live here,
+ * so screen rotation does not reopen the database or create a second transport.
+ */
+class AfternetApplication : Application() {
+
+    lateinit var localDeviceId: String
+        private set
+
+    lateinit var database: AfternettDatabase
+        private set
+
+    lateinit var reports: ReportRepository
+        private set
+
+    lateinit var transports: TransportManager
+        private set
+
+    lateinit var delivery: OutgoingDelivery
+        private set
+
+    /** Developer-only BLE message test. Not part of the SOS flow. */
+    lateinit var devTest: DeveloperMessageTest
+        private set
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    override fun onCreate() {
+        super.onCreate()
+        localDeviceId = DeviceIdentity.getOrCreate(this)
+        database = AfternettDatabase.create(this)
+        reports = ReportRepository(database, localDeviceId)
+        transports = TransportManager(
+            listOf(
+                NativeBleTransport(
+                    context = this,
+                    localDeviceId = localDeviceId,
+                    capabilities = { BleCapabilityDetector.detect(this) },
+                    outgoingEnabled = { DevSwitches.outgoingConnectionsEnabled },
+                    attMtuOverride = { if (DevSwitches.assumeDefaultMtu) 23 else null },
+                    skipMtuRequest = { DevSwitches.simulateMissingMtuCallback },
+                ),
+            ),
+        )
+        delivery = OutgoingDelivery(reports, transports, appScope)
+        val incoming = IncomingMessageHandler(reports, transports)
+        devTest = DeveloperMessageTest(reports, delivery, transports, appScope)
+
+        // Every inbound frame body is handled here: MESSAGE is the receiver's job, ACK/NACK the sender's.
+        appScope.launch {
+            transports.inboundBodies().collect { inbound ->
+                appScope.launch {
+                    when (inbound.kind) {
+                        FrameKind.MESSAGE -> incoming.handle(inbound)
+                        FrameKind.ACK_NACK -> delivery.onControl(inbound.peerId, inbound.body)
+                        else -> Unit
+                    }
+                }
+            }
+        }
+
+        // A peer that becomes ESTABLISHED is the moment to push pending reports to it. The link list is re-emitted
+        // on every heartbeat and state change, so only a peer that was not established before triggers a push.
+        appScope.launch {
+            var establishedBefore = emptySet<String>()
+            transports.linkStates.getValue(TransportKind.BLE_GATT).collect { links ->
+                val establishedNow = links.filter { it.state == LinkState.ESTABLISHED }
+                    .mapNotNull { it.remoteDeviceId }
+                    .toSet()
+                (establishedNow - establishedBefore).forEach { delivery.onPeerEstablished(it) }
+                establishedBefore = establishedNow
+            }
+        }
+    }
+}
+
+/** Random per-install identifier. It is not tied to a phone number, account or hardware serial. */
+object DeviceIdentity {
+    private const val PREFS = "afternet_prefs"
+    private const val KEY_DEVICE_ID = "device_id"
+
+    fun getOrCreate(context: Context): String {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs.getString(KEY_DEVICE_ID, null)?.let { return it }
+        val fresh = UUID.randomUUID().toString()
+        prefs.edit().putString(KEY_DEVICE_ID, fresh).apply()
+        return fresh
+    }
+}

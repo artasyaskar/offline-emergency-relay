@@ -1,0 +1,17 @@
+﻿--------- beginning of main
+11-14 19:11:33.202 I/AfternetBle(27928): AFTERNET advertisement seen: ble-addr-0002 rssi=-65
+11-14 19:11:33.332 I/AfternetBle(27928): Received MESSAGE (1190 bytes) on in:ble-addr-0003
+11-14 19:11:33.337 I/AfternetDevTest(27928): IN RECEIVED_VALID msg=b754177c-bf0b-4a97-a8b8-9b25e03e904e bytes=900 peer=37f85c7a session=5fba02b6504b note=protocol validation passed; NOT written to Room
+11-14 19:11:33.338 I/AfternetBle(27928): Queued 1 frame(s) for ACK_NACK on in:ble-addr-0003: envelope=141B negotiatedMtu=517 frameMtu=247
+11-14 19:11:33.340 I/AfternetBle(27928): Frame 1/1 ACK_NACK on in:ble-addr-0003: bytes=147 started=true
+11-14 19:11:33.340 I/AfternetBle(27928): Queued 2 frame(s) for MESSAGE on in:ble-addr-0003: envelope=401B negotiatedMtu=517 frameMtu=247
+11-14 19:11:33.340 I/AfternetBle(27928): Notification callback in:ble-addr-0003 status=0
+11-14 19:11:33.341 I/AfternetDevTest(27928): OUT RECEIPT_WRITTEN msg=b754177c-bf0b-4a97-a8b8-9b25e03e904e bytes=109 peer=37f85c7a session=5fba02b6504b note=CONTROL ok=true
+11-14 19:11:33.342 I/AfternetBle(27928): Frame 1/2 MESSAGE on in:ble-addr-0003: bytes=244 started=true
+11-14 19:11:33.342 I/AfternetBle(27928): Notification callback in:ble-addr-0003 status=0
+11-14 19:11:33.344 I/AfternetBle(27928): Frame 2/2 MESSAGE on in:ble-addr-0003: bytes=169 started=true
+11-14 19:11:33.345 I/AfternetBle(27928): Notification callback in:ble-addr-0003 status=0
+11-14 19:11:33.345 I/AfternetDevTest(27928): OUT REPLY_WRITTEN msg=1fafc398-9662-45ec-addd-c73c96d77bdc bytes=369 peer=37f85c7a session=5fba02b6504b note=MESSAGE ok=true
+11-14 19:11:44.230 I/AfternetBle(27928): AFTERNET advertisement seen: ble-addr-0002 rssi=-65
+
+
