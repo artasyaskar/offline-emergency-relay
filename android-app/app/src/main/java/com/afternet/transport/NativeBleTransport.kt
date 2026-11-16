@@ -37,6 +37,7 @@ import com.afternet.protocol.HelloBody
 import com.afternet.protocol.LivenessBody
 import com.afternet.protocol.MessagePolicy
 import com.afternet.protocol.Negotiation
+import com.afternet.protocol.OutgoingConnectionPolicy
 import com.afternet.protocol.ProtocolException
 import com.afternet.protocol.Reassembler
 import com.afternet.protocol.Roles
@@ -80,7 +81,6 @@ class NativeBleTransport(
     companion object {
         private const val TAG = "AfternetBle"
         private const val MAX_OUTGOING_LINKS = 3
-        private const val RECONNECT_COOLDOWN_MS = 20_000L
         private const val SEEN_LOG_INTERVAL_MS = 10_000L
 
         private const val MAX_ADVERTISE_RETRIES = 30
@@ -112,6 +112,9 @@ class NativeBleTransport(
         private const val HEARTBEAT_MISSES_TO_STALE = 2
         private const val HEARTBEAT_TICK_MS = 5_000L
 
+        /** Restart the BLE scan after this long without any scan result (see scanWatchdogLocked). */
+        private const val SCAN_SILENCE_RESTART_MS = 300_000L
+
         /** Closed links kept for display, with their reasons. */
         private const val RECENT_CLOSED_LIMIT = 6
 
@@ -142,13 +145,16 @@ class NativeBleTransport(
 
     /** Snapshots of closed links, newest last, so the diagnostics screen can show why a link ended. */
     private val recentClosed = ArrayDeque<PeerLink>()
-    private val lastAttemptMs = HashMap<String, Long>()
+    private var outgoingPolicy = OutgoingConnectionPolicy()
     private val lastSeenLogMs = HashMap<String, Long>()
     private var adapter: BluetoothAdapter? = null
     private var server: BluetoothGattServer? = null
     private var gattService: BluetoothGattService? = null
     private var advertiseCallback: AdvertiseCallback? = null
     private var scanCallback: ScanCallback? = null
+    private var scanFilters: List<ScanFilter> = emptyList()
+    private var scanSettingsConfig: ScanSettings? = null
+    private var lastScanActivityMs = 0L
     private var advertising = false
     private var advertiseRetries = 0
     private var scanning = false
@@ -261,7 +267,7 @@ class NativeBleTransport(
             linkById.values.toList().forEach { closeLinkLocked(it, closeGatt = true, reason = "Bluetooth turned off") }
             closeServerLocked()
             adapter = null
-            lastAttemptMs.clear()
+            outgoingPolicy = OutgoingConnectionPolicy()
             reason = if (wantedRunning) "Bluetooth is turned off" else "Stopped"
             publishStatusLocked()
         }
@@ -331,7 +337,7 @@ class NativeBleTransport(
             linkById.values.toList().forEach { closeLinkLocked(it, reason = "transport stopped") }
             closeServerLocked()
             adapter = null
-            lastAttemptMs.clear()
+            outgoingPolicy = OutgoingConnectionPolicy()
             reason = "Stopped"
             publishStatusLocked()
             publishLinksLocked()
@@ -471,7 +477,10 @@ class NativeBleTransport(
                 }
             }
             scanCallback = callback
-            scanner.startScan(listOf(filter), settings, callback)
+            scanFilters = listOf(filter)
+            scanSettingsConfig = settings
+            scanner.startScan(scanFilters, settings, callback)
+            lastScanActivityMs = clock()
             scanning = true
             Log.i(TAG, "Scanner initialized: filtering on AFTERNET service UUID")
         }
@@ -482,6 +491,7 @@ class NativeBleTransport(
     private fun onDiscoveredLocked(device: BluetoothDevice, rssi: Int) {
         val address = device.address
         val now = clock()
+        lastScanActivityMs = now
         val lastSeen = lastSeenLogMs[address]
         if (lastSeen == null || now - lastSeen >= SEEN_LOG_INTERVAL_MS) {
             lastSeenLogMs[address] = now
@@ -494,9 +504,9 @@ class NativeBleTransport(
             return
         }
 
-        val last = lastAttemptMs[address]
-        if (last != null && now - last < RECONNECT_COOLDOWN_MS) return
-        lastAttemptMs[address] = now
+        // Bounded attempts: per-address cooldown plus exponential backoff after duplicates and failed handshakes.
+        if (!outgoingPolicy.allowAttempt(address, now)) return
+        outgoingPolicy.recordAttempt(address, now)
 
         val link = Link(linkId = "out:$address", address = address, outgoing = true)
         linkById[link.linkId] = link
@@ -928,6 +938,7 @@ class NativeBleTransport(
 
         link.state = LinkState.ESTABLISHED
         link.establishedAtMs = clock()
+        if (link.outgoing) outgoingPolicy.onEstablished()
         Log.i(
             TAG,
             "Link ESTABLISHED: ${link.linkId}, protocol v$version, peer ${hello.deviceId.take(8)}, " +
@@ -939,6 +950,24 @@ class NativeBleTransport(
     // ---- Heartbeat (application-level liveness) --------------------------------------------------
 
     private var heartbeatTickScheduled = false
+
+    /**
+     * Scanner watchdog. On one test device the scanner stopped delivering results for about 17 minutes while the
+     * advertiser on another phone was clearly on air. The cause is not known. If no scan result of any kind arrives
+     * for SCAN_SILENCE_RESTART_MS, the scan is stopped and started again. This is a mitigation, not a root-cause fix.
+     */
+    private fun scanWatchdogLocked(now: Long) {
+        if (!scanning) return
+        val callback = scanCallback ?: return
+        val settings = scanSettingsConfig ?: return
+        val silentMs = now - lastScanActivityMs
+        if (silentMs < SCAN_SILENCE_RESTART_MS) return
+        val scanner = adapter?.bluetoothLeScanner ?: return
+        Log.w(TAG, "No scan results for ${silentMs / 1000} s: restarting the BLE scan")
+        scanner.stopScan(callback)
+        scanner.startScan(scanFilters, settings, callback)
+        lastScanActivityMs = now
+    }
 
     private fun scheduleHeartbeatTick() {
         if (heartbeatTickScheduled) return
@@ -964,6 +993,7 @@ class NativeBleTransport(
      */
     private fun heartbeatTickLocked() {
         val now = clock()
+        scanWatchdogLocked(now)
         for (link in linkById.values.toList()) {
             if (link.state != LinkState.ESTABLISHED || !link.remoteHeartbeat) continue
             val sentAt = link.pingSentAtMs
@@ -1223,6 +1253,12 @@ class NativeBleTransport(
     private fun closeLinkLocked(link: Link, closeGatt: Boolean = true, reason: String = "closed") {
         if (linkById[link.linkId] !== link) return
         linkById.remove(link.linkId)
+        // An outgoing attempt that closed before ESTABLISHED counts as a failure: duplicate, timeout, or bad peer.
+        // Closures caused by this device stopping its transport do not penalise the next attempt.
+        val stoppedByUs = reason == "transport stopped" || reason == "Bluetooth turned off"
+        if (link.outgoing && link.state != LinkState.ESTABLISHED && !stoppedByUs) {
+            outgoingPolicy.onFailure(clock())
+        }
         link.closeReason = reason
         link.state = LinkState.CLOSING
         Log.i(TAG, "Closing ${link.linkId} state=${link.state} closeGatt=$closeGatt reason=\"$reason\"")
