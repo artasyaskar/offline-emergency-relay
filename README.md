@@ -4,7 +4,7 @@ An open, cross-platform, internet-independent emergency communication protocol f
 
 > The emergency report must survive even when the network fails.
 
-**Status:** development. The Android app builds. Bluetooth communication between phones has not been tested yet. iOS is designed but not implemented. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+**Status:** active development. The Android app and platform-independent protocol module build and pass automated JVM, Room, and UI tests. Direct native BLE GATT message transfer, Room persistence, and `ACK_STORED` have been physically validated on specific Android pairs (`docs/validation/`). Multi-hop routing, local gateway, background relay, and iOS remain in upcoming milestones. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## What AFTERNET is and is not
 
@@ -22,7 +22,10 @@ An open, cross-platform, internet-independent emergency communication protocol f
 | `docs/AFTERNET_PROTOCOL.md` | Wire format and rules any implementation must follow. |
 | `docs/NETWORKING_ARCHITECTURE.md` | Layers, transports, compatibility claims, validation matrix. |
 | `docs/IOS_INTEROPERABILITY.md` | iOS CoreBluetooth design, permissions, background limits. |
-| `.kiro/specs/afternet/` | Kiro spec: requirements, design, tasks. |
+| `docs/SECURITY_THREAT_MODEL.md` | Trust boundaries, threat analysis, and honest v1 security disclosures. |
+| `docs/validation/` | Sanitised physical-device validation records. |
+| `.kiro/` | Kiro project specs, steering, and IDE hooks (synchronized with `.agents/`). |
+| `AGENTS.md` & `.agents/` | Antigravity-native project guide, engineering rules, reusable skills, and verified hooks. |
 | `android-poc/` | Original two-phone Google Nearby PoC. Kept as reference. Not part of the main app. |
 | `POC_SPECIFICATION.md` | Acceptance criteria for the original PoC. |
 | `.github/workflows/build-apk.yml` | Cloud debug APK build. |
@@ -40,11 +43,11 @@ Output: `android-app\app\build\outputs\apk\debug\app-debug.apk`.
 
 ## Compatibility status
 
-Three statuses are kept separate. None of the rows below is validated yet.
+Three statuses are kept separate. Physical validation applies strictly to the specific pairs documented in `docs/validation/` and never implies universal compatibility.
 
 | Pair | Designed | Implemented | Physically validated |
 |---|---|---|---|
-| Android to Android (native BLE GATT) | Yes | Yes | No |
+| Android to Android (native BLE GATT, direct) | Yes | Yes | Pair-level only: realme Note 50 ↔ itel A50C/A669L, realme Note 50 ↔ SEGO Note 70, realme Note 50 ↔ Samsung Galaxy A21s (`docs/validation/`). Rotating-address mitigation physical re-test pending. |
 | Android to iPhone | Yes | No | No |
 | iPhone to iPhone | Yes | No | No |
 

@@ -1,62 +1,39 @@
 # AFTERNET Implementation Status
 
-**Date:** 2026-11-14
-**Current milestone:** Offline SOS (Phase 4) is built and tested on one phone. Native BLE initialization is validated on one phone. The two-phone BLE handshake is not yet tested.
+**Date:** 2026-11-19  
+**App version:** `0.2.0-alpha` (`versionCode = 2`)  
+**Current completed milestones:** Milestone 0 (audit & baseline protection), Milestone 1 (Antigravity + Kiro synchronized governance, threat model), Milestone 2 (AFTERNET product design system & offline bundled fonts), Milestone 3 (functional Android SOS product screens wired to Room v3 and native BLE).
 
-Every claim below names its evidence. "Compiles" means the Gradle build succeeded. "Validated" means a test on a physical phone with a record under `docs/validation/`.
+Every claim below distinguishes `IMPLEMENTED`, `AUTOMATED_TESTED`, and `PHYSICALLY_VALIDATED`. Physical validation applies strictly to the historical device pairs documented under `docs/validation/`.
 
-## 1. Status by area
+## 1. Status by Area
 
-| Area | Implemented | Validated on hardware |
+| Area | Verification Tier | Evidence |
 |---|---|---|
-| Protocol core (`protocol/`): frames, envelope, bodies, validation, budgets | Yes. Compiles. 17 JVM checks passed (scratch project, not committed). | No |
-| Native BLE transport: capability detection, GATT server, advertiser, scanner, GATT client, HELLO handshake | Yes. Compiles. | Two phones (realme Note 50, itel A669L): discovery, GATT connection and HELLO with protocol v1 logged in both directions. The realme-initiated link stalls at MTU negotiation. Message exchange not tested. |
-| Offline SOS: creation, validation, Room storage, history, detail, cancel | Yes. Compiles. | Yes (one phone, see record) |
-| Persistence across force-stop | Yes | Yes (one phone) |
-| Location consent and runtime permission for a report | Yes | Permission prompt and grant flow validated. A fix attached to a report was not (no fix available). |
-| Routing (ACK, inventory, forwarding loop) | No | No |
-| Background relay | No | No |
-| iOS | Design only (`docs/IOS_INTEROPERABILITY.md`) | No |
+| Protocol core (`protocol/`): framing, SHA-256 envelope, JSON codecs, 7 product + 3 legacy categories, optional `affectedPeople` & `location.capturedAtMs`, validation, budgets, `OutgoingConnectionPolicy` | `AUTOMATED_TESTED` (17 JVM tests passing) | `protocol/src/test/kotlin/` (`ProtocolCoreTest`, `OutgoingConnectionPolicyTest`) |
+| Native BLE GATT direct transfer, Room persistence, `ACK STORED`, `DUPLICATE_STORED`, failure injection (realme-itel) | `PHYSICALLY_VALIDATED` (pair-level, prior v0.1.0-alpha build) | `docs/validation/` (realme Note 50 ↔ itel A50C/A669L, realme ↔ SEGO Note 70, realme ↔ Samsung Galaxy A21s) |
+| BLE rotating-address backoff (`OutgoingConnectionPolicy`) & 5-min scanner watchdog | `AUTOMATED_TESTED` / `IMPLEMENTED` (physical re-test pending) | `OutgoingConnectionPolicyTest` (9 tests), `NativeBleTransport.kt` |
+| Room local persistence (additive schema v1 → v2 → v3, transactional `ReportRepository`, rollback, dedup, conflict rejection) | `AUTOMATED_TESTED` (6 Room tests passing) | `ReportRepositoryRoomTest` |
+| Product design system (Deep Navy/Teal/Mint/Warm White/Emergency Red, Light & Dark themes, offline Manrope/Inter/Roboto Mono + SIL OFL 1.1 licenses, reduced motion) | `AUTOMATED_TESTED` | `com.afternet.ui.theme.*`, `res/font/`, `assets/licenses/`, 9 rendered screenshots |
+| Android SOS product screens (Onboarding, Home, Create SOS, Reports, Incident Details, Nearby & Relay, Settings & Privacy, Urdu RTL, debug-gated Diagnostics) | `AUTOMATED_TESTED` (12 UI & formatter tests passing; physical re-test pending) | `AfternetUiAndScreenshotTest`, `UiStateFormattersTest`, `:app:lintDebug` (0 errors) |
+| Multi-hop store-carry-forward routing (`INVENTORY`, forwarding loop, 3-node simulation) | `NOT_STARTED` (Milestone 4) | Pure budget helpers only in `protocol/Routing.kt` |
+| Local emergency gateway & responder dashboard (FastAPI/SQLite + React/TS) | `NOT_STARTED` (Milestone 5) | `.kiro/specs/local-gateway/spec.md` |
+| Background relay foreground service | `NOT_STARTED` (Milestone 6; foreground-only today) | Stub `RelayService.kt` |
+| Signed production Android release APK | `NOT_STARTED` (Milestone 7; unsigned release compiles cleanly today) | `.kiro/specs/android-release/spec.md` |
+| iOS native CoreBluetooth app | `BLOCKED` (Milestone 8; needs macOS, Xcode, iPhone) | `docs/IOS_INTEROPERABILITY.md` |
 
-## 2. Physical device test (single phone)
+## 2. Known Limitations (Honest Disclosure)
 
-Record: `docs/validation/2026-11-14-realme-note50-single-device/README.md`
+1. **Physical re-validation pending for v0.2.0-alpha:** New UI screens, Room `MIGRATION_2_3`, `OutgoingConnectionPolicy`, and scanner watchdog have automated tests and compile cleanly, but have not yet been re-tested on physical phones.
+2. **Multi-hop routing not built yet:** `OutgoingDelivery` currently transfers local-origin reports directly to established peers; `INVENTORY` exchange and multi-hop forwarding (`A → B → C`) are scheduled for Milestone 4.
+3. **Foreground-only BLE:** Heartbeat and discovery run only while the app is active in foreground. Background relay is Milestone 6.
+4. **No encryption at rest or message signatures in v1:** Local SQLite is unencrypted (excluded from OS cloud backups), BLE characteristics carry plaintext JSON, and SHA-256 verifies integrity only (see `docs/SECURITY_THREAT_MODEL.md`).
+5. **Known hardware observations:** Spontaneous Bluetooth-off events on Itel and scanner stall on Realme were observed in Nov 2026 testing; app recovers cleanly on BT toggle and has a 5-min scanner watchdog mitigation, though OEM stack root causes remain unknown.
+6. **Resolved earlier issues:** Full-row location switch toggle bug fixed (`CreateSosScreen.kt`); `LocalLifecycleOwner` deprecation warning fixed (`DiagnosticsScreen.kt`); Developer Diagnostics gated strictly behind `BuildConfig.DEBUG`.
 
-- Phone: realme RMX3834 (Note 50), Android 15, adb `device`.
-- APK installed, launched (COLD start), no crash found in logs.
-- BLE scanner, advertiser and GATT server initialized (logged). Capability snapshot correct.
-- GATT client was not exercised. No second device was present.
-- SOS created, persisted across force-stop, cancelled. Location permission prompt shown and granted.
+## 3. Next Concrete Milestones
 
-## 3. Known issues
-
-1. The "Include my location" text does not toggle the switch. Only the switch control does.
-2. (Fixed) A GATT client that did not receive the MTU callback used to stall. It now falls back to ATT MTU 23 after 3 seconds. Validated by simulation.
-2a. Single writes of 514 bytes hung on this pair. Frames are now capped at 247 bytes. Validated for this pair only.
-2b. Server-side `in:` links that time out after 30 seconds appear on both phones. Their effect on the shared connection is not yet understood.
-3. Itel scan registration failed once (`platform error 2`). Itel Bluetooth turned off unexpectedly twice during testing. Causes unknown.
-4. BLE does not restart on its own after the app restarts. The user taps Start BLE.
-5. No encryption at rest. The database is plain SQLite, excluded from backup.
-6. Reports are not forwarded to any other phone. Every report stays `SAVED_LOCALLY`.
-7. A deprecation warning for `LocalLifecycleOwner` (moved to `lifecycle-runtime-compose`). Works today.
-
-## 4. Files changed in this milestone
-
-- `android-app/app/src/main/java/com/afternet/storage/` (`models.kt`, `Daos.kt`, `AfternettDatabase.kt`, `ReportRepository.kt`): Room entities aligned to the protocol, DAOs, repository with validation and one transaction.
-- `android-app/app/src/main/java/com/afternet/location/LastKnownLocation.kt`: last known fix, read only when the user consents and permission is granted.
-- `android-app/app/src/main/java/com/afternet/ui/`: `MainActivity` (navigation root), `ReportScreens.kt` (history, SOS form, detail), `DiagnosticsScreen.kt` (now with back button).
-- `android-app/app/src/main/java/com/afternet/transport/NativeBleTransport.kt`: init logging added.
-- `android-app/app/src/main/AndroidManifest.xml`: fine and coarse location permissions for the optional location field.
-- `docs/validation/`: first physical record.
-
-## 5. Corrections to earlier reports
-
-- Earlier reports said the Room draft did not match the protocol. That is now fixed.
-- Earlier reports listed the Phase 4 items as not started. They are built, and most are validated on one phone.
-- "Realme 12 Pro+" appeared in earlier notes as the test device. It was never confirmed. The test device is now the realme RMX3834 (Note 50), confirmed by adb.
-
-## 6. Next steps
-
-1. Fix the location switch label (known issue 1).
-2. Second AFTERNET device, then test the BLE handshake and GATT client path. Record the result in `docs/validation/`.
-3. Build the ACK loop and inventory exchange on top of the transport (Phase 5).
+1. **Milestone 4 — Production Store-Carry-Forward Routing:** Persistent forwarding queue, `INVENTORY` frame exchange, binary-spray budget updates strictly after ACK, relay-event history, and 3-node `A → B → C` software simulation with independent Room databases.
+2. **Milestone 5 — Local Emergency Gateway & Dashboard:** FastAPI + SQLite local server, local-LAN phone upload, React + TypeScript dashboard with no-internet fallback.
+3. **Milestone 6 — User-Controlled Background Relay:** Foreground service with honest OS-restriction states and battery/lifecycle testing.
+4. **Milestone 7 — Signed Android Release:** Externalized signing credentials, R8/ProGuard verification, CI run, ordinary-user installation instructions.

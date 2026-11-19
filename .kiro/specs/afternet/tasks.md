@@ -1,148 +1,108 @@
 # AFTERNET Implementation Tasks
 
-**Version:** 2.0
+**Version:** 2.1  
+**Updated:** 2026-11-19
 
-Status markers:
-- `[x]` implemented, and the code compiles (`:app:assembleDebug` or `:protocol` checks). Not the same as validated.
-- `[ ]` not started or not complete.
-- *Validated* is recorded only with physical-device evidence under `docs/validation/`. No task is marked validated yet.
+## Status Vocabulary (Strict Separation)
 
-Priority order (from the project decision): 1 Android app foundation, 2 protocol and native BLE, 3 offline SOS persistence, 4 multi-hop routing, 5 local dashboard, 6 iOS design (done), 7 iOS build (blocked on Mac and iPhone).
+- `NOT_STARTED` — Not yet started.
+- `IN_PROGRESS` — Work underway.
+- `IMPLEMENTED` — Code written and compiles (`:app:assembleDebug` / `:protocol:compileKotlin`).
+- `AUTOMATED_TESTED` — Verified by passing JVM, Room, or Compose UI automated tests (`:protocol:test`, `:app:testDebugUnitTest`).
+- `PHYSICALLY_VALIDATED` — Verified on real Android hardware with sanitized evidence recorded under `docs/validation/`.
+- `BLOCKED` — Blocked by external hardware/toolchain requirements.
+- `DEFERRED` — Explicitly deferred by architectural decision.
+
+Never promote `IMPLEMENTED`, `AUTOMATED_TESTED`, or `SOFTWARE SIMULATION` to `PHYSICALLY_VALIDATED` without real device evidence under `docs/validation/`.
 
 ---
 
-## Phase 1: Android foundation
+## Phase 1: Android Foundation
 
-- [x] **1.1** Canonical Gradle project in `android-app/` with `:app` and `:protocol` modules. Gradle wrapper generated (Gradle 8.11.1).
-- [x] **1.2** Version catalog, plugin setup (AGP 8.9.1, Kotlin 2.0.21, Compose plugin, KSP). Verified by `:app:assembleDebug`.
-- [x] **1.3** Manifest: Bluetooth LE permissions by Android version, optional BLE feature, no internet or Wi-Fi permissions, backup rules that exclude reports and the device ID.
-- [x] **1.4** Debug APK builds locally (`app-debug.apk`, about 9.5 MB).
-- [ ] **1.5** GitHub Actions builds the same APK from a clean checkout. Workflow updated; not yet run on GitHub.
-- [x] **1.6** Install and launch on a physical phone. *Validated on realme Note 50 (RMX3834, Android 15), single device.* Evidence: `docs/validation/2026-11-14-realme-note50-single-device/`.
+- [x] **1.1** Canonical Gradle project in `android-app/` with `:app` and `:protocol` modules (`Gradle 8.11.1`). — `IMPLEMENTED`
+- [x] **1.2** Version catalog, AGP 8.9.1, Kotlin 2.0.21, Compose BOM 2024.12.01, KSP, Room 2.6.1, Robolectric & Compose UI test harness. — `AUTOMATED_TESTED`
+- [x] **1.3** Manifest: BLE permissions by SDK version, optional BLE feature, no internet permission, backup exclusions, `supportsRtl="true"`. — `IMPLEMENTED`
+- [x] **1.4** Local debug APK and release compilation verify cleanly (`:app:assembleDebug`, `:app:assembleRelease` unsigned check). — `IMPLEMENTED`
+- [ ] **1.5** GitHub Actions clean checkout build (`.github/workflows/build-apk.yml`). — `NOT_STARTED` (not yet run on GitHub)
+- [x] **1.6** Install and launch on a physical phone. — `PHYSICALLY_VALIDATED` (realme Note 50, SEGO Note 70, Samsung Galaxy A21s; `docs/validation/`).
 
-## Phase 2: Protocol core (Kotlin)
+## Phase 2: Protocol Core (Kotlin, `protocol/`)
 
-- [x] **2.1** Protocol constants and the GATT UUIDs (`AfternetProtocol.kt`).
-- [x] **2.2** Frame header, fragmentation and reassembly (`Frames.kt`).
-- [x] **2.3** SHA-256 envelope (`Envelope.kt`).
-- [x] **2.4** HELLO, MESSAGE, INVENTORY, ACK and NACK bodies with a strict UTF-8 JSON codec (`Messages.kt`).
-- [x] **2.5** Validation rules, version negotiation (`Policy.kt`).
-- [x] **2.6** Spray budgets, gateway rule and transfer order (`Routing.kt`).
-- [x] **2.7** Delivery state enum (`DeliveryState.kt`).
-- [x] **2.8** Scratch JVM checks: 17 pass. Checks are not committed to the repository.
+- [x] **2.1–2.7** Constants, GATT UUIDs, Frame/Fragmenter/Reassembler, SHA-256 Envelope, JSON codecs (including backward-compatible optional `affectedPeople` and `location.capturedAtMs`, plus 7 product categories + legacy category acceptance), validation rules, version negotiation, spray budgets, delivery states. — `AUTOMATED_TESTED`
+- [x] **2.8** Committed JVM test suite (`ProtocolCoreTest` + `OutgoingConnectionPolicyTest`, 17 passing tests via `scripts/run-protocol-tests.ps1`). — `AUTOMATED_TESTED`
 
-## Phase 3: Native BLE transport (Android)
+## Phase 3: Native BLE Transport (Android)
 
-- [x] **3.1** Transport interface, link state, availability types (`PeerTransport.kt`).
-- [x] **3.2** Runtime capability detection, permissions by SDK version (`BleCapabilities.kt`).
-- [x] **3.3** One-at-a-time GATT operation queue (`GattOperationQueue.kt`).
-- [x] **3.4** GATT server with four characteristics, advertising with service UUID only, filtered scanning (`NativeBleTransport.kt`).
-- [x] **3.5** GATT client connection, MTU request, service discovery, CCC enable, HELLO handshake.
-- [x] **3.6** Duplicate-link resolution, handshake timeout, link limit, reconnect cooldown.
-- [x] **3.7** Inbound verification and kind-per-characteristic filter.
-- [x] **3.8** Transport manager (`TransportManager.kt`) and status screen (`DiagnosticsScreen.kt`) that show real state only.
-- [x] **3.8a** Single-device BLE initialization on a physical phone: capability snapshot, GATT server, scanner and advertiser all initialized (logged). GATT client not exercised (no peer). *Validated for initialization only.*
-- [x] **3.9** Two-phone BLE connection and HELLO (realme Note 50 and itel A669L). *Validated, both directions.* Evidence: `docs/validation/2026-11-14-realme-note50-itel-a669l-pair/` and `…-message-transfer/`. Session IDs match on both ends.
-- [x] **3.9a** MTU fallback. Missing MTU callback no longer stalls the link. Continues at ATT MTU 23. *Validated by simulation* (realme as client, `requestMtu` skipped). The natural missing-callback case happened once before the fix and did not recur.
-- [x] **3.10** MESSAGE transfer over the established link, both directions, with validation, reverse-direction notification and developer receipt. *Validated, transport level.* Small (21 bytes) and large (900 bytes, fragmented) messages in both roles. Persistence not included. Evidence: `docs/validation/2026-11-14-realme-note50-itel-a669l-message-transfer/`.
-- [ ] **3.11** Fix the open ghost server-side `in:` link timeouts seen on both phones. Investigate whether closing them tears down the shared connection. *Partly addressed:* duplicate incoming links are ignored without `cancelConnection`, HELLO-based identity resolves duplicates, and `OutgoingConnectionPolicy` bounds retries (JVM-tested, physical validation pending). Root cause not closed. See `docs/ADDRESS_ROTATION_AND_IDENTITY.md`.
-- [ ] **3.12** Frame size: the 247-byte cap is verified only for this pair. Test more sizes and devices before making a claim about maximum payload.
-- [ ] **3.11** Nearby Connections as optional transport. Deferred. The PoC in `android-poc/` is reference only.
-- [ ] **3.12** Local Wi-Fi/LAN transport. Deferred.
+- [x] **3.1–3.8** `PeerTransport`, `BleCapabilityDetector`, `GattOperationQueue`, `NativeBleTransport`, `TransportManager`. — `IMPLEMENTED`
+- [x] **3.9–3.10** Direct two-phone BLE connection, HELLO negotiation, MTU-23 fallback (simulated), small & 900-byte fragmented MESSAGE transfer in both GATT roles. — `PHYSICALLY_VALIDATED` (pair-level: realme-itel, realme-SEGO, realme-Samsung; `docs/validation/`).
+- [ ] **3.11** Ghost server-side `in:` link timeout root-cause & rotating-address churn physical verification (`OutgoingConnectionPolicy` & 5-min scanner watchdog are `AUTOMATED_TESTED` / `IMPLEMENTED`; physical re-test pending). — `IN_PROGRESS`
+- [ ] **3.12** Frame-size testing beyond 247-byte cap on wider hardware matrix. — `NOT_STARTED`
+- [ ] **3.13** Optional Nearby Connections / Local Wi-Fi transport. — `DEFERRED` (LAN gateway scheduled in Milestone 5)
 
-## Phase 4: Offline SOS persistence (next)
+## Phase 4: Offline SOS Persistence & Product Application
 
-- [x] **4.1** Room entities aligned with the protocol: immutable `EmergencyMessageEntity`, per-copy `CopyStateEntity`. `PeerReceipt` is deferred to the ACK phase, when peers exist. Compiles.
-- [x] **4.2** `ReportRepository.createReport` validates with `MessagePolicy.validate` and writes both tables in one Room transaction.
-- [x] **4.3** SOS creation screen: category, priority, description (1 to 1000 bytes), optional location behind an explicit switch and a runtime permission. *Validated on device:* SOS save, location permission prompt. A location fix attached to a report is not yet validated (no fix was available).
-- [x] **4.4** Incident history and detail screens reading from Room. *Validated on device.*
-- [x] **4.5** Cancel action on the phone. Cancelled reports are marked and not forwarded (forwarding does not exist yet). *Validated on device.*
-- [x] **4.6** Persistence across `am force-stop` and relaunch. *Validated on device* (pid changed, report still listed). Reboot persistence not tested.
-- [ ] **4.7** Expiry cleanup of a forwarding queue.
-- [ ] **4.9** Diagnostics screen now re-measures capabilities on resume (fixes a stale `Bluetooth turned on: no` after Bluetooth was enabled). Compiles. Forwarding queue does not exist yet. Expired reports show as `Expired` in the UI only.
-- [ ] **4.8** Known UI bug: tapping the "Include my location" text does not toggle the switch. Only the switch control does.
-- [x] **4.10** Incoming MESSAGE persistence: validated bodies written to Room in one transaction, then `ACK STORED` after commit. Compiles. *Validated on physical pairs:* realme-itel (2026-11-14), realme-SEGO and realme-Samsung A21s (2026-11-16), both directions for small and 900-byte messages. Evidence: `docs/validation/`. Rollback without ACK (commit failure) and lost-ACK recovery were validated on realme-itel only.
+- [x] **4.1–4.2** Room entities (`EmergencyMessageEntity`, `CopyStateEntity`, `PeerDeliveryEntity`), additive schema migrations (`MIGRATION_1_2`, `MIGRATION_2_3`), single transactional writer `ReportRepository`. — `AUTOMATED_TESTED` (`ReportRepositoryRoomTest`: 6 passing tests incl. v2→v3 migration, rollback, dedup, conflict rejection)
+- [x] **4.3–4.6** Offline SOS creation (7 categories, priority 1–5, UTF-8 byte counter, optional affected people, optional location with capture timestamp & fixed full-row toggle), history & filters, incident details, local cancel, persistence across force-stop. — `AUTOMATED_TESTED` (new UI & Room v3); earlier v1 UI `PHYSICALLY_VALIDATED` on realme Note 50.
+- [x] **4.7** Safe manual expiry cleanup (`purgeExpiredReports` removes expired rows only); forwarding-queue expiry enforcement scheduled with Milestone 4 routing. — `AUTOMATED_TESTED`
+- [x] **4.8** Fixed known UI bug: full-row `toggleable` switch for "Include my location". — `AUTOMATED_TESTED`
+- [x] **4.9** Live capability refresh on resume & fixed `LocalLifecycleOwner` deprecation warning (`lifecycle-runtime-compose`). — `IMPLEMENTED`
+- [x] **4.10** Incoming MESSAGE persistence & `ACK STORED` strictly after Room commit. — `PHYSICALLY_VALIDATED` (realme-itel, realme-SEGO, realme-Samsung).
 
-## Phase 5: Multi-hop routing (after Phase 4)
+## Phase 5: Multi-Hop Routing (Milestone 4)
 
-- [x] **5.1** ACK and NACK handling; ACK sent only after commit. Implemented (`IncomingMessageHandler`, `OutgoingDelivery`). *Validated* on the three physical pairs listed under 4.10.
-- [ ] **5.2** INVENTORY exchange on ESTABLISHED links.
-- [ ] **5.3** Offer loop using `Routing.transferOrder`, with budgets applied only after ACK.
-- [ ] **5.4** Retry policy: 3 attempts, 10 s timeout, 2 s and 4 s backoff.
-- [x] **5.5** Duplicate handling with `DUPLICATE_STORED`. Implemented. *Validated* after receiver restart on realme-SEGO and realme-Samsung (one row kept).
-- [ ] **5.6** Delivery state updates (`RECEIVED_BY_PEER`, `FORWARDED`, `RECEIVED_BY_GATEWAY`).
-- [ ] **5.7** Three-phone test A to B to C. *Not validated.*
+- [x] **5.1 & 5.5** Direct `ACK STORED`, `DUPLICATE_STORED`, `NACK CONFLICTING_DUPLICATE`, and direct sender retries (`IncomingMessageHandler`, `OutgoingDelivery`). — `PHYSICALLY_VALIDATED` (direct pair-level)
+- [ ] **5.2** `INVENTORY` exchange on ESTABLISHED links. — `NOT_STARTED`
+- [ ] **5.3** Persistent multi-hop forwarding queue & binary-spray budget updates strictly after ACK. — `NOT_STARTED`
+- [ ] **5.4** Relay-event history & sender exclusion. — `NOT_STARTED`
+- [ ] **5.6** Delivery state updates (`FORWARDED`, `RECEIVED_BY_GATEWAY`). — `NOT_STARTED`
+- [ ] **5.7** Three-node software simulation (`A → B → C` with independent persistent databases). — `NOT_STARTED`
 
-## Phase 6: Local emergency dashboard
+## Phase 6: Local Emergency Gateway & Dashboard (Milestone 5)
 
-- [ ] **6.1** Responder-facing view of stored reports (local gateway role).
-- [ ] **6.2** Only `ACKNOWLEDGED_BY_RESPONDER` is shown as responder action. No other status implies rescue.
+- [ ] **6.1** FastAPI + SQLite local gateway backend & LAN upload path. — `NOT_STARTED`
+- [ ] **6.2** React + TypeScript responder dashboard (with no-internet coordinate fallback & explicit `RECEIVED_BY_GATEWAY` vs `ACKNOWLEDGED_BY_RESPONDER` separation). — `NOT_STARTED`
 
-## Phase 7: Background relay (after Phase 5)
+## Phase 7: Background Relay (Milestone 6)
 
-- [ ] **7.1** User-controlled relay mode with a foreground service and visible notification.
-- [ ] **7.2** Evaluate PendingIntent scanning and CompanionDeviceManager on hardware.
-- [ ] **7.3** Restart after process death, without claiming an unbroken link.
-- [ ] **7.4** OS restriction and permission-denial states shown in the UI.
+- [ ] **7.1–7.4** User-controlled foreground service (`RelayService`), PendingIntent scanning evaluation, process-recreation state restoration, honest OS-restriction states. — `NOT_STARTED`
 
-## Phase 8: iOS (design done; build blocked)
+## Phase 8: iOS Native Interoperability (Milestone 8)
 
-- [x] **8.1** iOS interoperability design (`docs/IOS_INTEROPERABILITY.md`).
-- [ ] **8.2** Swift protocol core, byte-identical with the Kotlin one for test vectors.
-- [ ] **8.3** CoreBluetooth transport.
-- [ ] **8.4** Build in Xcode. *Blocked: needs macOS and Xcode.*
-- [ ] **8.5** iPhone to iPhone and Android to iPhone tests. *Blocked: needs a physical iPhone.*
+- [x] **8.1** CoreBluetooth interoperability specification (`docs/IOS_INTEROPERABILITY.md`). — `IMPLEMENTED`
+- [ ] **8.2–8.5** Swift protocol core, CoreBluetooth transport, Xcode build, physical iPhone testing. — `BLOCKED` (needs macOS, Xcode, physical iPhone)
 
-## Phase 9: Validation
+## Phase 9: Physical Validation Matrix
 
-- [~] **9.1** Physical matrix: realme Note 50, SEGO Note 70, Samsung Galaxy A21s. *Partly done:* realme-SEGO and realme-Samsung completed both GATT roles with persistence and ACK_STORED; realme-itel completed the failure-injection cases. Pair-level only. Not universal compatibility. Remaining: failure injection and heartbeat stale detection on the SEGO and Samsung pairs.
-- [ ] **9.2** Record evidence under `docs/validation/` with date, device model, OS version and step results.
-- [ ] **9.3** Update the status tables in `docs/AFTERNET_PROTOCOL.md` section 14 and `docs/NETWORKING_ARCHITECTURE.md` section 6 only after the evidence exists.
+- [ ] **9.1** Expand physical matrix: failure injection & heartbeat stale checks on SEGO/Samsung pairs + physical re-test of `OutgoingConnectionPolicy`, scanner watchdog, and new v0.2.0-alpha UI/Room v3 upgrade. — `IN_PROGRESS`
 
-## Phase 10: Repository and privacy hygiene (2026-11-16)
-- [x] **10.1** Source-control baseline: local commit `84de8be` with app source, protocol, docs and sanitised validation records. Nothing pushed.
-- [x] **10.2** Validation records sanitised before commit. Hardware serials replaced by placeholders, BLE addresses by stable pseudonyms. Unredacted originals and the mapping kept outside the repository.
-- [x] **10.3** Screenshot review: all 15 tracked PNGs checked for personal content. None found. Record in `docs/validation/SCREENSHOT_REVIEW.md`.
-- [x] **10.4** Personal notes file untracked (`git rm --cached`), exact name in `.gitignore`. Local file kept.
-- [x] **10.5** `.gitignore` covers keystores, `.env`, local databases and raw captures.
-- [ ] **10.6** Push to GitHub. *Not done. Requires explicit approval.*
-- [ ] **10.7** Verify the commit author identity against the GitHub account. *Not verified: no network check performed.*
+## Phase 10: Repository Hygiene & Antigravity/Kiro Coordination (Milestone 1)
 
-## Phase 11: BLE reliability mitigation (2026-11-16)
-- [x] **11.1** `OutgoingConnectionPolicy` (protocol module): per-address cooldown, exponential backoff after duplicates and failed outgoing handshakes, reset on ESTABLISHED. Nine JVM tests pass, including a 30-minute rotation simulation (7 attempts versus about 90 with cooldown alone).
-- [x] **11.2** `NativeBleTransport` uses the policy. Compiles (`:app:assembleDebug`).
-- [x] **11.3** Scanner watchdog: restart the BLE scan after 5 minutes without any scan result. Compiles. Mitigation for the Realme scanner stall; root cause not known.
-- [ ] **11.4** Physical validation of 11.1 to 11.3 on two or more devices. *Pending.*
-- [x] **11.5** Architecture decision record `docs/adr/0001-advertisement-token.md`. Compares no token, random encounter token, derived token, pairing key and connection-side resolution. Decision: no advertisement change now.
-- [ ] **11.6** Advertisement token: *not approved*. Deferred until the ADR trade-offs are reviewed and a hardware test plan exists.
+- [x] **10.1–10.5** Baseline commits, sanitized validation records, screenshot privacy audit, `.gitignore` hygiene, lightweight threat model (`docs/SECURITY_THREAT_MODEL.md`). — `IMPLEMENTED`
+- [x] **10.8** Antigravity project setup (`AGENTS.md`, 7 `.agents/rules/`, 6 `.agents/skills/`, verified `.agents/hooks.json` + scripts) synchronized with `.kiro/` domain specs and preserved Kiro hook. — `AUTOMATED_TESTED`
+- [ ] **10.6–10.7** GitHub push & remote author verification. — `DEFERRED` (requires explicit user approval)
 
-## Phase 12: Product application (not started)
-- [ ] **12.1** Design system: colour tokens, typography (Manrope, Inter, Roboto Mono bundled locally with licence files), elevation, motion with reduced-motion support.
-- [ ] **12.2** Onboarding screens.
-- [ ] **12.3** Home dashboard using real Room and transport state only.
-- [ ] **12.4** SOS creation flow with local save before transmission and optional location.
-- [ ] **12.5** My reports and received reports, labels derived from delivery state.
-- [ ] **12.6** Incident details.
-- [ ] **12.7** Nearby devices and Relay Mode screen.
-- [ ] **12.8** Settings and privacy screen.
-- [ ] **12.9** Developer diagnostics only in debug builds (release variant excludes test controls).
-- [ ] **12.10** Responsive layouts, light and dark themes, large font scale, TalkBack labels, RTL-ready strings.
-- [ ] **12.11** Lint and Compose UI tests.
+## Phase 11: BLE Reliability Mitigations
 
-## Phase 13: Routing engine (not started; `Routing.kt` holds planning functions only)
-- [ ] **13.1** Persistent forwarding queue.
-- [ ] **13.2** Inventory exchange and missing-message discovery.
-- [ ] **13.3** Bounded replication, expiry, hop limits, priority scheduling.
-- [ ] **13.4** Relay-event history.
-- [ ] **13.5** Three-node software simulation with independent persistent state (A → B → C). Software simulation only; not physical multi-hop.
+- [x] **11.1–11.3** `OutgoingConnectionPolicy` (9 JVM tests) + `NativeBleTransport` integration + 5-minute scanner watchdog. — `AUTOMATED_TESTED`
+- [ ] **11.4** Physical validation of 11.1–11.3 on two or more devices. — `NOT_STARTED`
+- [x] **11.5–11.6** ADR 0001 advertisement token analysis; token deferred to preserve privacy until hardware churn measurement. — `DEFERRED`
 
-## Phase 14: Local emergency gateway (not started)
-- [ ] **14.1** FastAPI gateway with SQLite persistence.
-- [ ] **14.2** React and TypeScript dashboard.
-- [ ] **14.3** Gateway receipt shown separately from responder acknowledgement.
+## Phase 12: Product Application & Design System (Milestones 2 & 3)
 
-## Phase 15: Android release (not started)
-- [ ] **15.1** Release signing with credentials outside Git.
-- [ ] **15.2** Release APK installs and launches without USB debugging.
-- [ ] **15.3** GitHub Actions run from a clean checkout (see 1.5).
-- [ ] **15.4** Installation instructions for ordinary users.
+- [x] **12.1** Design system: Deep Navy/Teal/Mint/Warm White/Emergency Red tokens, Light & Dark themes, semantic colors, offline Manrope/Inter/Roboto Mono fonts + SIL OFL 1.1 license files, restrained 3D-inspired depth, reduced-motion support. — `AUTOMATED_TESTED`
+- [x] **12.2** Onboarding screen with honest offline/permission/emergency disclosures. — `AUTOMATED_TESTED`
+- [x] **12.3** Home dashboard using real Room + BLE state only (zero fabricated peers/stats). — `AUTOMATED_TESTED`
+- [x] **12.4** SOS creation screen (7 categories, priority 1–5, UTF-8 byte counter, optional affected people, full-row optional location toggle with accuracy + capture time, confirmation dialog, Room commit → non-blocking BLE pump). — `AUTOMATED_TESTED`
+- [x] **12.5** Reports & History with origin & status filters backed by Room. — `AUTOMATED_TESTED`
+- [x] **12.6** Incident Details with saved banner, real per-peer delivery history, copy ID, honest cancel disclaimer. — `AUTOMATED_TESTED`
+- [x] **12.7** User-friendly Nearby & Relay screen with real-link `PeerNodeVisualizer` (no raw GATT jargon). — `AUTOMATED_TESTED`
+- [x] **12.8** Settings & Privacy screen with theme selector, permissions, retention cleanup, honest unencrypted-SQLite & SHA-256 disclosures. — `AUTOMATED_TESTED`
+- [x] **12.9** Developer diagnostics strictly gated behind `BuildConfig.DEBUG` (excluded from release UI). — `IMPLEMENTED`
+- [x] **12.10** Responsive layouts (320dp + large font scale, `NavigationRail` >= 600dp), Light/Dark themes, TalkBack semantics, English + reviewed Urdu RTL strings (`values-ur/strings.xml`). — `AUTOMATED_TESTED`
+- [x] **12.11** Android Lint (0 errors), Compose UI & Room tests (18 passing), and 9 pixel-rendered screenshot inspections. — `AUTOMATED_TESTED`
+
+## Phase 13–15: Routing Engine, Local Gateway, Android Release
+
+- [ ] **13.1–13.5** Multi-hop routing engine & three-node A→B→C software simulation (Milestone 4). — `NOT_STARTED`
+- [ ] **14.1–14.3** FastAPI + SQLite gateway & React/TypeScript dashboard (Milestone 5). — `NOT_STARTED`
+- [ ] **15.1–15.4** Signed release APK (external credentials), R8 verification, CI verification, end-user install guide (Milestone 7). — `NOT_STARTED`

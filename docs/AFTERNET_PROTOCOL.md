@@ -197,10 +197,11 @@ Bodies are JSON objects. Every body has a `type` field. Receivers MUST ignore un
 | `originDeviceId` | UUID | Section 2. |
 | `createdAtMs` | integer, Unix epoch milliseconds, UTC | MUST NOT be more than 10 minutes ahead of the receiver's clock. |
 | `expiresAtMs` | integer, epoch milliseconds | `expiresAtMs - createdAtMs` MUST be greater than 0 and at most 72 hours. |
-| `category` | string | One of `MEDICAL`, `STRUCTURAL`, `SECURITY`, `UTILITIES`, `OTHER`. |
+| `category` | string | One of `MEDICAL`, `FIRE`, `RESCUE`, `FLOOD`, `VIOLENCE`, `INFRASTRUCTURE`, `OTHER` (legacy draft values `STRUCTURAL`, `SECURITY`, `UTILITIES` remain accepted for backward compatibility). |
 | `priority` | integer | 1 (critical) to 5 (routine). |
 | `content` | string | Non-blank. At most **1000 UTF-8 bytes**. |
-| `location` | object, optional | `lat` in [-90, 90], `lon` in [-180, 180], optional `accuracyM` in metres. Included only when the user enabled location sharing for that report. |
+| `affectedPeople` | integer, optional | Positive integer in `1..100000` estimating affected people. Omitted when not entered. |
+| `location` | object, optional | `lat` in [-90, 90], `lon` in [-180, 180], optional `accuracyM` in metres, optional `capturedAtMs` (Unix epoch ms). Included only when the user enabled location sharing for that report. |
 | `hopsRemaining` | integer | 0 to 16. Values for this copy (section 9.2). |
 | `replicationRemaining` | integer | 0 to 32. Values for this copy (section 9.2). |
 
@@ -404,15 +405,15 @@ The Kotlin reference values are in `protocol/src/main/kotlin/com/afternet/protoc
 
 | Element | Designed | Implemented | Physically validated |
 |---|---|---|---|
-| Envelope, digest, fragmentation, reassembly | Yes | Yes (Kotlin, `protocol/`). Compiles. 17 JVM checks passed. | No |
-| HELLO, MESSAGE, ACK/NACK, INVENTORY body codecs | Yes | Yes (Kotlin). Round-trip checked. | No |
-| Message validation rules | Yes | Yes (Kotlin) | No |
-| Spray budgets and gateway rule | Yes | Yes (Kotlin, pure functions) | No |
-| Delivery state enum | Yes | Yes (Kotlin enum only; no state machine yet) | No |
-| Native BLE GATT transport (advertise, scan, GATT server and client, handshake, frame exchange) | Yes | Yes (Kotlin, `android-app/`). APK builds. | Partly. Two phones (realme Note 50, itel A669L): discovery, GATT connection and HELLO with protocol v1 in both directions, logged. The realme-initiated link stalls at MTU negotiation. Message frames not tested. Record: `docs/validation/2026-11-14-realme-note50-itel-a669l-pair/`. |
-| ACK and retry loop | Yes | No | No |
-| INVENTORY exchange and routing loop | Yes | No | No |
-| Room persistence and ACK-after-commit | Yes | No | No |
+| Envelope, digest, fragmentation, reassembly | Yes | Yes (Kotlin, `protocol/`). Automated JVM tests committed (`ProtocolCoreTest`). | Pair-level (realme-itel, realme-SEGO, realme-Samsung, small & 900-byte). |
+| HELLO, MESSAGE, ACK/NACK, INVENTORY body codecs | Yes | Yes (Kotlin). Automated JVM round-trip tests committed. | Pair-level (HELLO, MESSAGE, ACK/NACK, PING/PONG). INVENTORY not yet wired. |
+| Message validation rules | Yes | Yes (Kotlin). Automated JVM tests committed. | Pair-level (valid + conflicting duplicate NACK on realme-itel). |
+| Spray budgets and gateway rule | Yes | Yes (Kotlin, pure functions + automated tests). | No (routing loop not wired yet). |
+| Delivery state enum & per-peer delivery tracking | Yes | Yes (Room `peer_delivery` + `OutgoingDelivery`). | Pair-level (`STORED_BY_PEER` verified on 3 physical pairs). |
+| Native BLE GATT transport (advertise, scan, GATT server and client, handshake, frame exchange) | Yes | Yes (Kotlin, `android-app/`). `OutgoingConnectionPolicy` JVM-tested; scanner watchdog implemented. | Pair-level direct links on realme-itel, realme-SEGO, realme-Samsung (`docs/validation/`). Latest backoff & watchdog mitigation physical re-test pending. |
+| Direct ACK and retry loop | Yes | Yes (`IncomingMessageHandler`, `OutgoingDelivery`). | Pair-level (realme-itel lost-ACK retry; realme-SEGO & realme-Samsung ACK_STORED & DUPLICATE_STORED). |
+| INVENTORY exchange and multi-hop routing loop | Yes | No (scheduled Milestone 4). | No |
+| Room persistence and ACK-after-commit | Yes | Yes (`ReportRepository`, additive Room v3, automated Room tests). | Pair-level (realme-itel rollback/commit, realme-SEGO & realme-Samsung restart persistence). |
 | iOS (CoreBluetooth) | Yes (`docs/IOS_INTEROPERABILITY.md`) | No | No |
 
 "Physically validated" requires a test on real phones with the matrix in `docs/NETWORKING_ARCHITECTURE.md`.

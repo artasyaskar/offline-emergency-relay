@@ -1,0 +1,39 @@
+{
+  "secret-and-signing-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ..\\scripts\\hooks\\secret-guard.ps1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "protocol-tests-on-change": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ..\\scripts\\hooks\\protocol-post-edit.ps1",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  },
+  "milestone-validation-reminder": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ..\\scripts\\hooks\\milestone-stop-check.ps1",
+        "timeout": 10
+      }
+    ]
+  }
+}
