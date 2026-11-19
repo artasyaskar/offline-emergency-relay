@@ -23,6 +23,8 @@ data class EmergencyMessageEntity(
     val latitude: Double?,
     val longitude: Double?,
     val locationAccuracyM: Double?,
+    val locationCapturedAtMs: Long? = null,
+    val affectedPeople: Int? = null,
     val protocolVersion: Int,
     /** True when this phone created the report. */
     val isLocalOrigin: Boolean,

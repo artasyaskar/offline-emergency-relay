@@ -1,0 +1,253 @@
+package com.afternet.storage
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.room.Room
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import androidx.test.core.app.ApplicationProvider
+import com.afternet.protocol.AfternetProtocol
+import com.afternet.protocol.EmergencyBody
+import com.afternet.protocol.Location
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class ReportRepositoryRoomTest {
+
+    private lateinit var context: Context
+    private lateinit var db: AfternettDatabase
+    private lateinit var repository: ReportRepository
+
+    private var nowMs: Long = 1_800_000_000_000L
+    private val localDeviceId = "11111111-1111-4111-8111-111111111111"
+    private val peerDeviceId = "22222222-2222-4222-8222-222222222222"
+
+    @Before
+    fun setUp() {
+        context = ApplicationProvider.getApplicationContext()
+        db = Room.inMemoryDatabaseBuilder(context, AfternettDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        repository = ReportRepository(db, localDeviceId, clock = { nowMs })
+        StorageFaults.failAfterMessageInsertOnce = false
+    }
+
+    @After
+    fun tearDown() {
+        StorageFaults.failAfterMessageInsertOnce = false
+        db.close()
+    }
+
+    @Test
+    fun createReportCommitsTransactionallyWithOptionalFieldsAndWithoutLocation() = runTest {
+        val withAll = repository.createReport(
+            SosDraft(
+                category = SosCategory.FLOOD,
+                priority = 1,
+                description = "Water rising rapidly near school gate",
+                location = Location(31.5204, 74.3587, 14.0, capturedAtMs = nowMs - 2_000L),
+                affectedPeople = 12,
+            ),
+        )
+        assertTrue(withAll is ReportRepository.CreateResult.Saved)
+        val savedId = (withAll as ReportRepository.CreateResult.Saved).messageId
+
+        val row = repository.getReport(savedId)
+        assertNotNull(row)
+        assertEquals("FLOOD", row!!.category)
+        assertEquals(1, row.priority)
+        assertEquals(12, row.affectedPeople)
+        assertEquals(31.5204, row.latitude!!, 0.0001)
+        assertEquals(nowMs - 2_000L, row.locationCapturedAtMs)
+        assertTrue(row.isLocalOrigin)
+
+        // Location is never required to save an SOS.
+        val withoutLocation = repository.createReport(
+            SosDraft(
+                category = SosCategory.FIRE,
+                priority = 2,
+                description = "Transformer fire on main street",
+                location = null,
+                affectedPeople = null,
+            ),
+        )
+        assertTrue(withoutLocation is ReportRepository.CreateResult.Saved)
+        val noLocRow = repository.getReport((withoutLocation as ReportRepository.CreateResult.Saved).messageId)
+        assertNotNull(noLocRow)
+        assertNull(noLocRow!!.latitude)
+        assertNull(noLocRow.affectedPeople)
+    }
+
+    @Test
+    fun createReportRejectsInvalidInputWithoutWriting() = runTest {
+        val blank = repository.createReport(
+            SosDraft(SosCategory.MEDICAL, 1, "   ", null),
+        )
+        assertTrue(blank is ReportRepository.CreateResult.Rejected)
+
+        val oversized = repository.createReport(
+            SosDraft(SosCategory.MEDICAL, 1, "X".repeat(AfternetProtocol.MAX_CONTENT_BYTES + 1), null),
+        )
+        assertTrue(oversized is ReportRepository.CreateResult.Rejected)
+
+        assertTrue(repository.reports.first().isEmpty())
+    }
+
+    @Test
+    fun persistIncomingHandlesDuplicatesAndRejectsConflictingPayload() = runTest {
+        val incoming = EmergencyBody(
+            protocolVersion = AfternetProtocol.VERSION,
+            messageId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            originDeviceId = peerDeviceId,
+            createdAtMs = nowMs - 1_000L,
+            expiresAtMs = nowMs + AfternetProtocol.DEFAULT_TTL_MS,
+            category = "RESCUE",
+            priority = 1,
+            content = "Family trapped on rooftop",
+            affectedPeople = 4,
+            hopsRemaining = 7,
+            replicationRemaining = 8,
+        )
+
+        val first = repository.persistIncoming(incoming, fromPeerId = peerDeviceId, sessionId = "sess01")
+        assertTrue(first is ReportRepository.PersistOutcome.Stored)
+
+        // Exact same immutable payload with different relay budgets -> Duplicate, single row kept.
+        val dup = repository.persistIncoming(
+            incoming.copy(hopsRemaining = 3, replicationRemaining = 2),
+            fromPeerId = peerDeviceId,
+            sessionId = "sess02",
+        )
+        assertTrue(dup is ReportRepository.PersistOutcome.Duplicate)
+        assertEquals(1, repository.reports.first().size)
+
+        // Same messageId with altered content -> Conflict, original content preserved untouched.
+        val conflict = repository.persistIncoming(
+            incoming.copy(content = "Tampered message content"),
+            fromPeerId = peerDeviceId,
+            sessionId = "sess03",
+        )
+        assertTrue(conflict is ReportRepository.PersistOutcome.Conflict)
+        val stored = repository.getReport(incoming.messageId)
+        assertEquals("Family trapped on rooftop", stored!!.content)
+    }
+
+    @Test
+    fun persistIncomingRollsBackAtomicallyOnInjectedFailure() = runTest {
+        StorageFaults.failAfterMessageInsertOnce = true
+        val incoming = EmergencyBody(
+            protocolVersion = AfternetProtocol.VERSION,
+            messageId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+            originDeviceId = peerDeviceId,
+            createdAtMs = nowMs,
+            expiresAtMs = nowMs + AfternetProtocol.DEFAULT_TTL_MS,
+            category = "MEDICAL",
+            priority = 1,
+            content = "Rollback test payload",
+            hopsRemaining = 8,
+            replicationRemaining = 16,
+        )
+
+        var threw = false
+        try {
+            repository.persistIncoming(incoming, fromPeerId = peerDeviceId, sessionId = "sess99")
+        } catch (_: IllegalStateException) {
+            threw = true
+        }
+        assertTrue("expected injected failure to throw", threw)
+        assertFalse("rollback must leave zero rows in emergency_messages", repository.isStored(incoming.messageId))
+        assertTrue(repository.reports.first().isEmpty())
+    }
+
+    @Test
+    fun cancelReportStopsOutgoingAndPurgeRemovesOnlyExpired() = runTest {
+        val activeRes = repository.createReport(SosDraft(SosCategory.MEDICAL, 1, "Active report", null))
+        val activeId = (activeRes as ReportRepository.CreateResult.Saved).messageId
+
+        val cancelRes = repository.createReport(SosDraft(SosCategory.OTHER, 3, "To be cancelled", null))
+        val cancelId = (cancelRes as ReportRepository.CreateResult.Saved).messageId
+
+        assertTrue(repository.cancelReport(cancelId))
+        val candidates = repository.outgoingCandidates(nowMs)
+        assertEquals(listOf(activeId), candidates.map { it.messageId })
+
+        // Advance past expiry for both, create a fresh third report, purge expired -> only the fresh one survives.
+        nowMs += AfternetProtocol.DEFAULT_TTL_MS + 5_000L
+        val freshRes = repository.createReport(SosDraft(SosCategory.INFRASTRUCTURE, 2, "Bridge out", null))
+        val freshId = (freshRes as ReportRepository.CreateResult.Saved).messageId
+
+        val purged = repository.purgeExpiredReports(nowMs)
+        assertEquals(2, purged)
+        val remaining = repository.reports.first()
+        assertEquals(listOf(freshId), remaining.map { it.messageId })
+    }
+
+    @Test
+    fun additiveMigrationsPreserveVersion2RowsIntoVersion3() = runTest {
+        val dbFile = File(context.cacheDir, "afternet-migration-test.db")
+        if (dbFile.exists()) dbFile.delete()
+
+        // Create a real v2 SQLite schema with one existing row (simulating upgrade from previous APK).
+        SQLiteDatabase.openOrCreateDatabase(dbFile, null).use { raw ->
+            raw.version = 2
+            raw.execSQL(
+                "CREATE TABLE `emergency_messages` (" +
+                    "`messageId` TEXT NOT NULL, `originDeviceId` TEXT NOT NULL, `createdAtMs` INTEGER NOT NULL, " +
+                    "`expiresAtMs` INTEGER NOT NULL, `category` TEXT NOT NULL, `priority` INTEGER NOT NULL, " +
+                    "`content` TEXT NOT NULL, `latitude` REAL, `longitude` REAL, `locationAccuracyM` REAL, " +
+                    "`protocolVersion` INTEGER NOT NULL, `isLocalOrigin` INTEGER NOT NULL, `immutableDigest` TEXT, " +
+                    "`receivedFromPeerId` TEXT, `receivedSessionId` TEXT, `receivedAtMs` INTEGER, PRIMARY KEY(`messageId`))",
+            )
+            raw.execSQL(
+                "CREATE TABLE `copy_state` (" +
+                    "`messageId` TEXT NOT NULL, `hopsRemaining` INTEGER NOT NULL, `replicationRemaining` INTEGER NOT NULL, " +
+                    "`deliveryState` TEXT NOT NULL, `cancelled` INTEGER NOT NULL, `updatedAtMs` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`messageId`), FOREIGN KEY(`messageId`) REFERENCES `emergency_messages`(`messageId`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+            )
+            raw.execSQL(
+                "CREATE TABLE `peer_delivery` (" +
+                    "`messageId` TEXT NOT NULL, `peerId` TEXT NOT NULL, `state` TEXT NOT NULL, " +
+                    "`attempts` INTEGER NOT NULL, `lastSessionId` TEXT, `lastError` TEXT, `updatedAtMs` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`messageId`, `peerId`), FOREIGN KEY(`messageId`) REFERENCES `emergency_messages`(`messageId`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+            )
+            raw.execSQL(
+                "INSERT INTO emergency_messages VALUES " +
+                    "('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '$localDeviceId', $nowMs, ${nowMs + 86400000L}, " +
+                    "'STRUCTURAL', 1, 'Legacy v2 report survives upgrade', NULL, NULL, NULL, 1, 1, 'deadbeef', NULL, NULL, NULL)",
+            )
+            raw.execSQL(
+                "INSERT INTO copy_state VALUES ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 8, 16, 'SAVED_LOCALLY', 0, $nowMs)",
+            )
+        }
+
+        val migrated = Room.databaseBuilder(context, AfternettDatabase::class.java, dbFile.absolutePath)
+            .openHelperFactory(FrameworkSQLiteOpenHelperFactory())
+            .addMigrations(AfternettDatabase.MIGRATION_1_2, AfternettDatabase.MIGRATION_2_3)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val row = migrated.reportDao().getReport("cccccccc-cccc-4ccc-8ccc-cccccccccccc")
+            assertNotNull("v2 row must survive MIGRATION_2_3", row)
+            assertEquals("Legacy v2 report survives upgrade", row!!.content)
+            assertEquals("STRUCTURAL", row.category)
+            assertNull(row.affectedPeople)
+            assertNull(row.locationCapturedAtMs)
+        } finally {
+            migrated.close()
+            dbFile.delete()
+        }
+    }
+}

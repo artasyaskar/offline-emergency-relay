@@ -231,10 +231,16 @@ class OutgoingDelivery(
         priority = priority,
         content = content,
         location = if (latitude != null && longitude != null) {
-            Location(lat = latitude, lon = longitude, accuracyM = locationAccuracyM)
+            Location(
+                lat = latitude,
+                lon = longitude,
+                accuracyM = locationAccuracyM,
+                capturedAtMs = locationCapturedAtMs,
+            )
         } else {
             null
         },
+        affectedPeople = affectedPeople,
         hopsRemaining = hopsRemaining,
         replicationRemaining = replicationRemaining,
     )

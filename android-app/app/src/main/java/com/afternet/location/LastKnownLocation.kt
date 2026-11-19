@@ -36,6 +36,7 @@ object LastKnownLocation {
             lat = fix.latitude,
             lon = fix.longitude,
             accuracyM = if (fix.hasAccuracy()) fix.accuracy.toDouble() else null,
+            capturedAtMs = fix.time.takeIf { it > 0L },
         )
     }
 }

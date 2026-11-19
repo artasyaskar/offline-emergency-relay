@@ -10,12 +10,29 @@ import com.afternet.protocol.NackReason
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
+/**
+ * Product emergency categories aligned with protocol v1.
+ * Earlier v1 draft values (STRUCTURAL, SECURITY, UTILITIES) remain readable via [labelForProtocol].
+ */
 enum class SosCategory(val protocolName: String, val label: String) {
     MEDICAL("MEDICAL", "Medical"),
-    STRUCTURAL("STRUCTURAL", "Structural damage"),
-    SECURITY("SECURITY", "Security threat"),
-    UTILITIES("UTILITIES", "Utilities"),
+    FIRE("FIRE", "Fire"),
+    RESCUE("RESCUE", "Rescue"),
+    FLOOD("FLOOD", "Flood"),
+    VIOLENCE("VIOLENCE", "Violence"),
+    INFRASTRUCTURE("INFRASTRUCTURE", "Infrastructure"),
     OTHER("OTHER", "Other"),
+    ;
+
+    companion object {
+        fun labelForProtocol(protocolName: String): String =
+            entries.firstOrNull { it.protocolName == protocolName }?.label ?: when (protocolName) {
+                "STRUCTURAL" -> "Infrastructure (Structural)"
+                "SECURITY" -> "Violence / Security"
+                "UTILITIES" -> "Infrastructure (Utilities)"
+                else -> protocolName
+            }
+    }
 }
 
 /** What the user entered on the SOS screen. Not yet validated. */
@@ -24,10 +41,11 @@ data class SosDraft(
     val priority: Int,
     val description: String,
     val location: Location?,
+    val affectedPeople: Int? = null,
 )
 
 /**
- * Test hook for the persistence failure cases. Only the developer diagnostics screen sets it.
+ * Test hook for the persistence failure cases. Only the debug diagnostics screen sets it.
  * [failAfterMessageInsertOnce] makes the next incoming persistence throw after the report row is written
  * but before the transaction commits. A correct implementation rolls back and sends no ACK.
  */
@@ -53,6 +71,8 @@ class ReportRepository(
     private val dao = database.reportDao()
 
     val reports: Flow<List<ReportRow>> = dao.observeReports()
+
+    fun observeReport(messageId: String): Flow<ReportRow?> = dao.observeReport(messageId)
 
     sealed interface CreateResult {
         data class Saved(val messageId: String) : CreateResult
@@ -88,6 +108,7 @@ class ReportRepository(
             priority = draft.priority,
             content = draft.description.trim(),
             location = draft.location,
+            affectedPeople = draft.affectedPeople,
             hopsRemaining = AfternetProtocol.DEFAULT_HOPS,
             replicationRemaining = AfternetProtocol.DEFAULT_REPLICATION,
         )
@@ -106,6 +127,8 @@ class ReportRepository(
                     latitude = draft.location?.lat,
                     longitude = draft.location?.lon,
                     locationAccuracyM = draft.location?.accuracyM,
+                    locationCapturedAtMs = draft.location?.capturedAtMs,
+                    affectedPeople = draft.affectedPeople,
                     protocolVersion = body.protocolVersion,
                     isLocalOrigin = true,
                     immutableDigest = MessagePolicy.immutableDigest(body),
@@ -156,6 +179,8 @@ class ReportRepository(
                         latitude = body.location?.lat,
                         longitude = body.location?.lon,
                         locationAccuracyM = body.location?.accuracyM,
+                        locationCapturedAtMs = body.location?.capturedAtMs,
+                        affectedPeople = body.affectedPeople,
                         protocolVersion = body.protocolVersion,
                         isLocalOrigin = false,
                         immutableDigest = digest,
@@ -185,6 +210,9 @@ class ReportRepository(
     /** Marks a report cancelled on this phone. It is not forwarded afterwards. Returns false if nothing changed. */
     suspend fun cancelReport(messageId: String): Boolean = dao.markCancelled(messageId, clock()) > 0
 
+    /** Deletes expired local records whose expiry passed at or before [nowMs]. Never deletes active reports. */
+    suspend fun purgeExpiredReports(nowMs: Long = clock()): Int = dao.deleteExpiredBefore(nowMs)
+
     suspend fun getReport(messageId: String): ReportRow? = dao.getReport(messageId)
 
     /** Newest local developer test report ID, read from Room. Null when none exists. */
@@ -195,7 +223,7 @@ class ReportRepository(
 
     suspend fun isStored(messageId: String): Boolean = dao.countMessage(messageId) > 0
 
-    /** Local reports that are not cancelled or expired, oldest first. */
+    /** Local reports that are not cancelled or expired, priority-first then oldest. */
     suspend fun outgoingCandidates(nowMs: Long): List<OutgoingRow> = dao.getLocalOutgoing(nowMs)
 
     suspend fun getDelivery(messageId: String, peerId: String): PeerDeliveryEntity? =
@@ -208,7 +236,7 @@ class ReportRepository(
     private fun explain(reason: NackReason): String = when (reason) {
         NackReason.TOO_LARGE -> "The description is longer than ${AfternetProtocol.MAX_CONTENT_BYTES} bytes."
         NackReason.EXPIRED -> "The report time is not valid. Check the phone's clock."
-        NackReason.INVALID_SCHEMA -> "Some fields are invalid. Check the category, priority and description."
+        NackReason.INVALID_SCHEMA -> "Some fields are invalid. Check the category, priority, people count and description."
         NackReason.VERSION_UNSUPPORTED, NackReason.INVALID_DIGEST, NackReason.STORAGE_FAILED,
         NackReason.CONFLICTING_DUPLICATE,
         -> "The report could not be prepared."

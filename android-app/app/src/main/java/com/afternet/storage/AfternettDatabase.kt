@@ -14,10 +14,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * Version history:
  *  1: reports and copy state (development builds).
  *  2: receive metadata on reports, immutable digest, and per-peer delivery state.
+ *  3: optional affectedPeople count and locationCapturedAtMs timestamp on reports.
  */
 @Database(
     entities = [EmergencyMessageEntity::class, CopyStateEntity::class, PeerDeliveryEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class AfternettDatabase : RoomDatabase() {
@@ -49,9 +50,17 @@ abstract class AfternettDatabase : RoomDatabase() {
             }
         }
 
+        /** Additive only. Preserves all v2 emergency reports, copy state, and peer delivery rows. */
+        val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `emergency_messages` ADD COLUMN `locationCapturedAtMs` INTEGER")
+                db.execSQL("ALTER TABLE `emergency_messages` ADD COLUMN `affectedPeople` INTEGER")
+            }
+        }
+
         fun create(context: Context): AfternettDatabase =
             Room.databaseBuilder(context.applicationContext, AfternettDatabase::class.java, FILE_NAME)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

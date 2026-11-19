@@ -54,6 +54,8 @@ data class Location(
     val lat: Double,
     val lon: Double,
     val accuracyM: Double? = null,
+    /** Optional Unix epoch ms when the platform recorded this location fix. */
+    val capturedAtMs: Long? = null,
 )
 
 /** MESSAGE body. Fields `hopsRemaining` and `replicationRemaining` are the values for this copy. */
@@ -69,6 +71,8 @@ data class EmergencyBody(
     val priority: Int,
     val content: String,
     val location: Location? = null,
+    /** Optional positive estimate of people affected by the incident. */
+    val affectedPeople: Int? = null,
     val hopsRemaining: Int,
     val replicationRemaining: Int,
 )

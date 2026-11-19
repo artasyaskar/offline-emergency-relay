@@ -8,6 +8,7 @@ import com.afternet.messaging.IncomingMessageHandler
 import com.afternet.messaging.OutgoingDelivery
 import com.afternet.protocol.FrameKind
 import com.afternet.storage.AfternettDatabase
+import com.afternet.storage.AppPreferences
 import com.afternet.storage.ReportRepository
 import com.afternet.transport.BleCapabilityDetector
 import com.afternet.transport.NativeBleTransport
@@ -35,13 +36,16 @@ class AfternetApplication : Application() {
     lateinit var reports: ReportRepository
         private set
 
+    lateinit var preferences: AppPreferences
+        private set
+
     lateinit var transports: TransportManager
         private set
 
     lateinit var delivery: OutgoingDelivery
         private set
 
-    /** Developer-only BLE message test. Not part of the SOS flow. */
+    /** Developer-only BLE message test. Exposed only in debug builds. */
     lateinit var devTest: DeveloperMessageTest
         private set
 
@@ -50,6 +54,7 @@ class AfternetApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         localDeviceId = DeviceIdentity.getOrCreate(this)
+        preferences = AppPreferences(this)
         database = AfternettDatabase.create(this)
         reports = ReportRepository(database, localDeviceId)
         transports = TransportManager(
@@ -58,9 +63,9 @@ class AfternetApplication : Application() {
                     context = this,
                     localDeviceId = localDeviceId,
                     capabilities = { BleCapabilityDetector.detect(this) },
-                    outgoingEnabled = { DevSwitches.outgoingConnectionsEnabled },
-                    attMtuOverride = { if (DevSwitches.assumeDefaultMtu) 23 else null },
-                    skipMtuRequest = { DevSwitches.simulateMissingMtuCallback },
+                    outgoingEnabled = { if (BuildConfig.DEBUG) DevSwitches.outgoingConnectionsEnabled else true },
+                    attMtuOverride = { if (BuildConfig.DEBUG && DevSwitches.assumeDefaultMtu) 23 else null },
+                    skipMtuRequest = { if (BuildConfig.DEBUG) DevSwitches.simulateMissingMtuCallback else false },
                 ),
             ),
         )
