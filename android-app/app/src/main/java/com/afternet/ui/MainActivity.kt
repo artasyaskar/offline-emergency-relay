@@ -4,76 +4,329 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BluetoothConnected
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.BluetoothConnected
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.afternet.AfternetApplication
+import com.afternet.BuildConfig
+import com.afternet.R
+import com.afternet.storage.ThemePreference
+import com.afternet.transport.BleCapabilityDetector
+import com.afternet.transport.TransportKind
 import com.afternet.ui.theme.AFTERNETTheme
+import com.afternet.ui.theme.AfternetTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val app = application as AfternetApplication
         setContent {
-            AFTERNETTheme {
+            val themePref by app.preferences.themePreference.collectAsStateWithLifecycle()
+            val darkTheme = when (themePref) {
+                ThemePreference.SYSTEM -> isSystemInDarkTheme()
+                ThemePreference.LIGHT -> false
+                ThemePreference.DARK -> true
+            }
+            AFTERNETTheme(darkTheme = darkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    AppRoot(app)
+                    AfternetAppShell(app)
                 }
             }
         }
     }
 }
 
-private enum class Destination { HOME, CREATE, DETAIL, DIAGNOSTICS }
+enum class TopTab(
+    val labelRes: Int,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector,
+) {
+    HOME(R.string.nav_home, Icons.Filled.Home, Icons.Outlined.Home),
+    REPORTS(R.string.nav_reports, Icons.Filled.Description, Icons.Outlined.Description),
+    NEARBY(R.string.nav_nearby, Icons.Filled.BluetoothConnected, Icons.Outlined.BluetoothConnected),
+    SETTINGS(R.string.nav_settings, Icons.Filled.Settings, Icons.Outlined.Settings),
+}
 
-/** Minimal navigation: one destination state, saved across rotation. */
+private enum class ModalScreen { NONE, CREATE_SOS, DETAIL, DIAGNOSTICS }
+
 @Composable
-private fun AppRoot(app: AfternetApplication) {
-    var destination by rememberSaveable { mutableStateOf(Destination.HOME) }
-    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    val rows by app.reports.reports.collectAsState(initial = emptyList())
+private fun rememberNowMs(): Long = produceState(initialValue = System.currentTimeMillis()) {
+    while (true) {
+        value = System.currentTimeMillis()
+        delay(30_000L)
+    }
+}.value
 
-    BackHandler(enabled = destination != Destination.HOME) { destination = Destination.HOME }
+@Composable
+private fun AfternetAppShell(app: AfternetApplication) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val onboardingDone by app.preferences.onboardingCompleted.collectAsStateWithLifecycle()
+    val themePref by app.preferences.themePreference.collectAsStateWithLifecycle()
+    val retentionHours by app.preferences.retentionHours.collectAsStateWithLifecycle()
+    val rows by app.reports.reports.collectAsStateWithLifecycle(initialValue = emptyList())
+    val bleStatus by app.transports.statuses.getValue(TransportKind.BLE_GATT).collectAsStateWithLifecycle()
+    val bleLinks by app.transports.linkStates.getValue(TransportKind.BLE_GATT).collectAsStateWithLifecycle()
+    val nowMs = rememberNowMs()
 
-    when (destination) {
-        Destination.HOME -> HomeScreen(
-            rows = rows,
-            onCreate = { destination = Destination.CREATE },
-            onOpen = { id ->
-                selectedId = id
-                destination = Destination.DETAIL
-            },
-            onDiagnostics = { destination = Destination.DIAGNOSTICS },
+    var capabilities by remember { mutableStateOf(BleCapabilityDetector.detect(context)) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                capabilities = BleCapabilityDetector.detect(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    var activeTab by rememberSaveable { mutableStateOf(TopTab.HOME) }
+    var modal by rememberSaveable { mutableStateOf(ModalScreen.NONE) }
+    var selectedReportId by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailJustSaved by rememberSaveable { mutableStateOf(false) }
+
+    if (!onboardingDone) {
+        OnboardingScreen(
+            onContinue = { app.preferences.setOnboardingCompleted(true) },
         )
-        Destination.CREATE -> CreateSosScreen(
-            repository = app.reports,
-            onSaved = { id ->
-                selectedId = id
-                destination = Destination.DETAIL
-            },
-            onBack = { destination = Destination.HOME },
-        )
-        Destination.DETAIL -> ReportDetailScreen(
-            repository = app.reports,
-            messageId = selectedId.orEmpty(),
-            onBack = { destination = Destination.HOME },
-        )
-        Destination.DIAGNOSTICS -> DiagnosticsScreen(
-            localDeviceId = app.localDeviceId,
-            transports = app.transports,
-            devTest = app.devTest,
-            onBack = { destination = Destination.HOME },
-        )
+        return
+    }
+
+    BackHandler(enabled = modal != ModalScreen.NONE || activeTab != TopTab.HOME) {
+        if (modal != ModalScreen.NONE) {
+            modal = ModalScreen.NONE
+            detailJustSaved = false
+        } else {
+            activeTab = TopTab.HOME
+        }
+    }
+
+    val openReport: (String, Boolean) -> Unit = { id, justSaved ->
+        selectedReportId = id
+        detailJustSaved = justSaved
+        modal = ModalScreen.DETAIL
+    }
+
+    when (modal) {
+        ModalScreen.CREATE_SOS -> {
+            CreateSosScreen(
+                repository = app.reports,
+                onSaved = { id -> openReport(id, true) },
+                onBack = { modal = ModalScreen.NONE },
+                onAfterCommit = {
+                    // Non-blocking opportunistic push if any peer link is already ESTABLISHED.
+                    scope.launch { app.delivery.pumpAll() }
+                },
+            )
+            return
+        }
+        ModalScreen.DETAIL -> {
+            ReportDetailScreen(
+                repository = app.reports,
+                messageId = selectedReportId.orEmpty(),
+                nowMs = nowMs,
+                justSaved = detailJustSaved,
+                onBack = {
+                    modal = ModalScreen.NONE
+                    detailJustSaved = false
+                },
+            )
+            return
+        }
+        ModalScreen.DIAGNOSTICS -> {
+            if (BuildConfig.DEBUG) {
+                DiagnosticsScreen(
+                    localDeviceId = app.localDeviceId,
+                    transports = app.transports,
+                    devTest = app.devTest,
+                    onBack = { modal = ModalScreen.NONE },
+                )
+                return
+            } else {
+                modal = ModalScreen.NONE
+            }
+        }
+        ModalScreen.NONE -> Unit
+    }
+
+    val colors = AfternetTheme.colors
+    val metrics = remember(rows, bleLinks, nowMs) {
+        DashboardMetrics.compute(rows, bleLinks, nowMs)
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useRail = maxWidth >= 600.dp
+
+        val tabContent: @Composable (Modifier) -> Unit = { contentModifier ->
+            Box(modifier = contentModifier) {
+                when (activeTab) {
+                    TopTab.HOME -> HomeScreen(
+                        rows = rows,
+                        capabilities = capabilities,
+                        bleStatus = bleStatus,
+                        bleLinks = bleLinks,
+                        nowMs = nowMs,
+                        onCreateSos = { modal = ModalScreen.CREATE_SOS },
+                        onOpenReport = { id -> openReport(id, false) },
+                        onOpenAllReports = { activeTab = TopTab.REPORTS },
+                        onOpenNearby = { activeTab = TopTab.NEARBY },
+                    )
+                    TopTab.REPORTS -> ReportsScreen(
+                        rows = rows,
+                        nowMs = nowMs,
+                        onOpenReport = { id -> openReport(id, false) },
+                        onCreateSos = { modal = ModalScreen.CREATE_SOS },
+                    )
+                    TopTab.NEARBY -> NearbyScreen(
+                        capabilities = capabilities,
+                        bleStatus = bleStatus,
+                        bleLinks = bleLinks,
+                        pendingOutgoingCount = metrics.pendingOutgoingCount,
+                        onStartDiscovery = {
+                            capabilities = BleCapabilityDetector.detect(context)
+                            app.transports.start()
+                        },
+                        onStopDiscovery = { app.transports.stop() },
+                        onRefreshCapabilities = {
+                            capabilities = BleCapabilityDetector.detect(context)
+                        },
+                    )
+                    TopTab.SETTINGS -> SettingsScreen(
+                        localDeviceId = app.localDeviceId,
+                        capabilities = capabilities,
+                        themePreference = themePref,
+                        retentionHours = retentionHours,
+                        onSelectTheme = { app.preferences.setThemePreference(it) },
+                        onSelectRetentionHours = { app.preferences.setRetentionHours(it) },
+                        onPurgeExpired = { app.reports.purgeExpiredReports() },
+                        onReplayOnboarding = { app.preferences.setOnboardingCompleted(false) },
+                        onOpenDiagnostics = if (BuildConfig.DEBUG) {
+                            { modal = ModalScreen.DIAGNOSTICS }
+                        } else {
+                            null
+                        },
+                    )
+                }
+            }
+        }
+
+        if (useRail) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                NavigationRail(
+                    modifier = Modifier.fillMaxHeight(),
+                    containerColor = colors.surfaceRaised,
+                ) {
+                    TopTab.entries.forEach { tab ->
+                        val selected = activeTab == tab
+                        NavigationRailItem(
+                            selected = selected,
+                            onClick = { activeTab = tab },
+                            icon = {
+                                Icon(
+                                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                    contentDescription = stringResource(tab.labelRes),
+                                )
+                            },
+                            label = { Text(stringResource(tab.labelRes)) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = colors.info.accent,
+                                selectedTextColor = colors.info.onContainer,
+                                indicatorColor = colors.info.container,
+                                unselectedIconColor = colors.textSecondary,
+                                unselectedTextColor = colors.textSecondary,
+                            ),
+                        )
+                    }
+                }
+                tabContent(Modifier.weight(1f).fillMaxHeight())
+            }
+        } else {
+            Scaffold(
+                containerColor = colors.surfaceCanvas,
+                bottomBar = {
+                    NavigationBar(
+                        containerColor = colors.surfaceRaised,
+                        tonalElevation = 0.dp,
+                    ) {
+                        TopTab.entries.forEach { tab ->
+                            val selected = activeTab == tab
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { activeTab = tab },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                        contentDescription = stringResource(tab.labelRes),
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(tab.labelRes),
+                                        maxLines = 1,
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = colors.info.accent,
+                                    selectedTextColor = colors.info.onContainer,
+                                    indicatorColor = colors.info.container,
+                                    unselectedIconColor = colors.textSecondary,
+                                    unselectedTextColor = colors.textSecondary,
+                                ),
+                            )
+                        }
+                    }
+                },
+            ) { innerPadding ->
+                tabContent(Modifier.fillMaxSize().padding(innerPadding))
+            }
+        }
     }
 }

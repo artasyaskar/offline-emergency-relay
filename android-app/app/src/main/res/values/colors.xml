@@ -1,27 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#6200EE</color>
-    <color name="primary_light">#9C27B0</color>
-    <color name="primary_dark">#3700B3</color>
-    <color name="secondary">#03DAC6</color>
-    <color name="secondary_variant">#018786</color>
-    <color name="background">#FFFFFF</color>
-    <color name="background_dark">#121212</color>
-    <color name="surface">#F5F5F5</color>
-    <color name="surface_dark">#1E1E1E</color>
-    <color name="error">#B00020</color>
-    <color name="error_light">#CF6679</color>
+    <!-- AFTERNET Brand Tokens -->
+    <color name="deep_navy">#0D1B2A</color>
+    <color name="deep_teal">#087F78</color>
+    <color name="soft_mint">#74D3C3</color>
+    <color name="warm_white">#F4F6F5</color>
+    <color name="primary_text">#172536</color>
+    <color name="secondary_text">#667587</color>
+    <color name="emergency_red">#D9485F</color>
+    <color name="warning_amber">#D99A32</color>
 
-    <!-- Priority Colors -->
-    <color name="priority_critical">#D32F2F</color>
-    <color name="priority_high">#FF9800</color>
-    <color name="priority_medium">#FFC107</color>
-    <color name="priority_low">#66BB6A</color>
-    <color name="priority_routine">#90CAF9</color>
-
-    <!-- Status Colors -->
-    <color name="status_active">#4CAF50</color>
-    <color name="status_warning">#FF9800</color>
-    <color name="status_error">#F44336</color>
-    <color name="status_neutral">#9E9E9E</color>
+    <color name="primary">#087F78</color>
+    <color name="primary_dark">#0D1B2A</color>
+    <color name="secondary">#74D3C3</color>
 </resources>

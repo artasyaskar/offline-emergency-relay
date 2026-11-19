@@ -4,10 +4,24 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Deep Navy base medallion -->
     <path
-        android:pathData="M54,9C27.59,9 9,27.59 9,54s18.59,45 45,45 45,-18.59 45,-45S80.41,9 54,9ZM54,99C29.04,99 9,78.96 9,54S29.04,9 54,9 99,29.04 99,54 78.96,99 54,99Z"
-        android:fillColor="#6200EE"/>
+        android:pathData="M54,12A42,42 0 1,1 53.99,12Z"
+        android:fillColor="#0D1B2A" />
+    <!-- Outer relay wave ring -->
     <path
-        android:pathData="M54,36c-9.94,0 -18,8.06 -18,18s8.06,18 18,18 18,-8.06 18,-18 -8.06,-18 -18,-18ZM54,66c-6.63,0 -12,-5.37 -12,-12s5.37,-12 12,-12 12,5.37 12,12 -5.37,12 -12,12Z"
-        android:fillColor="#6200EE"/>
+        android:pathData="M54,24A30,30 0 1,1 53.99,24Z"
+        android:strokeWidth="3.5"
+        android:strokeColor="#087F78"
+        android:fillColor="#00000000" />
+    <!-- Inner peer signal arc -->
+    <path
+        android:pathData="M54,34A20,20 0 1,1 53.99,34Z"
+        android:strokeWidth="3.5"
+        android:strokeColor="#74D3C3"
+        android:fillColor="#00000000" />
+    <!-- Central beacon node -->
+    <path
+        android:pathData="M54,46A8,8 0 1,1 53.99,46Z"
+        android:fillColor="#D9485F" />
 </vector>

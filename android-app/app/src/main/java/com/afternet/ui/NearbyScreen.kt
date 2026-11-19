@@ -1,0 +1,366 @@
+package com.afternet.ui
+
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.BluetoothSearching
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.afternet.R
+import com.afternet.transport.BleCapabilities
+import com.afternet.transport.LinkState
+import com.afternet.transport.PeerLink
+import com.afternet.transport.TransportStatus
+import com.afternet.ui.components.AfternetHeroPanel
+import com.afternet.ui.components.AfternetSurfaceCard
+import com.afternet.ui.components.EmptyStatePanel
+import com.afternet.ui.components.HonestNoticeBanner
+import com.afternet.ui.components.PeerNodeVisualizer
+import com.afternet.ui.components.SectionHeader
+import com.afternet.ui.components.StatusPill
+import com.afternet.ui.theme.AfternetMonoStyles
+import com.afternet.ui.theme.AfternetPalette
+import com.afternet.ui.theme.AfternetTheme
+import com.afternet.ui.theme.SemanticTone
+
+/**
+ * User-facing Nearby & Relay Mode screen.
+ * Translates live BLE capabilities and links into clear language without exposing raw GATT jargon.
+ */
+@Composable
+fun NearbyScreen(
+    capabilities: BleCapabilities,
+    bleStatus: TransportStatus,
+    bleLinks: List<PeerLink>,
+    pendingOutgoingCount: Int,
+    onStartDiscovery: () -> Unit,
+    onStopDiscovery: () -> Unit,
+    onRefreshCapabilities: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val colors = AfternetTheme.colors
+    val headline = remember(capabilities, bleStatus, bleLinks) {
+        summarizeTransport(capabilities, bleStatus, bleLinks)
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        onRefreshCapabilities()
+    }
+
+    val activeLinks = remember(bleLinks) {
+        bleLinks.filter { it.state != LinkState.DISCONNECTED && it.state != LinkState.CLOSING }
+    }
+    val btOn = bleStatus.bluetoothEnabled ?: capabilities.bluetoothEnabled
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.surfaceCanvas),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = 720.dp)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            item(key = "header") {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.nearby_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = colors.textPrimary,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        text = stringResource(R.string.nearby_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                }
+            }
+
+            item(key = "visualizer_hero") {
+                AfternetHeroPanel {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        StatusPill(
+                            label = headline.badge,
+                            tone = SemanticTone(
+                                accent = AfternetPalette.SoftMint,
+                                container = AfternetPalette.SoftMint.copy(alpha = 0.16f),
+                                onContainer = AfternetPalette.SoftMint,
+                                border = AfternetPalette.SoftMint.copy(alpha = 0.36f),
+                            ),
+                        )
+                        Text(
+                            text = "$pendingOutgoingCount pending",
+                            style = AfternetMonoStyles.timestamp,
+                            color = colors.heroSecondary,
+                        )
+                    }
+
+                    PeerNodeVisualizer(
+                        isScanning = bleStatus.available && (bleStatus.scanning || bleStatus.advertising),
+                        activeLinks = activeLinks,
+                    )
+
+                    Text(
+                        text = headline.headline,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.heroOnSurface,
+                    )
+                    Text(
+                        text = headline.detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.heroSecondary,
+                    )
+
+                    when {
+                        !capabilities.hasBleFeature || !capabilities.adapterPresent -> Unit
+                        !capabilities.permissionsGranted -> {
+                            Button(
+                                onClick = {
+                                    permissionLauncher.launch(capabilities.missingPermissions.toTypedArray())
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 50.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = AfternetPalette.DeepTeal,
+                                    contentColor = Color.White,
+                                ),
+                            ) {
+                                Text(stringResource(R.string.nearby_grant_bluetooth))
+                            }
+                        }
+                        !btOn -> {
+                            OutlinedButton(
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 50.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.heroAccent),
+                            ) {
+                                Text(stringResource(R.string.nearby_open_bt_settings))
+                            }
+                        }
+                        bleStatus.available -> {
+                            OutlinedButton(
+                                onClick = onStopDiscovery,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 50.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.heroOnSurface),
+                            ) {
+                                Text(stringResource(R.string.nearby_stop))
+                            }
+                        }
+                        else -> {
+                            Button(
+                                onClick = onStartDiscovery,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 50.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = AfternetPalette.DeepTeal,
+                                    contentColor = Color.White,
+                                ),
+                            ) {
+                                Text(stringResource(R.string.nearby_start))
+                            }
+                        }
+                    }
+                }
+            }
+
+            item(key = "readiness_card") {
+                AfternetSurfaceCard {
+                    Text(
+                        text = "Radio readiness",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                    )
+                    ReadinessRow("Bluetooth adapter", if (btOn) "On" else "Off", ok = btOn)
+                    ReadinessRow(
+                        "Nearby discovery",
+                        when {
+                            bleStatus.scanning -> "Listening"
+                            capabilities.canScan -> "Ready"
+                            else -> "Unavailable"
+                        },
+                        ok = bleStatus.scanning || capabilities.canScan,
+                    )
+                    ReadinessRow(
+                        "Visible to AFTERNET peers",
+                        when {
+                            bleStatus.advertising -> "Active"
+                            capabilities.canAdvertise -> "Ready"
+                            else -> "Scan-only device"
+                        },
+                        ok = bleStatus.advertising || capabilities.canAdvertise,
+                    )
+                    ReadinessRow(
+                        "Bluetooth permissions",
+                        if (capabilities.permissionsGranted) "Granted" else "Needed",
+                        ok = capabilities.permissionsGranted,
+                    )
+                }
+            }
+
+            item(key = "peers_header") {
+                SectionHeader(
+                    title = "Connected & active peers",
+                    subtitle = "Only verified AFTERNET phones appear here",
+                )
+            }
+
+            if (activeLinks.isEmpty()) {
+                item(key = "peers_empty") {
+                    EmptyStatePanel(
+                        title = if (bleStatus.available) {
+                            "No nearby AFTERNET phones connected yet"
+                        } else {
+                            "Nearby discovery is paused"
+                        },
+                        body = if (bleStatus.available) {
+                            "Keep another phone running AFTERNET within Bluetooth range. Reports saved locally will transfer automatically once a peer connects."
+                        } else {
+                            "Start nearby discovery above to connect with participating AFTERNET phones nearby."
+                        },
+                        icon = Icons.AutoMirrored.Outlined.BluetoothSearching,
+                    )
+                }
+            } else {
+                items(activeLinks, key = { it.linkId }) { link ->
+                    PeerCard(link = link)
+                }
+            }
+
+            item(key = "bg_notice") {
+                HonestNoticeBanner(
+                    title = stringResource(R.string.nearby_foreground_notice_title),
+                    body = stringResource(R.string.nearby_foreground_notice_body),
+                    tone = colors.warning,
+                    icon = Icons.Outlined.WarningAmber,
+                )
+            }
+
+            item(key = "scope_notice") {
+                HonestNoticeBanner(
+                    title = "No personal info in discovery signals",
+                    body = "AFTERNET broadcasts only its service identifier over Bluetooth. Emergency text and coordinates are never included in public discovery signals.",
+                    tone = colors.info,
+                    icon = Icons.Outlined.Info,
+                )
+            }
+
+            item(key = "bottom_spacer") {
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReadinessRow(label: String, value: String, ok: Boolean) {
+    val colors = AfternetTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary,
+        )
+        StatusPill(
+            label = value,
+            tone = if (ok) colors.success else colors.unavailable,
+        )
+    }
+}
+
+@Composable
+private fun PeerCard(link: PeerLink) {
+    val colors = AfternetTheme.colors
+    val (healthLabel, toneEnum) = friendlyPeerHealth(link)
+    val tone = when (toneEnum) {
+        ReportVisualTone.SUCCESS -> colors.success
+        ReportVisualTone.INFO -> colors.info
+        ReportVisualTone.WARNING -> colors.warning
+        ReportVisualTone.CRITICAL -> colors.critical
+        ReportVisualTone.NEUTRAL -> colors.neutral
+    }
+    AfternetSurfaceCard(contentPadding = PaddingValues(14.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = link.remoteDeviceId?.let { "AFTERNET Peer ${it.take(8)}" } ?: "Identifying nearby phone…",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = link.establishedAtMs?.let { "Connected since ${formatTime(it)}" }
+                        ?: "Verifying protocol compatibility",
+                    style = AfternetMonoStyles.timestamp,
+                    color = colors.textSecondary,
+                )
+            }
+            StatusPill(label = healthLabel, tone = tone)
+        }
+    }
+}

@@ -21,17 +21,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.afternet.devtest.DevSwitches
 import com.afternet.devtest.DeveloperMessageTest
 import com.afternet.messaging.MessagingFaults
@@ -80,11 +81,11 @@ fun DiagnosticsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Back to reports") }
-        Text("AFTERNET diagnostics", style = MaterialTheme.typography.headlineMedium)
+        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Back to settings") }
+        Text("AFTERNET Developer Diagnostics", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Development build. Not yet validated on physical phones.",
-            style = MaterialTheme.typography.bodyMedium,
+            "Debug build only. Shows measured runtime BLE capabilities, raw link state, and fault-injection switches.",
+            style = MaterialTheme.typography.bodySmall,
         )
 
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -192,7 +193,7 @@ private fun DeveloperTestCard(devTest: DeveloperMessageTest, links: List<PeerLin
     var skipMtu by remember { mutableStateOf(DevSwitches.simulateMissingMtuCallback) }
     var failCommit by remember { mutableStateOf(StorageFaults.failAfterMessageInsertOnce) }
     var dropAck by remember { mutableStateOf(MessagingFaults.dropNextStoredAck) }
-    var cutAfter by remember { mutableStateOf(DevTransferFaults.disconnectAfterFragment) }
+    var cutAfter by remember { mutableIntStateOf(DevTransferFaults.disconnectAfterFragment) }
     var suppressPong by remember { mutableStateOf(DevTransferFaults.suppressPong) }
     val peer = links.firstOrNull { it.state == LinkState.ESTABLISHED && it.remoteDeviceId != null }
 

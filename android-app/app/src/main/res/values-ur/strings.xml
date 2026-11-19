@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AFTERNET</string>
+    <string name="app_tagline">آف لائن ہنگامی رابطہ نیٹ ورک</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">ہوم</string>
+    <string name="nav_reports">رپورٹس</string>
+    <string name="nav_nearby">قریبی آلات</string>
+    <string name="nav_settings">ترتیبات</string>
+    <string name="action_back">واپس</string>
+    <string name="action_cancel">منسوخ کریں</string>
+    <string name="action_close">بند کریں</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_badge">آف لائن ہنگامی ریلے</string>
+    <string name="onboarding_title">انٹرنیٹ بند ہونے پر بھی ہنگامی پیغام بھیجیں</string>
+    <string name="onboarding_intro">AFTERNET آپ کو بغیر انٹرنیٹ کے اپنے فون پر ہنگامی SOS رپورٹ محفوظ کرنے اور بلیوٹوتھ کے ذریعے قریب موجود AFTERNET فونز تک پہنچانے کی سہولت دیتا ہے۔</string>
+    <string name="onboarding_point_local_title">بغیر انٹرنیٹ اور بغیر اکاؤنٹ کام کرتا ہے</string>
+    <string name="onboarding_point_local_body">ہر SOS رپورٹ پہلے آپ کے اپنے فون پر محفوظ ہوتی ہے۔ موبائل ڈیٹا، سرور یا آن لائن اکاؤنٹ کی ضرورت نہیں۔</string>
+    <string name="onboarding_point_peers_title">قریبی AFTERNET فونز ضروری ہیں</string>
+    <string name="onboarding_point_peers_body">پیغامات صرف ان قریبی ہم آہنگ فونز کو منتقل ہوتے ہیں جن میں AFTERNET انسٹال ہو۔</string>
+    <string name="onboarding_point_permissions_title">بلیوٹوتھ اور مقام آپ کے اختیار میں ہیں</string>
+    <string name="onboarding_point_permissions_body">بلیوٹوتھ کی اجازت صرف قریبی تلاش شروع کرنے پر مانگی جاتی ہے۔ مقام پہلے سے بند ہوتا ہے اور ہر رپورٹ میں اختیاری ہے۔</string>
+    <string name="onboarding_point_limits_title">واضح ہنگامی اور بیک گراؤنڈ حدود</string>
+    <string name="onboarding_point_limits_body">رپورٹ محفوظ کرنا یا قریبی فون کو بھیجنا خودکار طور پر ہنگامی خدمات کو اطلاع نہیں دیتا۔ ایپ بند ہونے پر اینڈرائیڈ بیک گراؤنڈ بلیوٹوتھ کو محدود کر سکتا ہے۔</string>
+    <string name="onboarding_continue">AFTERNET جاری رکھیں</string>
+
+    <!-- Home -->
+    <string name="home_offline_ready">مکمل طور پر آف لائن کام کرتا ہے</string>
+    <string name="home_pill_offline">آف لائن فرسٹ</string>
+    <string name="home_manage_nearby">قریبی ریلے کنٹرول</string>
+    <string name="home_open_nearby">قریبی آلات کھولیں</string>
+    <string name="home_sos_cta_title">ہنگامی SOS رپورٹ بنائیں</string>
+    <string name="home_sos_cta_subtitle">پہلے اسی فون پر محفوظ ہوتی ہے — انٹرنیٹ یا قریبی فون ضروری نہیں</string>
+    <string name="home_section_overview">فون کی صورتحال</string>
+    <string name="home_section_recent">حالیہ سرگرمی</string>
+    <string name="home_view_all">سب دیکھیں</string>
+    <string name="home_metric_local">فون پر محفوظ</string>
+    <string name="home_metric_pending">منتقلی کے منتظر</string>
+    <string name="home_metric_peer_stored">قریبی فونز میں محفوظ</string>
+    <string name="home_metric_connected">جڑے ہوئے فونز</string>
+    <string name="home_empty_title">ابھی تک کوئی ہنگامی رپورٹ نہیں</string>
+    <string name="home_empty_body">آپ کی بنائی ہوئی یا قریبی AFTERNET فونز سے موصول ہونے والی رپورٹس یہاں نظر آئیں گی۔</string>
+    <string name="home_clarity_title">رپورٹ کی حیثیت کو سمجھیں</string>
+    <string name="home_clarity_body">مقامی طور پر محفوظ کا مطلب صرف اس فون میں محفوظ ہونا ہے۔ قریبی فون میں محفوظ ہونے کا مطلب یہ نہیں کہ ریسکیو یا ہنگامی عملہ پہنچ گیا ہے۔</string>
+
+    <!-- SOS Creation -->
+    <string name="sos_title">ہنگامی SOS بنائیں</string>
+    <string name="sos_subtitle">کسی بھی وائرلیس منتقلی سے پہلے رپورٹ اسی فون پر محفوظ کی جاتی ہے۔</string>
+    <string name="sos_category_label">ہنگامی نوعیت</string>
+    <string name="sos_category_medical">طبی ہنگامی صورتحال</string>
+    <string name="sos_category_fire">آگ</string>
+    <string name="sos_category_rescue">ریسکیو</string>
+    <string name="sos_category_flood">سیلاب</string>
+    <string name="sos_category_violence">تشدد / خطرہ</string>
+    <string name="sos_category_infrastructure">بنیادی ڈھانچہ</string>
+    <string name="sos_category_other">دیگر</string>
+    <string name="sos_priority_label">اہمیت کی سطح</string>
+    <string name="sos_priority_1">1 · انتہائی ہنگامی</string>
+    <string name="sos_priority_2">2 · زیادہ</string>
+    <string name="sos_priority_3">3 · درمیانی</string>
+    <string name="sos_priority_4">4 · کم</string>
+    <string name="sos_priority_5">5 · معمول</string>
+    <string name="sos_description_label">کیا پیش آیا ہے؟</string>
+    <string name="sos_description_placeholder">صورتحال، زخمی افراد، خطرات یا قریبی نشانیاں مختصراً لکھیں…</string>
+    <string name="sos_affected_label">متاثرہ افراد کی تعداد (اختیاری)</string>
+    <string name="sos_affected_hint">معلوم نہ ہو تو خالی چھوڑ دیں</string>
+    <string name="sos_location_title">میرا مقام شامل کریں</string>
+    <string name="sos_location_subtitle">اختیاری۔ پہلے سے بند ہے اور SOS محفوظ کرنے کے لیے لازمی نہیں۔</string>
+    <string name="sos_location_denied">مقام کی اجازت نہیں دی گئی۔ آپ کی SOS رپورٹ بغیر مقام کے محفوظ ہو جائے گی۔</string>
+    <string name="sos_location_unavailable">اس فون پر حالیہ مقام دستیاب نہیں۔ آپ کی SOS رپورٹ بغیر مقام کے محفوظ ہو جائے گی۔</string>
+    <string name="sos_review_submit">جائزہ لیں اور SOS محفوظ کریں</string>
+    <string name="sos_saving">محفوظ ہو رہا ہے…</string>
+    <string name="sos_confirm_title">ہنگامی رپورٹ اس فون پر محفوظ کریں؟</string>
+    <string name="sos_confirm_body">یہ رپورٹ فوری طور پر اس فون میں محفوظ ہو جائے گی اور قریبی AFTERNET فونز کے لیے قطار میں لگ جائے گی۔ یہ خودکار طور پر ہنگامی خدمات کو کال نہیں کرتی۔</string>
+    <string name="sos_confirm_action">ہنگامی رپورٹ محفوظ کریں</string>
+    <string name="sos_saved_banner">ہنگامی رپورٹ اس فون پر محفوظ ہو گئی ہے۔</string>
+
+    <!-- Reports & Details -->
+    <string name="reports_title">رپورٹس</string>
+    <string name="reports_subtitle">اس فون میں محفوظ اصل ریکارڈ</string>
+    <string name="reports_filter_all">تمام</string>
+    <string name="reports_filter_mine">یہاں بنائی گئی</string>
+    <string name="reports_filter_peers">قریبی فونز سے موصول</string>
+    <string name="reports_status_all">تمام حالتیں</string>
+    <string name="reports_status_pending">منتقلی کے منتظر</string>
+    <string name="reports_status_stored">قریبی فونز میں محفوظ</string>
+    <string name="reports_status_inactive">زائد المیعاد / منسوخ</string>
+    <string name="detail_title">واقعہ کی تفصیلات</string>
+    <string name="detail_cancel_report">اس فون پر رپورٹ منسوخ کریں</string>
+    <string name="detail_cancel_dialog_title">کیا اس ہنگامی رپورٹ کو منسوخ کریں؟</string>
+    <string name="detail_cancel_dialog_body">اس سے رپورٹ اس فون میں منسوخ ہو جائے گی اور آگے نہیں بھیجی جائے گی۔ جو نقول پہلے دوسرے فونز کو منتقل ہو چکی ہیں انہیں دور سے واپس نہیں لیا جا سکتا۔</string>
+    <string name="detail_cancel_confirm">منسوخ کریں</string>
+    <string name="detail_keep">فعال رکھیں</string>
+    <string name="detail_copy_id">شناخت کاپی کریں</string>
+    <string name="detail_copied_id">پیغام کی شناخت کاپی ہو گئی</string>
+
+    <!-- Nearby & Relay -->
+    <string name="nearby_title">قریبی آلات اور ریلے</string>
+    <string name="nearby_subtitle">قریبی AFTERNET فونز کے ساتھ براہ راست بلیوٹوتھ منتقلی</string>
+    <string name="nearby_start">قریبی تلاش شروع کریں</string>
+    <string name="nearby_stop">تلاش روکیں</string>
+    <string name="nearby_grant_bluetooth">بلیوٹوتھ کی اجازت دیں</string>
+    <string name="nearby_open_bt_settings">بلیوٹوتھ ترتیبات کھولیں</string>
+    <string name="nearby_foreground_notice_title">فورگراؤنڈ ریلے موڈ</string>
+    <string name="nearby_foreground_notice_body">قریبی تلاش اور منتقلی اس وقت کام کرتی ہے جب AFTERNET فعال ہو۔ ایپ بند ہونے پر اینڈرائیڈ کی بیٹری پابندیاں بلیوٹوتھ کو روک سکتی ہیں۔</string>
+
+    <!-- Settings & Privacy -->
+    <string name="settings_title">ترتیبات اور رازداری</string>
+    <string name="settings_subtitle">رابطہ، اجازتیں اور واضح سکیورٹی معلومات</string>
+    <string name="settings_appearance">ظاہری شکل</string>
+    <string name="settings_theme_system">سسٹم</string>
+    <string name="settings_theme_light">روشن</string>
+    <string name="settings_theme_dark">تاریک</string>
+    <string name="settings_privacy_title">رازداری اور اسٹوریج سکیورٹی</string>
+    <string name="settings_privacy_body">• کوئی اکاؤنٹ، فون نمبر یا کلاؤڈ سرور استعمال نہیں ہوتا۔\n• رپورٹس اینڈرائیڈ کلاؤڈ بیک اپ سے خارج ہیں۔\n• ورژن 1 میں مقامی SQLite ڈیٹابیس انکرپٹڈ نہیں ہے۔\n• SHA-256 صرف پیغام کی درستگی جانچتا ہے، شناخت یا اینڈ ٹو اینڈ انکرپشن نہیں۔\n• مقام صرف آپ کی اجازت سے کسی مخصوص رپورٹ میں شامل ہوتا ہے۔</string>
+    <string name="settings_replay_onboarding">تعارف دوبارہ دیکھیں</string>
+    <string name="settings_diagnostics_debug">ڈویلپر تشخیص (صرف ڈیبگ)</string>
+</resources>
