@@ -72,7 +72,7 @@ Three statuses are tracked separately. A feature is not promoted from one to the
 | Android to Android over native BLE GATT (direct) | Yes | Yes (code compiles, APK builds, JVM/Room/UI tests) | **Pair-level only:** realme Note 50 ↔ itel A50C/A669L, realme Note 50 ↔ SEGO Note 70, realme Note 50 ↔ Samsung Galaxy A21s (`docs/validation/`). Latest `OutgoingConnectionPolicy` and scanner watchdog mitigations pending physical re-validation. |
 | Android to iPhone over native BLE GATT | Yes | No | No |
 | iPhone to iPhone over native BLE GATT | Yes | No | No |
-| Store-carry-forward across three or more phones | Yes | Planning functions only (`Routing.kt`); full routing loop not built yet | No |
+| Store-carry-forward across three or more phones | Yes | Yes (production routing engine + paginated INVENTORY/INVENTORY_REQUEST + binary spray-and-wait + Room v4 `relay_events`, verified by 20-scenario 3-node **SOFTWARE SIMULATION**) | **No** (physical 3-phone test pending) |
 | Background relay | Partly (design only) | No (foreground-only today) | No |
 | Local Wi-Fi/LAN | Yes (optional) | No | No |
 

@@ -77,10 +77,27 @@ data class EmergencyBody(
     val replicationRemaining: Int,
 )
 
-/** INVENTORY body: message IDs the sender currently holds and has not expired. */
+/**
+ * INVENTORY body: message IDs the sender currently holds and has not expired.
+ * Paginated at [AfternetProtocol.MAX_INVENTORY_IDS] IDs per chunk. Optional [digests] maps messageId to a
+ * compact lowercase hex prefix of its immutable digest for early conflict detection (ADR 0002).
+ */
 @Serializable
 data class InventoryBody(
     val type: String = "INVENTORY",
+    val messageIds: List<String>,
+    val chunkIndex: Int = 0,
+    val chunkCount: Int = 1,
+    val digests: Map<String, String>? = null,
+)
+
+/**
+ * Explicit request for missing message IDs identified after comparing peer inventories (ADR 0002).
+ * Sent on [FrameKind.INVENTORY] over the CONTROL characteristic.
+ */
+@Serializable
+data class InventoryRequestBody(
+    val type: String = "INVENTORY_REQUEST",
     val messageIds: List<String>,
 )
 

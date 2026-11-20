@@ -209,14 +209,29 @@ Sender defaults for a new report: `hopsRemaining = 8`, `replicationRemaining = 1
 
 **Validation (receiver, before storage):** in this order: protocol version, identifier format, category, priority, content, hop and replication ranges, TTL bounds, clock skew, location ranges, then expiry. The first failure produces a NACK with the matching reason (section 8.3).
 
-### 6.3 INVENTORY (`type = "INVENTORY"`)
+### 6.3 INVENTORY (`type = "INVENTORY"` and `type = "INVENTORY_REQUEST"`)
 
 ```json
-{ "type": "INVENTORY", "messageIds": ["3f2b8c1e-...", "..."] }
+{
+  "type": "INVENTORY",
+  "messageIds": ["3f2b8c1e-..."],
+  "chunkIndex": 0,
+  "chunkCount": 1,
+  "digests": { "3f2b8c1e-...": "a1b2c3d4e5f60718" }
+}
 ```
 
-- Lists the `messageId` values the sender holds and that have not expired.
-- At most **200** IDs per INVENTORY body. A longer list MUST be split across several INVENTORY bodies.
+- Lists the `messageId` values the sender holds that have not expired and are not cancelled.
+- At most **200** IDs per INVENTORY body. A longer list MUST be split across sequential chunks (`chunkIndex` 0..`chunkCount - 1`). A holder with zero reports sends one empty chunk (`chunkIndex = 0, chunkCount = 1`).
+- Optional `digests` maps each `messageId` to the first 16 lowercase hex characters of its immutable digest for early conflict screening (ADR 0002). Older peers omitting `chunkIndex`, `chunkCount`, or `digests` remain compatible.
+
+After receiving all chunks from a peer, the receiver compares inventories and sends an explicit request on `FrameKind.INVENTORY`:
+
+```json
+{ "type": "INVENTORY_REQUEST", "messageIds": ["3f2b8c1e-..."] }
+```
+
+Conflicting IDs (same `messageId` with differing digest) are NOT requested.
 
 ### 6.4 ACK (`type = "ACK"`)
 
@@ -412,8 +427,8 @@ The Kotlin reference values are in `protocol/src/main/kotlin/com/afternet/protoc
 | Delivery state enum & per-peer delivery tracking | Yes | Yes (Room `peer_delivery` + `OutgoingDelivery`). | Pair-level (`STORED_BY_PEER` verified on 3 physical pairs). |
 | Native BLE GATT transport (advertise, scan, GATT server and client, handshake, frame exchange) | Yes | Yes (Kotlin, `android-app/`). `OutgoingConnectionPolicy` JVM-tested; scanner watchdog implemented. | Pair-level direct links on realme-itel, realme-SEGO, realme-Samsung (`docs/validation/`). Latest backoff & watchdog mitigation physical re-test pending. |
 | Direct ACK and retry loop | Yes | Yes (`IncomingMessageHandler`, `OutgoingDelivery`). | Pair-level (realme-itel lost-ACK retry; realme-SEGO & realme-Samsung ACK_STORED & DUPLICATE_STORED). |
-| INVENTORY exchange and multi-hop routing loop | Yes | No (scheduled Milestone 4). | No |
-| Room persistence and ACK-after-commit | Yes | Yes (`ReportRepository`, additive Room v3, automated Room tests). | Pair-level (realme-itel rollback/commit, realme-SEGO & realme-Samsung restart persistence). |
+| INVENTORY exchange and multi-hop routing loop | Yes | Yes (`OutgoingDelivery`, `IncomingMessageHandler`, Room v4 `relay_events`, ADR 0002). Verified by 20-scenario 3-node **SOFTWARE SIMULATION**. | No (physical 3-phone validation pending). |
+| Room persistence and ACK-after-commit | Yes | Yes (`ReportRepository`, additive Room v4 `MIGRATION_3_4`, 7 automated Room tests). | Pair-level (realme-itel rollback/commit, realme-SEGO & realme-Samsung restart persistence; v4 re-test pending). |
 | iOS (CoreBluetooth) | Yes (`docs/IOS_INTEROPERABILITY.md`) | No | No |
 
 "Physically validated" requires a test on real phones with the matrix in `docs/NETWORKING_ARCHITECTURE.md`.

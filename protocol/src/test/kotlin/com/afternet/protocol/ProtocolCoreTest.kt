@@ -173,4 +173,74 @@ class ProtocolCoreTest {
         val ordered = Routing.transferOrder(listOf(p2Old, p1New, p1Old), peerInventory = setOf(p2Old.messageId))
         assertEquals(listOf(p1Old.messageId, p1New.messageId), ordered.map { it.messageId })
     }
+
+    @Test
+    fun inventoryChunkingPaginationAndConflictDiffingWorkCorrectly() {
+        // Empty local store still emits 1 empty chunk so peer knows inventory completed.
+        val emptyChunks = Routing.chunkInventory(emptyList())
+        assertEquals(1, emptyChunks.size)
+        assertEquals(0, emptyChunks[0].chunkIndex)
+        assertEquals(1, emptyChunks[0].chunkCount)
+        assertTrue(emptyChunks[0].messageIds.isEmpty())
+
+        // >200 items paginate strictly within MAX_INVENTORY_IDS.
+        val items = (1..205).map { idx ->
+            val id = "00000000-0000-4000-8000-%012d".format(idx)
+            InventoryItem(messageId = id, immutableDigest = "a1b2c3d4e5f607189999999999999999")
+        }
+        val chunks = Routing.chunkInventory(items)
+        assertEquals(2, chunks.size)
+        assertEquals(200, chunks[0].messageIds.size)
+        assertEquals(5, chunks[1].messageIds.size)
+        assertEquals(0, chunks[0].chunkIndex)
+        assertEquals(2, chunks[0].chunkCount)
+        assertEquals(1, chunks[1].chunkIndex)
+        assertEquals(2, chunks[1].chunkCount)
+        assertEquals("a1b2c3d4e5f60718", chunks[0].digests?.get(items[0].messageId))
+
+        // Inventory diff separates truly missing IDs from digest conflicts and ignores malformed IDs.
+        val missingId = "00000000-0000-4000-8000-000000000999"
+        val matchingId = "00000000-0000-4000-8000-000000000111"
+        val conflictId = "00000000-0000-4000-8000-000000000222"
+        val diff = Routing.diffInventory(
+            peerMessageIds = listOf(missingId, matchingId, conflictId, "not-a-uuid"),
+            peerDigests = mapOf(
+                missingId to "1111111111111111",
+                matchingId to "2222222222222222",
+                conflictId to "deadbeefcafebabe",
+            ),
+            localDigestsById = mapOf(
+                matchingId to "2222222222222222ffffffffffffffff",
+                conflictId to "3333333333333333ffffffffffffffff",
+            ),
+        )
+        assertEquals(listOf(missingId), diff.missingIds)
+        assertEquals(setOf(conflictId), diff.conflictingIds)
+    }
+
+    @Test
+    fun binarySprayConservesCopiesAcrossMultiHopAndMonotonicStatesHold() {
+        // Node A starts with R=16, H=8 -> splits to B (8, H=7), B splits to C (4, H=6), C splits to D (2, H=5), D splits to E (1, H=4).
+        val ab = Routing.planPeerCopy(8, 16, baseNowMs + 60_000L, baseNowMs)!!
+        val bc = Routing.planPeerCopy(ab.copyHops, ab.copyReplication, baseNowMs + 60_000L, baseNowMs)!!
+        val cd = Routing.planPeerCopy(bc.copyHops, bc.copyReplication, baseNowMs + 60_000L, baseNowMs)!!
+        val de = Routing.planPeerCopy(cd.copyHops, cd.copyReplication, baseNowMs + 60_000L, baseNowMs)!!
+        assertEquals(16, ab.keptReplication + bc.keptReplication + cd.keptReplication + de.keptReplication + de.copyReplication)
+        // E now has copyReplication=1 -> cannot spray to ordinary peer F, but CAN deliver to gateway G.
+        assertNull(Routing.planPeerCopy(de.copyHops, de.copyReplication, baseNowMs + 60_000L, baseNowMs))
+        assertEquals(
+            CopyBudget(copyHops = de.copyHops - 1, copyReplication = 0, keptReplication = 1),
+            Routing.planGatewayCopy(de.copyHops, de.copyReplication, baseNowMs + 60_000L, baseNowMs),
+        )
+        // Hop exhaustion blocks both ordinary peers and gateways.
+        assertNull(Routing.planPeerCopy(0, 8, baseNowMs + 60_000L, baseNowMs))
+        assertNull(Routing.planGatewayCopy(0, 8, baseNowMs + 60_000L, baseNowMs))
+
+        // Monotonic state rules
+        assertEquals(DeliveryState.RECEIVED_BY_PEER, Routing.nextDeliveryStateOnAck(DeliveryState.SAVED_LOCALLY, isLocalOrigin = true, peerIsGateway = false))
+        assertEquals(DeliveryState.FORWARDED, Routing.nextDeliveryStateOnAck(DeliveryState.SAVED_LOCALLY, isLocalOrigin = false, peerIsGateway = false))
+        assertEquals(DeliveryState.RECEIVED_BY_GATEWAY, Routing.nextDeliveryStateOnAck(DeliveryState.FORWARDED, isLocalOrigin = false, peerIsGateway = true))
+        assertEquals(DeliveryState.RECEIVED_BY_GATEWAY, Routing.nextDeliveryStateOnAck(DeliveryState.RECEIVED_BY_GATEWAY, isLocalOrigin = true, peerIsGateway = false))
+        assertEquals(DeliveryState.ACKNOWLEDGED_BY_RESPONDER, Routing.nextDeliveryStateOnAck(DeliveryState.ACKNOWLEDGED_BY_RESPONDER, isLocalOrigin = true, peerIsGateway = true))
+    }
 }

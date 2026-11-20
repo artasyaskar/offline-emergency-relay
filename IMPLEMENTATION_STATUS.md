@@ -1,8 +1,8 @@
 # AFTERNET Implementation Status
 
-**Date:** 2026-11-19  
+**Date:** 2026-11-20  
 **App version:** `0.2.0-alpha` (`versionCode = 2`)  
-**Current completed milestones:** Milestone 0 (audit & baseline protection), Milestone 1 (Antigravity + Kiro synchronized governance, threat model), Milestone 2 (AFTERNET product design system & offline bundled fonts), Milestone 3 (functional Android SOS product screens wired to Room v3 and native BLE).
+**Current completed milestones:** Milestone 0 (audit & baseline protection), Milestone 1 (Antigravity + Kiro synchronized governance, threat model), Milestone 2 (AFTERNET product design system & offline bundled fonts), Milestone 3 (functional Android SOS product screens — **UI frozen**), Milestone 4 (production multi-hop store-carry-forward routing engine, Room v4 `relay_events`, and 20-scenario 3-node **SOFTWARE SIMULATION**).
 
 Every claim below distinguishes `IMPLEMENTED`, `AUTOMATED_TESTED`, and `PHYSICALLY_VALIDATED`. Physical validation applies strictly to the historical device pairs documented under `docs/validation/`.
 
@@ -10,13 +10,12 @@ Every claim below distinguishes `IMPLEMENTED`, `AUTOMATED_TESTED`, and `PHYSICAL
 
 | Area | Verification Tier | Evidence |
 |---|---|---|
-| Protocol core (`protocol/`): framing, SHA-256 envelope, JSON codecs, 7 product + 3 legacy categories, optional `affectedPeople` & `location.capturedAtMs`, validation, budgets, `OutgoingConnectionPolicy` | `AUTOMATED_TESTED` (17 JVM tests passing) | `protocol/src/test/kotlin/` (`ProtocolCoreTest`, `OutgoingConnectionPolicyTest`) |
+| Protocol core (`protocol/`): framing, SHA-256 envelope, JSON codecs, paginated `INVENTORY`/`INVENTORY_REQUEST`, 7 product + 3 legacy categories, optional `affectedPeople` & `location.capturedAtMs`, validation, spray budgets, `OutgoingConnectionPolicy` | `AUTOMATED_TESTED` (19 JVM tests passing) | `protocol/src/test/kotlin/` (`ProtocolCoreTest`, `OutgoingConnectionPolicyTest`) |
 | Native BLE GATT direct transfer, Room persistence, `ACK STORED`, `DUPLICATE_STORED`, failure injection (realme-itel) | `PHYSICALLY_VALIDATED` (pair-level, prior v0.1.0-alpha build) | `docs/validation/` (realme Note 50 ↔ itel A50C/A669L, realme ↔ SEGO Note 70, realme ↔ Samsung Galaxy A21s) |
 | BLE rotating-address backoff (`OutgoingConnectionPolicy`) & 5-min scanner watchdog | `AUTOMATED_TESTED` / `IMPLEMENTED` (physical re-test pending) | `OutgoingConnectionPolicyTest` (9 tests), `NativeBleTransport.kt` |
-| Room local persistence (additive schema v1 → v2 → v3, transactional `ReportRepository`, rollback, dedup, conflict rejection) | `AUTOMATED_TESTED` (6 Room tests passing) | `ReportRepositoryRoomTest` |
-| Product design system (Deep Navy/Teal/Mint/Warm White/Emergency Red, Light & Dark themes, offline Manrope/Inter/Roboto Mono + SIL OFL 1.1 licenses, reduced motion) | `AUTOMATED_TESTED` | `com.afternet.ui.theme.*`, `res/font/`, `assets/licenses/`, 9 rendered screenshots |
-| Android SOS product screens (Onboarding, Home, Create SOS, Reports, Incident Details, Nearby & Relay, Settings & Privacy, Urdu RTL, debug-gated Diagnostics) | `AUTOMATED_TESTED` (12 UI & formatter tests passing; physical re-test pending) | `AfternetUiAndScreenshotTest`, `UiStateFormattersTest`, `:app:lintDebug` (0 errors) |
-| Multi-hop store-carry-forward routing (`INVENTORY`, forwarding loop, 3-node simulation) | `NOT_STARTED` (Milestone 4) | Pure budget helpers only in `protocol/Routing.kt` |
+| Room local persistence (additive schema v1 → v2 → v3 → v4 with `relay_events`, transactional `ReportRepository`, rollback, dedup, conflict rejection) | `AUTOMATED_TESTED` (7 Room tests passing) | `ReportRepositoryRoomTest` |
+| Multi-hop store-carry-forward routing (`INVENTORY`/`INVENTORY_REQUEST`, binary spray-and-wait conservation, persistent forwarding queue, 3-node A → B → C **SOFTWARE SIMULATION**) | `AUTOMATED_TESTED` (`SOFTWARE SIMULATION` — 7 suites / 20 mandatory scenarios passing; physical 3-phone test pending) | `ThreeNodeRoutingSimulationTest`, `OutgoingDelivery.kt`, `docs/adr/0002-multi-hop-routing-and-budget-conservation.md` |
+| Product design system & Android SOS screens (UI frozen; updated cleanly with `FORWARDED` & `relay_events` display) | `AUTOMATED_TESTED` (12 UI & formatter tests passing; physical re-test pending) | `AfternetUiAndScreenshotTest`, `UiStateFormattersTest`, `:app:lintDebug` (0 errors) |
 | Local emergency gateway & responder dashboard (FastAPI/SQLite + React/TS) | `NOT_STARTED` (Milestone 5) | `.kiro/specs/local-gateway/spec.md` |
 | Background relay foreground service | `NOT_STARTED` (Milestone 6; foreground-only today) | Stub `RelayService.kt` |
 | Signed production Android release APK | `NOT_STARTED` (Milestone 7; unsigned release compiles cleanly today) | `.kiro/specs/android-release/spec.md` |

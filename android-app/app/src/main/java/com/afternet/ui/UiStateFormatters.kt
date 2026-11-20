@@ -82,11 +82,19 @@ fun classifyReportStatus(row: ReportRow, nowMs: Long): ReportStatusSummary = whe
         isStoredByPeer = true,
         isInactive = false,
     )
+    !row.isLocalOrigin && (row.deliveryState == DeliveryState.FORWARDED.name || row.peerStoredCount > 0) -> ReportStatusSummary(
+        chipLabel = "Forwarded to ${row.peerStoredCount.coerceAtLeast(1)} peer${if (row.peerStoredCount > 1) "s" else ""}",
+        detailExplanation = "Received from a peer and forwarded onward to another AFTERNET device. Not confirmed by emergency responders.",
+        tone = ReportVisualTone.SUCCESS,
+        isPendingTransfer = false,
+        isStoredByPeer = true,
+        isInactive = false,
+    )
     !row.isLocalOrigin -> ReportStatusSummary(
         chipLabel = "Received from peer",
         detailExplanation = "Received from a nearby AFTERNET device and saved safely on this phone.",
         tone = ReportVisualTone.INFO,
-        isPendingTransfer = false,
+        isPendingTransfer = row.hopsRemaining >= 1 && row.replicationRemaining >= 2,
         isStoredByPeer = false,
         isInactive = false,
     )
@@ -140,6 +148,20 @@ fun deliveryLabel(state: String): String = when (state) {
     "STORED_BY_PEER" -> "Stored by peer (not responder confirmation)"
     "FAILED" -> "Transfer failed in that session"
     else -> state
+}
+
+fun relayEventLabel(eventType: String): String = when (eventType) {
+    "MESSAGE_RECEIVED" -> "Received from nearby peer"
+    "MESSAGE_PERSISTED" -> "Saved locally"
+    "QUEUED_FOR_FORWARDING" -> "Queued for store-carry-forward"
+    "INVENTORY_EXCHANGED" -> "Inventory exchanged with peer"
+    "FORWARDING_STARTED" -> "Transfer started"
+    "PEER_STORED_COPY" -> "Peer confirmed storage"
+    "RETRY_SCHEDULED" -> "Retry scheduled"
+    "MESSAGE_EXPIRED" -> "Expired"
+    "FORWARDING_FAILED" -> "Transfer attempt failed"
+    "GATEWAY_RECEIVED" -> "Stored by local gateway"
+    else -> eventType
 }
 
 data class DashboardMetrics(

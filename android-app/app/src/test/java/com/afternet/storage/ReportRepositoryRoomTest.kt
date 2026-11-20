@@ -235,16 +235,90 @@ class ReportRepositoryRoomTest {
 
         val migrated = Room.databaseBuilder(context, AfternettDatabase::class.java, dbFile.absolutePath)
             .openHelperFactory(FrameworkSQLiteOpenHelperFactory())
-            .addMigrations(AfternettDatabase.MIGRATION_1_2, AfternettDatabase.MIGRATION_2_3)
+            .addMigrations(
+                AfternettDatabase.MIGRATION_1_2,
+                AfternettDatabase.MIGRATION_2_3,
+                AfternettDatabase.MIGRATION_3_4,
+            )
             .allowMainThreadQueries()
             .build()
         try {
             val row = migrated.reportDao().getReport("cccccccc-cccc-4ccc-8ccc-cccccccccccc")
-            assertNotNull("v2 row must survive MIGRATION_2_3", row)
+            assertNotNull("v2 row must survive MIGRATION_2_3 and MIGRATION_3_4", row)
             assertEquals("Legacy v2 report survives upgrade", row!!.content)
             assertEquals("STRUCTURAL", row.category)
             assertNull(row.affectedPeople)
             assertNull(row.locationCapturedAtMs)
+
+            // Verify newly added v4 relay_events table is writable and linked to preserved parent row.
+            migrated.reportDao().insertRelayEvent(
+                RelayEventEntity(
+                    messageId = row.messageId,
+                    eventType = RelayEventType.QUEUED_FOR_FORWARDING.name,
+                    detail = "Post-migration relay event",
+                    createdAtMs = nowMs,
+                ),
+            )
+            assertEquals(1, migrated.reportDao().getRelayEvents(row.messageId).size)
+        } finally {
+            migrated.close()
+            dbFile.delete()
+        }
+    }
+
+    @Test
+    fun additiveMigration3To4PreservesVersion3RowsAndEnablesRelayEvents() = runTest {
+        val dbFile = File(context.cacheDir, "afternet-migration-v3-v4-test.db")
+        if (dbFile.exists()) dbFile.delete()
+
+        SQLiteDatabase.openOrCreateDatabase(dbFile, null).use { raw ->
+            raw.version = 3
+            raw.execSQL(
+                "CREATE TABLE `emergency_messages` (" +
+                    "`messageId` TEXT NOT NULL, `originDeviceId` TEXT NOT NULL, `createdAtMs` INTEGER NOT NULL, " +
+                    "`expiresAtMs` INTEGER NOT NULL, `category` TEXT NOT NULL, `priority` INTEGER NOT NULL, " +
+                    "`content` TEXT NOT NULL, `latitude` REAL, `longitude` REAL, `locationAccuracyM` REAL, " +
+                    "`locationCapturedAtMs` INTEGER, `affectedPeople` INTEGER, `protocolVersion` INTEGER NOT NULL, " +
+                    "`isLocalOrigin` INTEGER NOT NULL, `immutableDigest` TEXT, `receivedFromPeerId` TEXT, " +
+                    "`receivedSessionId` TEXT, `receivedAtMs` INTEGER, PRIMARY KEY(`messageId`))",
+            )
+            raw.execSQL(
+                "CREATE TABLE `copy_state` (" +
+                    "`messageId` TEXT NOT NULL, `hopsRemaining` INTEGER NOT NULL, `replicationRemaining` INTEGER NOT NULL, " +
+                    "`deliveryState` TEXT NOT NULL, `cancelled` INTEGER NOT NULL, `updatedAtMs` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`messageId`), FOREIGN KEY(`messageId`) REFERENCES `emergency_messages`(`messageId`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+            )
+            raw.execSQL(
+                "CREATE TABLE `peer_delivery` (" +
+                    "`messageId` TEXT NOT NULL, `peerId` TEXT NOT NULL, `state` TEXT NOT NULL, " +
+                    "`attempts` INTEGER NOT NULL, `lastSessionId` TEXT, `lastError` TEXT, `updatedAtMs` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`messageId`, `peerId`), FOREIGN KEY(`messageId`) REFERENCES `emergency_messages`(`messageId`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+            )
+            raw.execSQL(
+                "INSERT INTO emergency_messages VALUES " +
+                    "('dddddddd-dddd-4ddd-8ddd-dddddddddddd', '$localDeviceId', $nowMs, ${nowMs + 86400000L}, " +
+                    "'FLOOD', 1, 'v3 report with optional fields', 31.5, 74.3, 10.0, ${nowMs - 5000L}, 6, 1, 1, 'beef1234', NULL, NULL, NULL)",
+            )
+            raw.execSQL(
+                "INSERT INTO copy_state VALUES ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 8, 16, 'SAVED_LOCALLY', 0, $nowMs)",
+            )
+        }
+
+        val migrated = Room.databaseBuilder(context, AfternettDatabase::class.java, dbFile.absolutePath)
+            .openHelperFactory(FrameworkSQLiteOpenHelperFactory())
+            .addMigrations(
+                AfternettDatabase.MIGRATION_1_2,
+                AfternettDatabase.MIGRATION_2_3,
+                AfternettDatabase.MIGRATION_3_4,
+            )
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val row = migrated.reportDao().getReport("dddddddd-dddd-4ddd-8ddd-dddddddddddd")
+            assertNotNull("v3 row must survive MIGRATION_3_4", row)
+            assertEquals(6, row!!.affectedPeople)
+            assertEquals(nowMs - 5000L, row.locationCapturedAtMs)
+            assertTrue(migrated.reportDao().getRelayEvents(row.messageId).isEmpty())
         } finally {
             migrated.close()
             dbFile.delete()

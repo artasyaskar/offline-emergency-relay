@@ -162,8 +162,8 @@ private fun AfternetAppShell(app: AfternetApplication) {
                 onSaved = { id -> openReport(id, true) },
                 onBack = { modal = ModalScreen.NONE },
                 onAfterCommit = {
-                    // Non-blocking opportunistic push if any peer link is already ESTABLISHED.
-                    scope.launch { app.delivery.pumpAll() }
+                    // Non-blocking opportunistic inventory update & transfer if any peer link is ESTABLISHED.
+                    app.delivery.onLocalInventoryChanged()
                 },
             )
             return

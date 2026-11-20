@@ -70,31 +70,43 @@ class AfternetApplication : Application() {
             ),
         )
         delivery = OutgoingDelivery(reports, transports, appScope)
-        val incoming = IncomingMessageHandler(reports, transports)
+        val incoming = IncomingMessageHandler(
+            repository = reports,
+            transports = transports,
+            onMessagePersisted = { _, fromPeerId -> delivery.onLocalInventoryChanged(excludePeerId = fromPeerId) },
+        )
         devTest = DeveloperMessageTest(reports, delivery, transports, appScope)
 
-        // Every inbound frame body is handled here: MESSAGE is the receiver's job, ACK/NACK the sender's.
+        // Dispatch every inbound frame body to its protocol handler: MESSAGE, ACK/NACK, or INVENTORY.
         appScope.launch {
             transports.inboundBodies().collect { inbound ->
                 appScope.launch {
                     when (inbound.kind) {
                         FrameKind.MESSAGE -> incoming.handle(inbound)
                         FrameKind.ACK_NACK -> delivery.onControl(inbound.peerId, inbound.body)
+                        FrameKind.INVENTORY -> delivery.onInventoryFrame(inbound.peerId, inbound.body)
                         else -> Unit
                     }
                 }
             }
         }
 
-        // A peer that becomes ESTABLISHED is the moment to push pending reports to it. The link list is re-emitted
-        // on every heartbeat and state change, so only a peer that was not established before triggers a push.
+        // Trigger inventory exchange on newly ESTABLISHED sessions (keyed by linkId + sessionId so quick
+        // reconnects that conflate StateFlow still trigger a fresh exchange), and clean up on disconnect.
         appScope.launch {
-            var establishedBefore = emptySet<String>()
+            var establishedBefore = emptyMap<String, Pair<String, String?>>()
             transports.linkStates.getValue(TransportKind.BLE_GATT).collect { links ->
-                val establishedNow = links.filter { it.state == LinkState.ESTABLISHED }
-                    .mapNotNull { it.remoteDeviceId }
-                    .toSet()
-                (establishedNow - establishedBefore).forEach { delivery.onPeerEstablished(it) }
+                val establishedNow = links
+                    .filter { it.state == LinkState.ESTABLISHED && it.remoteDeviceId != null }
+                    .associate { it.remoteDeviceId!! to (it.linkId to it.sessionId) }
+                for ((peerId, token) in establishedNow) {
+                    if (establishedBefore[peerId] != token) {
+                        delivery.onPeerEstablished(peerId)
+                    }
+                }
+                for (peerId in establishedBefore.keys - establishedNow.keys) {
+                    delivery.onPeerDisconnected(peerId)
+                }
                 establishedBefore = establishedNow
             }
         }

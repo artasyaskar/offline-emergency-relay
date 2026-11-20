@@ -2,6 +2,7 @@ package com.afternet.storage
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
@@ -101,3 +102,44 @@ enum class PeerDeliveryState {
     STORED_BY_PEER,
     FAILED,
 }
+
+/** Locally observed lifecycle and multi-hop routing events for a stored report. */
+enum class RelayEventType {
+    MESSAGE_RECEIVED,
+    MESSAGE_PERSISTED,
+    QUEUED_FOR_FORWARDING,
+    INVENTORY_EXCHANGED,
+    FORWARDING_STARTED,
+    PEER_STORED_COPY,
+    RETRY_SCHEDULED,
+    MESSAGE_EXPIRED,
+    FORWARDING_FAILED,
+    GATEWAY_RECEIVED,
+}
+
+/**
+ * Append-only local audit trail of relay and delivery observations for one report.
+ * Preserved across restarts and cascade-deleted only if the parent report is purged.
+ */
+@Entity(
+    tableName = "relay_events",
+    indices = [Index(value = ["messageId"])],
+    foreignKeys = [
+        ForeignKey(
+            entity = EmergencyMessageEntity::class,
+            parentColumns = ["messageId"],
+            childColumns = ["messageId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class RelayEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    val messageId: String,
+    /** A [RelayEventType] name. */
+    val eventType: String,
+    val peerId: String? = null,
+    val sessionId: String? = null,
+    val detail: String? = null,
+    val createdAtMs: Long,
+)

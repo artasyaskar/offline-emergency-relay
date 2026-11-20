@@ -53,6 +53,8 @@ data class PeerLink(
     val missedProbes: Int = 0,
     /** Whether the peer declared the heartbeat capability in its HELLO. */
     val heartbeatSupported: Boolean = false,
+    /** Whether the peer declared itself an emergency gateway in its HELLO. */
+    val remoteIsGateway: Boolean = false,
 )
 
 /** A verified message body from an established peer. Protocol meaning is handled above this layer. */

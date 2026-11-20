@@ -51,11 +51,11 @@ Never promote `IMPLEMENTED`, `AUTOMATED_TESTED`, or `SOFTWARE SIMULATION` to `PH
 ## Phase 5: Multi-Hop Routing (Milestone 4)
 
 - [x] **5.1 & 5.5** Direct `ACK STORED`, `DUPLICATE_STORED`, `NACK CONFLICTING_DUPLICATE`, and direct sender retries (`IncomingMessageHandler`, `OutgoingDelivery`). — `PHYSICALLY_VALIDATED` (direct pair-level)
-- [ ] **5.2** `INVENTORY` exchange on ESTABLISHED links. — `NOT_STARTED`
-- [ ] **5.3** Persistent multi-hop forwarding queue & binary-spray budget updates strictly after ACK. — `NOT_STARTED`
-- [ ] **5.4** Relay-event history & sender exclusion. — `NOT_STARTED`
-- [ ] **5.6** Delivery state updates (`FORWARDED`, `RECEIVED_BY_GATEWAY`). — `NOT_STARTED`
-- [ ] **5.7** Three-node software simulation (`A → B → C` with independent persistent databases). — `NOT_STARTED`
+- [x] **5.2** Paginated `INVENTORY` & `INVENTORY_REQUEST` exchange with compact digest conflict screening on ESTABLISHED sessions (`ADR 0002`). — `AUTOMATED_TESTED`
+- [x] **5.3** Persistent multi-hop forwarding queue (local + peer-received reports) & binary-spray budget conservation committed strictly after session-matched ACK. — `AUTOMATED_TESTED`
+- [x] **5.4** Persistent `relay_events` audit table (`MIGRATION_3_4`), sender/origin exclusion, and retry/interrupted-transfer recovery. — `AUTOMATED_TESTED`
+- [x] **5.6** Monotonic delivery state updates (`RECEIVED_BY_PEER`, `FORWARDED`, `RECEIVED_BY_GATEWAY`, `EXPIRED`) surfaced cleanly on Incident Details. — `AUTOMATED_TESTED`
+- [x] **5.7** Three-node software simulation (`A → B → C` with independent persistent Room SQLite databases, 20 mandatory scenarios). — `AUTOMATED_TESTED` (`SOFTWARE SIMULATION`; physical 3-phone test pending)
 
 ## Phase 6: Local Emergency Gateway & Dashboard (Milestone 5)
 
@@ -103,6 +103,6 @@ Never promote `IMPLEMENTED`, `AUTOMATED_TESTED`, or `SOFTWARE SIMULATION` to `PH
 
 ## Phase 13–15: Routing Engine, Local Gateway, Android Release
 
-- [ ] **13.1–13.5** Multi-hop routing engine & three-node A→B→C software simulation (Milestone 4). — `NOT_STARTED`
+- [x] **13.1–13.5** Multi-hop routing engine (`MIGRATION_3_4`, `relay_events`, paginated `INVENTORY`/`INVENTORY_REQUEST`, binary spray-and-wait conservation, 20-scenario `A → B → C` `SOFTWARE SIMULATION`). — `AUTOMATED_TESTED` (physical 3-phone test pending)
 - [ ] **14.1–14.3** FastAPI + SQLite gateway & React/TypeScript dashboard (Milestone 5). — `NOT_STARTED`
 - [ ] **15.1–15.4** Signed release APK (external credentials), R8 verification, CI verification, end-user install guide (Milestone 7). — `NOT_STARTED`

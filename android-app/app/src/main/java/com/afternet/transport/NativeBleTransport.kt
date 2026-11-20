@@ -189,6 +189,8 @@ class NativeBleTransport(
         var stateChangedAtMs: Long = createdAtMs
         /** Set from the peer's HELLO. A PING is sent only when this is true. */
         var remoteHeartbeat = false
+        /** Set from the peer's HELLO. True when the peer acts as an emergency gateway. */
+        var remoteIsGateway = false
         var missedProbes = 0
         var pingNonce: String? = null
         var pingSentAtMs: Long? = null
@@ -228,6 +230,7 @@ class NativeBleTransport(
             closeReason = closeReason,
             missedProbes = missedProbes,
             heartbeatSupported = remoteHeartbeat,
+            remoteIsGateway = remoteIsGateway,
         )
     }
 
@@ -915,6 +918,7 @@ class NativeBleTransport(
         link.remoteNonce = hello.linkNonce?.takeIf { isNonce(it) }
         link.sessionId = link.remoteNonce?.let { sessionIdFor(link.localNonce, it) }
         link.remoteHeartbeat = hello.heartbeat
+        link.remoteIsGateway = hello.gateway
 
         // Identity is the AFTERNET device ID from HELLO, not the Bluetooth address. Addresses rotate, so two links
         // to one device can have different addresses. Keep one: the link opened by the lower device ID on both sides.

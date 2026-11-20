@@ -13,7 +13,7 @@ import com.afternet.storage.ReportRepository
 import com.afternet.transport.InboundBody
 import com.afternet.transport.TransportManager
 
-/** Test hook. Set by the developer diagnostics screen only. Drops the next STORED ACK after a successful commit. */
+/** Test hook. Set by the debug diagnostics screen or automated tests only. Drops the next STORED ACK after commit. */
 object MessagingFaults {
     @Volatile
     var dropNextStoredAck: Boolean = false
@@ -35,6 +35,11 @@ class IncomingMessageHandler(
     private val repository: ReportRepository,
     private val transports: TransportManager,
     private val clock: () -> Long = System::currentTimeMillis,
+    /**
+     * Invoked after a new message commits and its ACK is dispatched, allowing onward relay to OTHER peers.
+     * Receives `(messageId, receivedFromPeerId)`.
+     */
+    private val onMessagePersisted: ((messageId: String, fromPeerId: String) -> Unit)? = null,
 ) {
     companion object {
         private const val TAG = "AfternetIncoming"
@@ -71,6 +76,7 @@ class IncomingMessageHandler(
             is ReportRepository.PersistOutcome.Stored -> {
                 Log.i(TAG, "PERSISTED ${body.messageId} from ${peerId.take(8)} session=${session ?: "none"}")
                 sendAck(peerId, body.messageId, "STORED")
+                onMessagePersisted?.invoke(body.messageId, peerId)
             }
             is ReportRepository.PersistOutcome.Duplicate -> {
                 Log.i(TAG, "DUPLICATE ${body.messageId} from ${peerId.take(8)}: already stored, no new record")

@@ -4,9 +4,11 @@ import androidx.room.withTransaction
 import com.afternet.protocol.AfternetProtocol
 import com.afternet.protocol.DeliveryState
 import com.afternet.protocol.EmergencyBody
+import com.afternet.protocol.InventoryItem
 import com.afternet.protocol.Location
 import com.afternet.protocol.MessagePolicy
 import com.afternet.protocol.NackReason
+import com.afternet.protocol.Routing
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
@@ -45,7 +47,7 @@ data class SosDraft(
 )
 
 /**
- * Test hook for the persistence failure cases. Only the debug diagnostics screen sets it.
+ * Test hook for the persistence failure cases. Only the debug diagnostics screen or automated tests set it.
  * [failAfterMessageInsertOnce] makes the next incoming persistence throw after the report row is written
  * but before the transaction commits. A correct implementation rolls back and sends no ACK.
  */
@@ -61,7 +63,8 @@ object StorageFaults {
 }
 
 /**
- * The only writer for reports and their state. Every write runs in one Room transaction.
+ * The only writer for reports, copy state, peer deliveries, and relay events.
+ * Every multi-table write runs inside one Room transaction.
  */
 class ReportRepository(
     private val database: AfternettDatabase,
@@ -73,6 +76,10 @@ class ReportRepository(
     val reports: Flow<List<ReportRow>> = dao.observeReports()
 
     fun observeReport(messageId: String): Flow<ReportRow?> = dao.observeReport(messageId)
+
+    fun observeRelayEvents(messageId: String): Flow<List<RelayEventEntity>> = dao.observeRelayEvents(messageId)
+
+    suspend fun getRelayEvents(messageId: String): List<RelayEventEntity> = dao.getRelayEvents(messageId)
 
     sealed interface CreateResult {
         data class Saved(val messageId: String) : CreateResult
@@ -92,8 +99,8 @@ class ReportRepository(
     }
 
     /**
-     * Validates [draft] with the protocol rules, then stores the report and its relay state in one transaction.
-     * A report that fails validation is never stored.
+     * Validates [draft] with the protocol rules, then stores the report, its relay state, and initial
+     * relay events in one transaction. A report that fails validation is never stored.
      */
     suspend fun createReport(draft: SosDraft): CreateResult {
         val now = clock()
@@ -144,13 +151,30 @@ class ReportRepository(
                     updatedAtMs = now,
                 ),
             )
+            dao.insertRelayEvent(
+                RelayEventEntity(
+                    messageId = messageId,
+                    eventType = RelayEventType.MESSAGE_PERSISTED.name,
+                    detail = "Created and saved on this device",
+                    createdAtMs = now,
+                ),
+            )
+            dao.insertRelayEvent(
+                RelayEventEntity(
+                    messageId = messageId,
+                    eventType = RelayEventType.QUEUED_FOR_FORWARDING.name,
+                    detail = "hops=${body.hopsRemaining}, copies=${body.replicationRemaining}",
+                    createdAtMs = now,
+                ),
+            )
         }
         return CreateResult.Saved(messageId)
     }
 
     /**
      * Persists a validated incoming copy. The caller must send ACK STORED only after this returns [PersistOutcome.Stored]
-     * or [PersistOutcome.Duplicate]. If this throws, the transaction has rolled back and no ACK may be sent.
+     * or [PersistOutcome.Duplicate]. If this throws, the entire transaction (including relay events) rolls back
+     * and no ACK may be sent.
      *
      * Deduplication is by messageId (primary key). The immutable digest decides whether a repeated ID is the same report.
      * Budgets carried by a repeated copy are ignored, and the original createdAtMs is kept.
@@ -202,9 +226,204 @@ class ReportRepository(
                         updatedAtMs = now,
                     ),
                 )
+                dao.insertRelayEvent(
+                    RelayEventEntity(
+                        messageId = body.messageId,
+                        eventType = RelayEventType.MESSAGE_RECEIVED.name,
+                        peerId = fromPeerId,
+                        sessionId = sessionId,
+                        detail = "Received from peer ${fromPeerId.take(8)}",
+                        createdAtMs = now,
+                    ),
+                )
+                dao.insertRelayEvent(
+                    RelayEventEntity(
+                        messageId = body.messageId,
+                        eventType = RelayEventType.MESSAGE_PERSISTED.name,
+                        peerId = fromPeerId,
+                        sessionId = sessionId,
+                        detail = "Committed locally before ACK",
+                        createdAtMs = now,
+                    ),
+                )
+                if (body.hopsRemaining >= 1 && body.replicationRemaining >= 1) {
+                    dao.insertRelayEvent(
+                        RelayEventEntity(
+                            messageId = body.messageId,
+                            eventType = RelayEventType.QUEUED_FOR_FORWARDING.name,
+                            detail = "hops=${body.hopsRemaining}, copies=${body.replicationRemaining}",
+                            createdAtMs = now,
+                        ),
+                    )
+                }
                 PersistOutcome.Stored(body.messageId)
             }
         }
+    }
+
+    /**
+     * Atomically commits a session-matched ACK (STORED or DUPLICATE_STORED) for one peer:
+     * updates [PeerDeliveryEntity], updates remaining binary-spray replication budget and monotonic
+     * [CopyStateEntity.deliveryState], and records a persistent [RelayEventEntity].
+     *
+     * Idempotent: if this peer was already recorded [PeerDeliveryState.STORED_BY_PEER], does nothing and
+     * returns false so replication budget is never deducted twice (ADR 0002).
+     */
+    suspend fun commitPeerAck(
+        messageId: String,
+        peerId: String,
+        sessionId: String?,
+        attempts: Int,
+        ackStatus: String,
+        peerIsGateway: Boolean,
+        plannedKeptReplication: Int?,
+    ): Boolean {
+        val now = clock()
+        return database.withTransaction {
+            val existingDelivery = dao.getDelivery(messageId, peerId)
+            if (existingDelivery?.state == PeerDeliveryState.STORED_BY_PEER.name) {
+                return@withTransaction false
+            }
+            val msg = dao.getMessage(messageId) ?: return@withTransaction false
+            val copy = dao.getCopyState(messageId) ?: return@withTransaction false
+
+            dao.upsertDelivery(
+                PeerDeliveryEntity(
+                    messageId = messageId,
+                    peerId = peerId,
+                    state = PeerDeliveryState.STORED_BY_PEER.name,
+                    attempts = attempts,
+                    lastSessionId = sessionId,
+                    lastError = null,
+                    updatedAtMs = now,
+                ),
+            )
+
+            val currentState = runCatching { DeliveryState.valueOf(copy.deliveryState) }
+                .getOrDefault(DeliveryState.SAVED_LOCALLY)
+            val nextState = Routing.nextDeliveryStateOnAck(
+                current = currentState,
+                isLocalOrigin = msg.isLocalOrigin,
+                peerIsGateway = peerIsGateway,
+            )
+            val effectiveKept = plannedKeptReplication
+                ?: Routing.planPeerCopy(
+                    hops = copy.hopsRemaining,
+                    replication = copy.replicationRemaining,
+                    expiresAtMs = msg.expiresAtMs,
+                    nowMs = now,
+                )?.keptReplication
+            val nextReplication = if (peerIsGateway || effectiveKept == null) {
+                copy.replicationRemaining
+            } else {
+                minOf(copy.replicationRemaining, effectiveKept).coerceAtLeast(0)
+            }
+
+            dao.updateCopyState(
+                messageId = messageId,
+                replicationRemaining = nextReplication,
+                deliveryState = nextState.name,
+                updatedAtMs = now,
+            )
+
+            dao.insertRelayEvent(
+                RelayEventEntity(
+                    messageId = messageId,
+                    eventType = if (peerIsGateway) {
+                        RelayEventType.GATEWAY_RECEIVED.name
+                    } else {
+                        RelayEventType.PEER_STORED_COPY.name
+                    },
+                    peerId = peerId,
+                    sessionId = sessionId,
+                    detail = "$ackStatus · keptCopies=$nextReplication",
+                    createdAtMs = now,
+                ),
+            )
+            true
+        }
+    }
+
+    /**
+     * Atomically records a verified HTTP LAN emergency gateway acknowledgement for [messageId].
+     * Never called from phone-to-phone peer ACKs.
+     */
+    suspend fun recordGatewayReceipt(messageId: String, gatewayId: String, detail: String? = null): Boolean {
+        val now = clock()
+        return database.withTransaction {
+            val msg = dao.getMessage(messageId) ?: return@withTransaction false
+            val copy = dao.getCopyState(messageId) ?: return@withTransaction false
+            val currentState = runCatching { DeliveryState.valueOf(copy.deliveryState) }
+                .getOrDefault(DeliveryState.SAVED_LOCALLY)
+            val nextState = Routing.nextDeliveryStateOnAck(
+                current = currentState,
+                isLocalOrigin = msg.isLocalOrigin,
+                peerIsGateway = true,
+            )
+            dao.updateCopyState(
+                messageId = messageId,
+                replicationRemaining = copy.replicationRemaining,
+                deliveryState = nextState.name,
+                updatedAtMs = now,
+            )
+            dao.insertRelayEvent(
+                RelayEventEntity(
+                    messageId = messageId,
+                    eventType = RelayEventType.GATEWAY_RECEIVED.name,
+                    peerId = gatewayId,
+                    detail = detail ?: "Stored by local emergency gateway",
+                    createdAtMs = now,
+                ),
+            )
+            true
+        }
+    }
+
+    /** Marks newly expired active reports as EXPIRED and records MESSAGE_EXPIRED relay events. */
+    suspend fun markExpiredReports(nowMs: Long = clock()): Int {
+        val expiredIds = dao.getExpiredActiveIds(nowMs)
+        if (expiredIds.isEmpty()) return 0
+        database.withTransaction {
+            for (id in expiredIds) {
+                val copy = dao.getCopyState(id) ?: continue
+                if (copy.deliveryState == DeliveryState.EXPIRED.name) continue
+                dao.updateCopyState(
+                    messageId = id,
+                    replicationRemaining = copy.replicationRemaining,
+                    deliveryState = DeliveryState.EXPIRED.name,
+                    updatedAtMs = nowMs,
+                )
+                dao.insertRelayEvent(
+                    RelayEventEntity(
+                        messageId = id,
+                        eventType = RelayEventType.MESSAGE_EXPIRED.name,
+                        detail = "TTL elapsed; excluded from further forwarding",
+                        createdAtMs = nowMs,
+                    ),
+                )
+            }
+        }
+        return expiredIds.size
+    }
+
+    suspend fun recordRelayEvent(
+        messageId: String,
+        eventType: RelayEventType,
+        peerId: String? = null,
+        sessionId: String? = null,
+        detail: String? = null,
+    ) {
+        if (!isStored(messageId)) return
+        dao.insertRelayEvent(
+            RelayEventEntity(
+                messageId = messageId,
+                eventType = eventType.name,
+                peerId = peerId,
+                sessionId = sessionId,
+                detail = detail,
+                createdAtMs = clock(),
+            ),
+        )
     }
 
     /** Marks a report cancelled on this phone. It is not forwarded afterwards. Returns false if nothing changed. */
@@ -223,8 +442,24 @@ class ReportRepository(
 
     suspend fun isStored(messageId: String): Boolean = dao.countMessage(messageId) > 0
 
-    /** Local reports that are not cancelled or expired, priority-first then oldest. */
+    /** Local-origin outgoing candidates (used by local developer resend helper). */
     suspend fun outgoingCandidates(nowMs: Long): List<OutgoingRow> = dao.getLocalOutgoing(nowMs)
+
+    /** Persistent store-carry-forward queue: all eligible local + carried reports with hop budget. */
+    suspend fun forwardingCandidates(nowMs: Long): List<OutgoingRow> {
+        markExpiredReports(nowMs)
+        return dao.getForwardingCandidates(nowMs)
+    }
+
+    /** Live non-expired, non-cancelled inventory items advertised to connected peers. */
+    suspend fun liveInventory(nowMs: Long): List<InventoryItem> {
+        markExpiredReports(nowMs)
+        return dao.getLiveInventory(nowMs).map { InventoryItem(it.messageId, it.immutableDigest) }
+    }
+
+    /** Map of all stored messageIds to their immutable digests for duplicate/conflict screening. */
+    suspend fun storedDigestMap(): Map<String, String?> =
+        dao.getAllDigests().associate { it.messageId to it.immutableDigest }
 
     suspend fun getDelivery(messageId: String, peerId: String): PeerDeliveryEntity? =
         dao.getDelivery(messageId, peerId)

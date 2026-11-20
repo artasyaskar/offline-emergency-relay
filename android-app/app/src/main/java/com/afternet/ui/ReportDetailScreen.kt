@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.afternet.R
 import com.afternet.storage.PeerDeliveryEntity
+import com.afternet.storage.RelayEventEntity
 import com.afternet.storage.ReportRepository
 import com.afternet.storage.ReportRow
 import com.afternet.ui.components.AfternetSurfaceCard
@@ -70,13 +71,16 @@ fun ReportDetailScreen(
 ) {
     val reportFlow = remember(messageId) { repository.observeReport(messageId) }
     val deliveryFlow = remember(messageId) { repository.observeDeliveries(messageId) }
+    val eventsFlow = remember(messageId) { repository.observeRelayEvents(messageId) }
     val row by reportFlow.collectAsStateWithLifecycle(initialValue = null)
     val deliveries by deliveryFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+    val relayEvents by eventsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
 
     ReportDetailContent(
         row = row,
         deliveries = deliveries,
+        relayEvents = relayEvents,
         nowMs = nowMs,
         justSaved = justSaved,
         onCancelReport = {
@@ -96,6 +100,7 @@ fun ReportDetailContent(
     onCancelReport: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    relayEvents: List<RelayEventEntity> = emptyList(),
 ) {
     val colors = AfternetTheme.colors
     val clipboard = LocalClipboardManager.current
@@ -245,7 +250,7 @@ fun ReportDetailContent(
                         text = if (row.isLocalOrigin) {
                             "No nearby peer transfer recorded yet. This report stays saved locally and will transfer automatically when a compatible AFTERNET phone connects."
                         } else {
-                            "Received on this phone. Multi-hop onward forwarding will be tracked here once enabled."
+                            "Saved locally and queued for opportunistic forwarding when another compatible AFTERNET phone connects (hops remaining: ${row.hopsRemaining}, copies: ${row.replicationRemaining})."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textSecondary,
@@ -280,6 +285,43 @@ fun ReportDetailContent(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.textSecondary,
                             )
+                        }
+                    }
+                }
+            }
+
+            if (relayEvents.isNotEmpty()) {
+                AfternetSurfaceCard {
+                    Text(
+                        text = "Locally observed relay events",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                    )
+                    relayEvents.forEachIndexed { idx, ev ->
+                        if (idx > 0) HorizontalDivider(color = colors.surfaceBorder)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = relayEventLabel(ev.eventType),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = colors.textPrimary,
+                                )
+                                Text(
+                                    text = formatTime(ev.createdAtMs),
+                                    style = AfternetMonoStyles.timestamp,
+                                    color = colors.textSecondary,
+                                )
+                            }
+                            ev.detail?.let { detail ->
+                                Text(
+                                    text = detail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.textSecondary,
+                                )
+                            }
                         }
                     }
                 }
