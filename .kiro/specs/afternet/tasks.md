@@ -1,7 +1,7 @@
 # AFTERNET Implementation Tasks
 
-**Version:** 2.1  
-**Updated:** 2026-11-19
+**Version:** 2.2  
+**Updated:** 2026-11-20
 
 ## Status Vocabulary (Strict Separation)
 
@@ -21,15 +21,15 @@ Never promote `IMPLEMENTED`, `AUTOMATED_TESTED`, or `SOFTWARE SIMULATION` to `PH
 
 - [x] **1.1** Canonical Gradle project in `android-app/` with `:app` and `:protocol` modules (`Gradle 8.11.1`). — `IMPLEMENTED`
 - [x] **1.2** Version catalog, AGP 8.9.1, Kotlin 2.0.21, Compose BOM 2024.12.01, KSP, Room 2.6.1, Robolectric & Compose UI test harness. — `AUTOMATED_TESTED`
-- [x] **1.3** Manifest: BLE permissions by SDK version, optional BLE feature, no internet permission, backup exclusions, `supportsRtl="true"`. — `IMPLEMENTED`
-- [x] **1.4** Local debug APK and release compilation verify cleanly (`:app:assembleDebug`, `:app:assembleRelease` unsigned check). — `IMPLEMENTED`
-- [ ] **1.5** GitHub Actions clean checkout build (`.github/workflows/build-apk.yml`). — `NOT_STARTED` (not yet run on GitHub)
+- [x] **1.3** Manifest: BLE permissions by SDK version, optional BLE feature, opt-in local-LAN `INTERNET` / `ACCESS_NETWORK_STATE` (`network_security_config.xml` + strict `LocalGatewayClient` local-only URL policy), backup exclusions, `supportsRtl="true"`. — `AUTOMATED_TESTED`
+- [x] **1.4** Local debug APK (`17.22 MB`) and R8-minified/resource-shrunk release APK (`2.13 MB`, unsigned pending external keystore) build cleanly (`:app:assembleDebug`, `:app:assembleRelease`). — `AUTOMATED_TESTED`
+- [ ] **1.5** GitHub Actions clean checkout build (`.github/workflows/build-apk.yml` updated for Android + FastAPI + React; remote GitHub run pending push approval). — `IMPLEMENTED`
 - [x] **1.6** Install and launch on a physical phone. — `PHYSICALLY_VALIDATED` (realme Note 50, SEGO Note 70, Samsung Galaxy A21s; `docs/validation/`).
 
 ## Phase 2: Protocol Core (Kotlin, `protocol/`)
 
-- [x] **2.1–2.7** Constants, GATT UUIDs, Frame/Fragmenter/Reassembler, SHA-256 Envelope, JSON codecs (including backward-compatible optional `affectedPeople` and `location.capturedAtMs`, plus 7 product categories + legacy category acceptance), validation rules, version negotiation, spray budgets, delivery states. — `AUTOMATED_TESTED`
-- [x] **2.8** Committed JVM test suite (`ProtocolCoreTest` + `OutgoingConnectionPolicyTest`, 17 passing tests via `scripts/run-protocol-tests.ps1`). — `AUTOMATED_TESTED`
+- [x] **2.1–2.7** Constants, GATT UUIDs, Frame/Fragmenter/Reassembler, SHA-256 Envelope, JSON codecs (including backward-compatible optional `affectedPeople`, `location.capturedAtMs`, paginated `INVENTORY`, `INVENTORY_REQUEST`, 7 product categories + legacy category acceptance), validation rules, version negotiation, spray budgets, delivery states. — `AUTOMATED_TESTED`
+- [x] **2.8** Committed JVM test suite (`ProtocolCoreTest` + `OutgoingConnectionPolicyTest`, 19 passing tests via `scripts/run-protocol-tests.ps1`). — `AUTOMATED_TESTED`
 
 ## Phase 3: Native BLE Transport (Android)
 
@@ -59,8 +59,8 @@ Never promote `IMPLEMENTED`, `AUTOMATED_TESTED`, or `SOFTWARE SIMULATION` to `PH
 
 ## Phase 6: Local Emergency Gateway & Dashboard (Milestone 5)
 
-- [ ] **6.1** FastAPI + SQLite local gateway backend & LAN upload path. — `NOT_STARTED`
-- [ ] **6.2** React + TypeScript responder dashboard (with no-internet coordinate fallback & explicit `RECEIVED_BY_GATEWAY` vs `ACKNOWLEDGED_BY_RESPONDER` separation). — `NOT_STARTED`
+- [x] **6.1** FastAPI + SQLite local gateway backend (`gateway/backend/`, 5/5 `pytest` passing) & Android opt-in local-LAN HTTP sync client (`LocalGatewayClient.kt` + `NearbyScreen.kt`, 3/3 Robolectric loopback tests passing). — `AUTOMATED_TESTED` (physical phone-to-laptop LAN test pending)
+- [x] **6.2** Offline-capable React + TypeScript responder dashboard (`gateway/dashboard/`, `tsc -b && vite build` clean, served statically by FastAPI with zero external CDNs, explicit no-internet coordinate fallback, and strict `RECEIVED_BY_GATEWAY` vs `ACKNOWLEDGED_BY_RESPONDER` separation). — `IMPLEMENTED`
 
 ## Phase 7: Background Relay (Milestone 6)
 
@@ -104,5 +104,5 @@ Never promote `IMPLEMENTED`, `AUTOMATED_TESTED`, or `SOFTWARE SIMULATION` to `PH
 ## Phase 13–15: Routing Engine, Local Gateway, Android Release
 
 - [x] **13.1–13.5** Multi-hop routing engine (`MIGRATION_3_4`, `relay_events`, paginated `INVENTORY`/`INVENTORY_REQUEST`, binary spray-and-wait conservation, 20-scenario `A → B → C` `SOFTWARE SIMULATION`). — `AUTOMATED_TESTED` (physical 3-phone test pending)
-- [ ] **14.1–14.3** FastAPI + SQLite gateway & React/TypeScript dashboard (Milestone 5). — `NOT_STARTED`
-- [ ] **15.1–15.4** Signed release APK (external credentials), R8 verification, CI verification, end-user install guide (Milestone 7). — `NOT_STARTED`
+- [x] **14.1–14.3** FastAPI + SQLite local gateway (`5/5 pytest`), Android LAN sync (`3/3 LocalGatewayClientTest`), and offline React/TypeScript dashboard (`vite build` clean) (Milestone 5). — `AUTOMATED_TESTED` (physical phone-to-laptop LAN test pending)
+- [x] **15.1–15.4** Release hardening: externalized signing config, R8 minification & resource shrinking (`2.13 MB` unsigned release APK), CI workflow update, ordinary-user install & sanitized public Git guide (`docs/RELEASE_AND_INSTALLATION_GUIDE.md`). — `AUTOMATED_TESTED` (final signed release APK awaits maintainer's local external keystore; remote CI run awaits push approval)

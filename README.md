@@ -4,7 +4,7 @@ An open, cross-platform, internet-independent emergency communication protocol f
 
 > The emergency report must survive even when the network fails.
 
-**Status:** active development. The Android app and platform-independent protocol module build and pass automated JVM, Room, and UI tests. Direct native BLE GATT message transfer, Room persistence, and `ACK_STORED` have been physically validated on specific Android pairs (`docs/validation/`). Multi-hop routing, local gateway, background relay, and iOS remain in upcoming milestones. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+**Status:** active development (`v0.3.0-beta`). The Android app, platform-independent Kotlin protocol core, multi-hop store-carry-forward routing engine, and internet-independent local emergency gateway (FastAPI/SQLite + offline React/TypeScript dashboard) build and pass `53/53` automated tests (including a 20-scenario 3-node `A → B → C` **SOFTWARE SIMULATION**). Direct native BLE GATT message transfer, Room persistence, and `ACK_STORED` have been physically validated on specific Android pairs (`docs/validation/`); physical 3-phone multi-hop and phone-to-laptop LAN validation remain pending. Background relay and iOS are deferred. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [docs/RELEASE_AND_INSTALLATION_GUIDE.md](docs/RELEASE_AND_INSTALLATION_GUIDE.md).
 
 ## What AFTERNET is and is not
 
@@ -17,18 +17,21 @@ An open, cross-platform, internet-independent emergency communication protocol f
 
 | Path | What it is |
 |---|---|
-| `android-app/` | Android application (Gradle root). Module `app/`. |
-| `protocol/` | Platform-independent protocol core in Kotlin (envelope, frames, bodies, rules). |
+| `android-app/` | Android application (Gradle root, `com.afternet`, `v0.3.0-beta`). Module `:app`. |
+| `protocol/` | Platform-independent protocol core in Kotlin (envelope, frames, bodies, rules, routing). |
+| `gateway/backend/` | Internet-independent local emergency gateway (Python FastAPI + SQLite + pytest). |
+| `gateway/dashboard/` | Offline-capable responder incident dashboard (React + TypeScript + Vite, zero external CDNs). |
 | `docs/AFTERNET_PROTOCOL.md` | Wire format and rules any implementation must follow. |
 | `docs/NETWORKING_ARCHITECTURE.md` | Layers, transports, compatibility claims, validation matrix. |
 | `docs/IOS_INTEROPERABILITY.md` | iOS CoreBluetooth design, permissions, background limits. |
 | `docs/SECURITY_THREAT_MODEL.md` | Trust boundaries, threat analysis, and honest v1 security disclosures. |
+| `docs/RELEASE_AND_INSTALLATION_GUIDE.md` | Ordinary-user APK install guide, externalized release signing, local gateway runbook, and sanitized Git export strategy. |
 | `docs/validation/` | Sanitised physical-device validation records. |
 | `.kiro/` | Kiro project specs, steering, and IDE hooks (synchronized with `.agents/`). |
 | `AGENTS.md` & `.agents/` | Antigravity-native project guide, engineering rules, reusable skills, and verified hooks. |
 | `android-poc/` | Original two-phone Google Nearby PoC. Kept as reference. Not part of the main app. |
 | `POC_SPECIFICATION.md` | Acceptance criteria for the original PoC. |
-| `.github/workflows/build-apk.yml` | Cloud debug APK build. |
+| `.github/workflows/build-apk.yml` | CI verification for Android tests, lint, debug/release APKs, FastAPI pytest, and React build. |
 
 ## Build
 

@@ -29,9 +29,9 @@ Layer 0  Platform              Android BLE APIs, iOS CoreBluetooth, OS backgroun
 
 | Transport | Role | Platform | Status |
 |---|---|---|---|
-| Native BLE GATT | Primary. Cross-platform. | Android (Kotlin), iOS (Swift, planned) | Android: implemented in code, not validated on phones. iOS: design only. |
+| Native BLE GATT | Primary. Cross-platform. | Android (Kotlin), iOS (Swift, planned) | Android: direct pair-level physically validated (`docs/validation/`); multi-hop routing `AUTOMATED_TESTED` via 3-node **SOFTWARE SIMULATION**. iOS: design only. |
 | Google Nearby Connections | Optional on Android when Google Play services are present. High throughput. | Android only | Not implemented in the new app. The old PoC is kept at `android-poc/` for reference. It is not part of the cross-platform path. |
-| Local Wi-Fi/LAN | Optional. For phones on the same local network without internet, and for laptop gateways. | Android, iOS, laptop | Not implemented. |
+| Local Wi-Fi/LAN | Opt-in local gateway sync for phones and a laptop gateway on the same internet-independent Wi-Fi/hotspot. | Android (`LocalGatewayClient`), Laptop (`gateway/backend/` FastAPI + SQLite) | `AUTOMATED_TESTED` (`5/5` FastAPI + `3/3` Android loopback tests); physical phone-to-laptop LAN test pending. Public cleartext HTTP URLs are rejected. |
 | Wi-Fi Direct, Wi-Fi Aware | Future. Hardware and manufacturer support vary. | Android | Not implemented. Not planned for version 1. |
 
 **Rules:**
@@ -74,7 +74,7 @@ Three statuses are tracked separately. A feature is not promoted from one to the
 | iPhone to iPhone over native BLE GATT | Yes | No | No |
 | Store-carry-forward across three or more phones | Yes | Yes (production routing engine + paginated INVENTORY/INVENTORY_REQUEST + binary spray-and-wait + Room v4 `relay_events`, verified by 20-scenario 3-node **SOFTWARE SIMULATION**) | **No** (physical 3-phone test pending) |
 | Background relay | Partly (design only) | No (foreground-only today) | No |
-| Local Wi-Fi/LAN | Yes (optional) | No | No |
+| Local Wi-Fi/LAN (phone to laptop gateway) | Yes (opt-in local LAN) | Yes (`LocalGatewayClient`, FastAPI/SQLite `gateway/backend/`, offline React dashboard `gateway/dashboard/`, `8` automated tests passing) | **No** (physical phone-to-laptop LAN test pending) |
 
 No row claims universal compatibility. Compatibility depends on each pair of devices, their Bluetooth hardware, OS version and permission state.
 

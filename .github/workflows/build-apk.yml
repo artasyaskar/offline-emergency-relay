@@ -1,4 +1,4 @@
-name: Build AFTERNET debug APK
+name: Build and Verify AFTERNET
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  android-verify:
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -36,11 +36,16 @@ jobs:
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Build debug APK
+      - name: Run protocol tests, Android unit/Room/routing tests, lint, debug and release builds
         working-directory: android-app
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          ./gradlew :protocol:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --no-daemon
+
+      - name: Compute APK SHA-256 checksums
+        run: |
+          sha256sum android-app/app/build/outputs/apk/debug/app-debug.apk
+          sha256sum android-app/app/build/outputs/apk/release/app-release-unsigned.apk
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -49,3 +54,33 @@ jobs:
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  gateway-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Test FastAPI gateway backend
+        working-directory: gateway/backend
+        run: |
+          pip install -r requirements.txt
+          pytest -v tests/test_gateway.py
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build offline React dashboard
+        working-directory: gateway/dashboard
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
