@@ -184,6 +184,19 @@ interface ReportDao {
     )
     suspend fun getForwardingCandidates(nowMs: Long): List<OutgoingRow>
 
+    /**
+     * All non-cancelled, non-expired reports (local and peer-received) not yet confirmed at a local
+     * emergency gateway or responder, prioritized by urgency then age.
+     */
+    @Query(
+        "SELECT $OUTGOING_COLUMNS FROM emergency_messages m " +
+            "INNER JOIN copy_state c ON c.messageId = m.messageId " +
+            "WHERE c.cancelled = 0 AND m.expiresAtMs > :nowMs " +
+            "AND c.deliveryState NOT IN ('RECEIVED_BY_GATEWAY', 'ACKNOWLEDGED_BY_RESPONDER') " +
+            "ORDER BY m.priority ASC, m.createdAtMs ASC",
+    )
+    suspend fun getGatewayCandidates(nowMs: Long): List<OutgoingRow>
+
     /** Live non-expired, non-cancelled report IDs and immutable digests advertised in INVENTORY frames. */
     @Query(
         "SELECT m.messageId AS messageId, m.immutableDigest AS immutableDigest " +

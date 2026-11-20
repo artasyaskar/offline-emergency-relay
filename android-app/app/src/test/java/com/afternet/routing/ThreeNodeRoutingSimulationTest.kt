@@ -37,7 +37,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +61,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -568,10 +569,11 @@ class ThreeNodeRoutingSimulationTest {
         val deviceId: String,
         dbFile: File,
         val isGateway: Boolean,
-        bus: VirtualBleBus,
+        private val bus: VirtualBleBus,
         clock: () -> Long,
     ) {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        private val supervisorJob = SupervisorJob()
+        val scope = CoroutineScope(supervisorJob + Dispatchers.Default)
         val database: AfternettDatabase = Room.databaseBuilder(context, AfternettDatabase::class.java, dbFile.absolutePath)
             .addMigrations(
                 AfternettDatabase.MIGRATION_1_2,
@@ -634,20 +636,26 @@ class ThreeNodeRoutingSimulationTest {
         }
 
         fun shutdown() {
-            scope.cancel()
+            bus.unregister(deviceId)
+            transport.stop()
+            runBlocking { supervisorJob.cancelAndJoin() }
             database.close()
         }
     }
 
     private class VirtualBleBus(private val clock: () -> Long) {
-        private val nodes = HashMap<String, SimulatedNode>()
+        private val nodes = ConcurrentHashMap<String, SimulatedNode>()
         private val sessionCounter = AtomicInteger(0)
         private val transferCounter = AtomicInteger(0)
-        private val cutFaults = HashMap<Pair<String, String>, Int>()
+        private val cutFaults = ConcurrentHashMap<Pair<String, String>, Int>()
         val transcript = CopyOnWriteArrayList<WireRecord>()
 
         fun register(node: SimulatedNode) {
             nodes[node.deviceId] = node
+        }
+
+        fun unregister(deviceId: String) {
+            nodes.remove(deviceId)
         }
 
         fun clearTranscript() = transcript.clear()

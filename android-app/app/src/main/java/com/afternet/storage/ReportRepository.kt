@@ -451,6 +451,12 @@ class ReportRepository(
         return dao.getForwardingCandidates(nowMs)
     }
 
+    /** All non-expired, non-cancelled reports not yet acknowledged by a local emergency gateway. */
+    suspend fun gatewayCandidates(nowMs: Long): List<OutgoingRow> {
+        markExpiredReports(nowMs)
+        return dao.getGatewayCandidates(nowMs)
+    }
+
     /** Live non-expired, non-cancelled inventory items advertised to connected peers. */
     suspend fun liveInventory(nowMs: Long): List<InventoryItem> {
         markExpiredReports(nowMs)

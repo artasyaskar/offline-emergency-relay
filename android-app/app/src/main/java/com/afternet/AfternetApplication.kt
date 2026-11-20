@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.afternet.devtest.DevSwitches
 import com.afternet.devtest.DeveloperMessageTest
+import com.afternet.gateway.LocalGatewayClient
 import com.afternet.messaging.IncomingMessageHandler
 import com.afternet.messaging.OutgoingDelivery
 import com.afternet.protocol.FrameKind
@@ -45,6 +46,9 @@ class AfternetApplication : Application() {
     lateinit var delivery: OutgoingDelivery
         private set
 
+    lateinit var gatewayClient: LocalGatewayClient
+        private set
+
     /** Developer-only BLE message test. Exposed only in debug builds. */
     lateinit var devTest: DeveloperMessageTest
         private set
@@ -70,6 +74,7 @@ class AfternetApplication : Application() {
             ),
         )
         delivery = OutgoingDelivery(reports, transports, appScope)
+        gatewayClient = LocalGatewayClient(reports, localDeviceId)
         val incoming = IncomingMessageHandler(
             repository = reports,
             transports = transports,

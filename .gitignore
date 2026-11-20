@@ -31,5 +31,13 @@ signing.properties
 *.logcat
 continuous-*.txt
 
+# Local gateway Python & React build/environment artifacts
+gateway/backend/.venv/
+gateway/backend/**/__pycache__/
+gateway/backend/.pytest_cache/
+gateway/dashboard/node_modules/
+gateway/dashboard/dist/
+*.tsbuildinfo
+
 # Personal working notes (not a product deliverable). Kept locally, not tracked.
 updated_chatgpt_recommendations.txt

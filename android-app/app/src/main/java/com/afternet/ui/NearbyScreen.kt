@@ -28,9 +28,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,6 +45,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.afternet.R
+import com.afternet.gateway.GatewayHealthResult
+import com.afternet.gateway.GatewaySyncSummary
 import com.afternet.transport.BleCapabilities
 import com.afternet.transport.LinkState
 import com.afternet.transport.PeerLink
@@ -55,6 +62,7 @@ import com.afternet.ui.theme.AfternetMonoStyles
 import com.afternet.ui.theme.AfternetPalette
 import com.afternet.ui.theme.AfternetTheme
 import com.afternet.ui.theme.SemanticTone
+import kotlinx.coroutines.launch
 
 /**
  * User-facing Nearby & Relay Mode screen.
@@ -70,9 +78,17 @@ fun NearbyScreen(
     onStopDiscovery: () -> Unit,
     onRefreshCapabilities: () -> Unit,
     modifier: Modifier = Modifier,
+    gatewayUrl: String = "",
+    onGatewayUrlChange: (String) -> Unit = {},
+    onCheckGateway: (suspend (String) -> GatewayHealthResult)? = null,
+    onSyncGateway: (suspend (String) -> GatewaySyncSummary)? = null,
 ) {
     val context = LocalContext.current
     val colors = AfternetTheme.colors
+    val scope = rememberCoroutineScope()
+    var gatewayBusy by remember { mutableStateOf(false) }
+    var gatewayMessage by remember { mutableStateOf<String?>(null) }
+    var gatewayMessageOk by remember { mutableStateOf(true) }
     val headline = remember(capabilities, bleStatus, bleLinks) {
         summarizeTransport(capabilities, bleStatus, bleLinks)
     }
@@ -282,6 +298,100 @@ fun NearbyScreen(
             } else {
                 items(activeLinks, key = { it.linkId }) { link ->
                     PeerCard(link = link)
+                }
+            }
+
+            if (onCheckGateway != null && onSyncGateway != null) {
+                item(key = "local_gateway_card") {
+                    AfternetSurfaceCard {
+                        Text(
+                            text = "Local Emergency Gateway (Wi-Fi / LAN)",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textPrimary,
+                        )
+                        Text(
+                            text = "Connect to the same local Wi-Fi or hotspot as a laptop running AFTERNET Gateway (no internet required) to upload stored reports.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary,
+                        )
+                        OutlinedTextField(
+                            value = gatewayUrl,
+                            onValueChange = onGatewayUrlChange,
+                            label = { Text("Local Gateway URL") },
+                            placeholder = { Text("http://192.168.43.10:8765") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            OutlinedButton(
+                                enabled = !gatewayBusy && gatewayUrl.isNotBlank(),
+                                onClick = {
+                                    gatewayBusy = true
+                                    scope.launch {
+                                        when (val res = onCheckGateway(gatewayUrl)) {
+                                            is GatewayHealthResult.Online -> {
+                                                gatewayMessageOk = true
+                                                gatewayMessage = "Gateway online (${res.health.gatewayId.take(8)}…) · ${res.health.incidentCount} stored"
+                                            }
+                                            is GatewayHealthResult.Error -> {
+                                                gatewayMessageOk = false
+                                                gatewayMessage = res.message
+                                            }
+                                        }
+                                        gatewayBusy = false
+                                    }
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Text("Test")
+                            }
+                            Button(
+                                enabled = !gatewayBusy && gatewayUrl.isNotBlank(),
+                                onClick = {
+                                    gatewayBusy = true
+                                    scope.launch {
+                                        val res = onSyncGateway(gatewayUrl)
+                                        if (res.error != null && res.stored == 0 && res.duplicates == 0) {
+                                            gatewayMessageOk = false
+                                            gatewayMessage = res.error
+                                        } else if (res.attempted == 0) {
+                                            gatewayMessageOk = true
+                                            gatewayMessage = "All active reports are already recorded at the gateway."
+                                        } else {
+                                            gatewayMessageOk = res.failed == 0
+                                            gatewayMessage = "Gateway confirmed ${res.stored + res.duplicates} of ${res.attempted} report(s)" +
+                                                if (res.failed > 0) " (${res.failed} failed: ${res.error})" else "."
+                                        }
+                                        gatewayBusy = false
+                                    }
+                                },
+                                modifier = Modifier
+                                    .weight(1.4f)
+                                    .defaultMinSize(minHeight = 48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = AfternetPalette.DeepTeal,
+                                    contentColor = Color.White,
+                                ),
+                            ) {
+                                Text(if (gatewayBusy) "Syncing…" else "Sync Reports")
+                            }
+                        }
+                        gatewayMessage?.let { msg ->
+                            Text(
+                                text = msg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (gatewayMessageOk) colors.success.onContainer else colors.critical.accent,
+                            )
+                        }
+                    }
                 }
             }
 

@@ -33,6 +33,9 @@ class AppPreferences(context: Context) {
     private val _retentionHours = MutableStateFlow(prefs.getInt(KEY_RETENTION_HOURS, DEFAULT_RETENTION_HOURS))
     val retentionHours: StateFlow<Int> = _retentionHours.asStateFlow()
 
+    private val _gatewayUrl = MutableStateFlow(prefs.getString(KEY_GATEWAY_URL, "").orEmpty())
+    val gatewayUrl: StateFlow<String> = _gatewayUrl.asStateFlow()
+
     fun setOnboardingCompleted(done: Boolean) {
         prefs.edit().putBoolean(KEY_ONBOARDING_DONE, done).apply()
         _onboardingCompleted.value = done
@@ -49,11 +52,18 @@ class AppPreferences(context: Context) {
         _retentionHours.value = clamped
     }
 
+    fun setGatewayUrl(url: String) {
+        val cleaned = url.trim()
+        prefs.edit().putString(KEY_GATEWAY_URL, cleaned).apply()
+        _gatewayUrl.value = cleaned
+    }
+
     companion object {
         private const val PREFS_NAME = "afternet_prefs"
         private const val KEY_ONBOARDING_DONE = "onboarding_completed"
         private const val KEY_THEME = "theme_preference"
         private const val KEY_RETENTION_HOURS = "retention_hours"
+        private const val KEY_GATEWAY_URL = "local_gateway_url"
         const val DEFAULT_RETENTION_HOURS = 72
     }
 }

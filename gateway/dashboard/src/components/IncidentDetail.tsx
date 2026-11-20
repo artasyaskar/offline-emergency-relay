@@ -1,0 +1,207 @@
+import { useState, type FormEvent } from "react";
+import { acknowledgeIncident } from "../api";
+import type { Incident } from "../types";
+import { CoordinatePanel } from "./CoordinatePanel";
+
+function formatTime(ms: number): string {
+  return new Date(ms).toLocaleString();
+}
+
+function priorityLabel(p: number): string {
+  switch (p) {
+    case 1:
+      return "P1 Critical";
+    case 2:
+      return "P2 High";
+    case 3:
+      return "P3 Medium";
+    case 4:
+      return "P4 Low";
+    default:
+      return "P5 Routine";
+  }
+}
+
+export function IncidentDetail({
+  incident,
+  loading,
+  onUpdated,
+}: {
+  incident: Incident | null;
+  loading: boolean;
+  onUpdated: (updated: Incident) => void;
+}) {
+  const [responderName, setResponderName] = useState("");
+  const [note, setNote] = useState("");
+  const [token, setToken] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [ackError, setAckError] = useState<string | null>(null);
+
+  if (loading) {
+    return (
+      <section className="card">
+        <div className="empty-state">Loading incident details from local SQLite store…</div>
+      </section>
+    );
+  }
+
+  if (!incident) {
+    return (
+      <section className="card">
+        <div className="empty-state">
+          Select an incoming emergency report to inspect its verified metadata, coordinates, and gateway relay
+          history.
+        </div>
+      </section>
+    );
+  }
+
+  const isResponderAcked = incident.deliveryState === "ACKNOWLEDGED_BY_RESPONDER";
+
+  async function handleAckSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!incident || !responderName.trim()) return;
+    setSubmitting(true);
+    setAckError(null);
+    try {
+      const updated = await acknowledgeIncident(incident.messageId, responderName, note, token);
+      setResponderName("");
+      setNote("");
+      onUpdated(updated);
+    } catch (err) {
+      setAckError(err instanceof Error ? err.message : "Failed to record acknowledgement");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <section className="card detail-section" aria-label="Incident details">
+      <div className="row-between">
+        <div>
+          <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.25rem" }}>
+            {incident.category}
+          </h2>
+          <div className="mono" style={{ marginTop: 4 }}>
+            ID: {incident.messageId}
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <span className={`pill ${incident.priority === 1 ? "pill-critical" : incident.priority === 2 ? "pill-warning" : "pill-neutral"}`}>
+            <span className="pill-dot" />
+            {priorityLabel(incident.priority)}
+          </span>
+          <span className={`pill ${isResponderAcked ? "pill-success" : "pill-info"}`}>
+            <span className="pill-dot" />
+            {isResponderAcked ? "Acknowledged by Responder" : "Received by Gateway (Pending Response)"}
+          </span>
+        </div>
+      </div>
+
+      <p style={{ margin: 0, fontSize: "1rem", whiteSpace: "pre-wrap" }}>{incident.content}</p>
+
+      <CoordinatePanel location={incident.location} />
+
+      <div className="meta-grid">
+        <div>
+          <div className="meta-label">Created on Origin</div>
+          <div className="meta-value mono">{formatTime(incident.createdAtMs)}</div>
+        </div>
+        <div>
+          <div className="meta-label">Gateway Received</div>
+          <div className="meta-value mono">{formatTime(incident.receivedAtMs)}</div>
+        </div>
+        <div>
+          <div className="meta-label">Origin Device</div>
+          <div className="meta-value mono">{incident.originDeviceId}</div>
+        </div>
+        <div>
+          <div className="meta-label">Submitted By Device</div>
+          <div className="meta-value mono">
+            {incident.submittedByDeviceId || "Same as origin / unspecified"}
+          </div>
+        </div>
+        {incident.affectedPeople != null && (
+          <div>
+            <div className="meta-label">Affected People</div>
+            <div className="meta-value mono">{incident.affectedPeople}</div>
+          </div>
+        )}
+        <div>
+          <div className="meta-label">Hops Remaining / SHA-256 Digest</div>
+          <div className="meta-value mono">
+            {incident.hopsRemaining} · {incident.immutableDigest.slice(0, 16)}…
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style={{ margin: "6px 0 10px", fontSize: "0.95rem" }}>Gateway Observed History</h3>
+        {incident.relayEvents.length === 0 ? (
+          <div className="meta-value">No relay events recorded.</div>
+        ) : (
+          <ul className="timeline">
+            {incident.relayEvents.map((ev) => (
+              <li key={ev.id} className="timeline-item">
+                <div className="row-between">
+                  <strong style={{ fontSize: "0.86rem" }}>{ev.eventType}</strong>
+                  <span className="mono">{formatTime(ev.createdAtMs)}</span>
+                </div>
+                {ev.detail && (
+                  <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)", marginTop: 2 }}>
+                    {ev.detail}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <form className="ack-form" onSubmit={handleAckSubmit}>
+        <h3 style={{ margin: 0, fontSize: "0.95rem" }}>Authorized Responder Action</h3>
+        {isResponderAcked ? (
+          <div className="notice-banner" style={{ background: "var(--success-bg)", color: "var(--success-ink)", borderColor: "#b3e0ce" }}>
+            Confirmed by <strong>{incident.responderAckBy}</strong>
+            {incident.responderAckAtMs ? ` at ${formatTime(incident.responderAckAtMs)}` : ""}.
+            {incident.responderAckNote ? ` Note: ${incident.responderAckNote}` : ""}
+          </div>
+        ) : (
+          <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
+            Gateway storage alone never implies rescue. Record responder acknowledgement only after an
+            authorized responder reviews and accepts this incident.
+          </div>
+        )}
+        <input
+          className="input"
+          type="text"
+          required
+          placeholder="Responder / Unit name (e.g., Rescue Unit 4)"
+          value={responderName}
+          onChange={(e) => setResponderName(e.target.value)}
+        />
+        <textarea
+          className="textarea"
+          placeholder="Optional dispatch / triage note…"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <input
+          className="input"
+          type="password"
+          placeholder="Operator token (only if AFTERNET_RESPONDER_TOKEN is set)"
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+        />
+        {ackError && <div className="error-banner">{ackError}</div>}
+        <button className="btn btn-primary" type="submit" disabled={submitting || !responderName.trim()}>
+          {submitting
+            ? "Recording acknowledgement…"
+            : isResponderAcked
+            ? "Update Responder Acknowledgement"
+            : "Confirm Responder Acknowledgement"}
+        </button>
+      </form>
+    </section>
+  );
+}

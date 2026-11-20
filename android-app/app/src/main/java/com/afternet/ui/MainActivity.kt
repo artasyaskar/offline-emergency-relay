@@ -111,6 +111,7 @@ private fun AfternetAppShell(app: AfternetApplication) {
     val onboardingDone by app.preferences.onboardingCompleted.collectAsStateWithLifecycle()
     val themePref by app.preferences.themePreference.collectAsStateWithLifecycle()
     val retentionHours by app.preferences.retentionHours.collectAsStateWithLifecycle()
+    val gatewayUrl by app.preferences.gatewayUrl.collectAsStateWithLifecycle()
     val rows by app.reports.reports.collectAsStateWithLifecycle(initialValue = emptyList())
     val bleStatus by app.transports.statuses.getValue(TransportKind.BLE_GATT).collectAsStateWithLifecycle()
     val bleLinks by app.transports.linkStates.getValue(TransportKind.BLE_GATT).collectAsStateWithLifecycle()
@@ -238,6 +239,10 @@ private fun AfternetAppShell(app: AfternetApplication) {
                         onRefreshCapabilities = {
                             capabilities = BleCapabilityDetector.detect(context)
                         },
+                        gatewayUrl = gatewayUrl,
+                        onGatewayUrlChange = { app.preferences.setGatewayUrl(it) },
+                        onCheckGateway = { url -> app.gatewayClient.checkHealth(url) },
+                        onSyncGateway = { url -> app.gatewayClient.syncPendingReports(url) },
                     )
                     TopTab.SETTINGS -> SettingsScreen(
                         localDeviceId = app.localDeviceId,
