@@ -17,7 +17,7 @@
 
 | ID | Task | Status |
 |---|---|---|
-| GW-1 | FastAPI + SQLite ingestion & validation service with local LAN contract (`gateway/backend/`, 5/5 `pytest` passing) | `AUTOMATED_TESTED` |
+| GW-1 | FastAPI + SQLite ingestion & validation service with local LAN contract (`gateway/backend/`, 6/6 `pytest` passing, live private-LAN bind + firewall diagnostics in `run_gateway.ps1`) | `AUTOMATED_TESTED` |
 | GW-2 | Android local-LAN gateway sync client (`LocalGatewayClient.kt` + `NearbyScreen.kt`, 3/3 Robolectric loopback tests passing) | `AUTOMATED_TESTED` |
 | GW-3 | React + TypeScript responder incident monitoring dashboard with offline coordinate fallback (`gateway/dashboard/`, `tsc -b && vite build` clean) | `IMPLEMENTED` |
 | GW-4 | End-to-end automated verification (physical phone-to-laptop Wi-Fi/hotspot validation pending) | `AUTOMATED_TESTED` |

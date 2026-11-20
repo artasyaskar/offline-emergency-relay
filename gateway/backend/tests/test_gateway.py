@@ -154,3 +154,29 @@ def test_immutable_digest_matches_kotlin_protocol_rules() -> None:
     )
     relayed = req.model_copy(update={"hopsRemaining": 3, "replicationRemaining": 1})
     assert immutable_digest(req) == immutable_digest(relayed)
+
+
+def test_blank_responder_name_rejected_and_offline_dashboard_served(tmp_path: Path) -> None:
+    db = tmp_path / "gw-hardening.db"
+    dist_dir = Path(__file__).resolve().parent.parent.parent / "dashboard" / "dist"
+    client = TestClient(create_app(db_path=db, clock_ms=lambda: BASE_NOW_MS, dashboard_dist_dir=dist_dir))
+
+    assert client.post("/api/v1/incidents", json=sample_payload()).status_code == 200
+
+    # Whitespace-only responder name must be rejected rather than storing empty acknowledgement.
+    blank_ack = client.post(
+        f"/api/v1/incidents/{MSG_ID_1}/acknowledge",
+        json={"responderName": "   ", "note": "ignored"},
+    )
+    assert blank_ack.status_code == 422
+
+    # Negative location accuracy must be rejected cleanly.
+    bad_loc = sample_payload(message_id=MSG_ID_2)
+    bad_loc["location"]["accuracyM"] = -5.0
+    assert client.post("/api/v1/incidents", json=bad_loc).status_code == 422
+
+    # Built offline React dashboard is served directly by FastAPI when dist/ exists.
+    if (dist_dir / "index.html").is_file():
+        index_res = client.get("/")
+        assert index_res.status_code == 200
+        assert "AFTERNET" in index_res.text

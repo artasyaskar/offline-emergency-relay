@@ -59,7 +59,7 @@ Never promote `IMPLEMENTED`, `AUTOMATED_TESTED`, or `SOFTWARE SIMULATION` to `PH
 
 ## Phase 6: Local Emergency Gateway & Dashboard (Milestone 5)
 
-- [x] **6.1** FastAPI + SQLite local gateway backend (`gateway/backend/`, 5/5 `pytest` passing) & Android opt-in local-LAN HTTP sync client (`LocalGatewayClient.kt` + `NearbyScreen.kt`, 3/3 Robolectric loopback tests passing). — `AUTOMATED_TESTED` (physical phone-to-laptop LAN test pending)
+- [x] **6.1** FastAPI + SQLite local gateway backend (`gateway/backend/`, 6/6 `pytest` passing, live LAN bind & firewall diagnostics in `run_gateway.ps1`) & Android opt-in local-LAN HTTP sync client (`LocalGatewayClient.kt` + `NearbyScreen.kt`, 3/3 Robolectric loopback tests passing). — `AUTOMATED_TESTED` (physical phone-to-laptop LAN test pending)
 - [x] **6.2** Offline-capable React + TypeScript responder dashboard (`gateway/dashboard/`, `tsc -b && vite build` clean, served statically by FastAPI with zero external CDNs, explicit no-internet coordinate fallback, and strict `RECEIVED_BY_GATEWAY` vs `ACKNOWLEDGED_BY_RESPONDER` separation). — `IMPLEMENTED`
 
 ## Phase 7: Background Relay (Milestone 6)
@@ -104,5 +104,5 @@ Never promote `IMPLEMENTED`, `AUTOMATED_TESTED`, or `SOFTWARE SIMULATION` to `PH
 ## Phase 13–15: Routing Engine, Local Gateway, Android Release
 
 - [x] **13.1–13.5** Multi-hop routing engine (`MIGRATION_3_4`, `relay_events`, paginated `INVENTORY`/`INVENTORY_REQUEST`, binary spray-and-wait conservation, 20-scenario `A → B → C` `SOFTWARE SIMULATION`). — `AUTOMATED_TESTED` (physical 3-phone test pending)
-- [x] **14.1–14.3** FastAPI + SQLite local gateway (`5/5 pytest`), Android LAN sync (`3/3 LocalGatewayClientTest`), and offline React/TypeScript dashboard (`vite build` clean) (Milestone 5). — `AUTOMATED_TESTED` (physical phone-to-laptop LAN test pending)
-- [x] **15.1–15.4** Release hardening: externalized signing config, R8 minification & resource shrinking (`2.13 MB` unsigned release APK), CI workflow update, ordinary-user install & sanitized public Git guide (`docs/RELEASE_AND_INSTALLATION_GUIDE.md`). — `AUTOMATED_TESTED` (final signed release APK awaits maintainer's local external keystore; remote CI run awaits push approval)
+- [x] **14.1–14.3** FastAPI + SQLite local gateway (`6/6 pytest`), Android LAN sync (`3/3 LocalGatewayClientTest`), and offline React/TypeScript dashboard (`vite build` clean) (Milestone 5). — `AUTOMATED_TESTED` (physical phone-to-laptop LAN test pending)
+- [x] **15.1–15.4** Release hardening & submission package: externalized signing script (`scripts/build-signed-release.ps1`), R8 minification & resource shrinking (`2.13 MB` unsigned release APK, debug diagnostics stripped), CI workflow, ordinary-user install & sanitized Git guide (`docs/RELEASE_AND_INSTALLATION_GUIDE.md`), demo/submission package (`docs/DEMO_AND_SUBMISSION_GUIDE.md`), and verified Compose screenshots (`docs/screenshots/android/`). — `AUTOMATED_TESTED` (final signed release APK awaits maintainer's local external keystore; remote push/CI run awaits explicit approval)

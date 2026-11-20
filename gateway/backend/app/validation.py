@@ -6,6 +6,7 @@ Matches Kotlin `com.afternet.protocol.MessagePolicy` byte-for-byte.
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 from typing import Optional
 
@@ -101,8 +102,13 @@ def validate_incident(req: IncidentIngestRequest, now_ms: int) -> Optional[str]:
         return "INVALID_SCHEMA"
 
     if req.location is not None:
+        if not (math.isfinite(req.location.lat) and math.isfinite(req.location.lon)):
+            return "INVALID_SCHEMA"
         if not (-90.0 <= req.location.lat <= 90.0) or not (-180.0 <= req.location.lon <= 180.0):
             return "INVALID_SCHEMA"
+        if req.location.accuracyM is not None:
+            if not math.isfinite(req.location.accuracyM) or req.location.accuracyM < 0.0:
+                return "INVALID_SCHEMA"
         if req.location.capturedAtMs is not None:
             if req.location.capturedAtMs <= 0 or req.location.capturedAtMs > now_ms + MAX_CLOCK_SKEW_MS:
                 return "INVALID_SCHEMA"

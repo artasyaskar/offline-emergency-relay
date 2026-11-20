@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Optional
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class LocationModel(BaseModel):
@@ -78,6 +78,14 @@ class IncidentResponse(BaseModel):
 class ResponderAckRequest(BaseModel):
     responderName: str = Field(min_length=1, max_length=120)
     note: Optional[str] = Field(default=None, max_length=500)
+
+    @field_validator("responderName")
+    @classmethod
+    def responder_name_not_blank(cls, value: str) -> str:
+        trimmed = value.strip()
+        if not trimmed:
+            raise ValueError("responderName must not be blank")
+        return trimmed
 
 
 class HealthResponse(BaseModel):

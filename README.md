@@ -1,69 +1,135 @@
 # AFTERNET
 
-An open, cross-platform, internet-independent emergency communication protocol for participating Android and iOS devices. It uses native Bluetooth LE GATT and store-carry-forward routing.
+An offline-first, peer-to-peer emergency communication and store-carry-forward networking system for participating Android devices and an internet-independent local emergency gateway. Built on native Bluetooth Low Energy (BLE GATT), transactional Room SQLite persistence, binary spray-and-wait multi-hop routing, and a local FastAPI + React responder console.
 
-> The emergency report must survive even when the network fails.
+> **The emergency report must survive even when the network fails.**
 
-**Status:** active development (`v0.3.0-beta`). The Android app, platform-independent Kotlin protocol core, multi-hop store-carry-forward routing engine, and internet-independent local emergency gateway (FastAPI/SQLite + offline React/TypeScript dashboard) build and pass `53/53` automated tests (including a 20-scenario 3-node `A → B → C` **SOFTWARE SIMULATION**). Direct native BLE GATT message transfer, Room persistence, and `ACK_STORED` have been physically validated on specific Android pairs (`docs/validation/`); physical 3-phone multi-hop and phone-to-laptop LAN validation remain pending. Background relay and iOS are deferred. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [docs/RELEASE_AND_INSTALLATION_GUIDE.md](docs/RELEASE_AND_INSTALLATION_GUIDE.md).
+**Current release:** `v0.3.0-beta` (`versionCode = 3`, `com.afternet`) — **54 / 54 automated tests passing**, `0` Android Lint errors/fatal, debug APK (`17.22 MB`) and R8-minified unsigned release APK (`2.13 MB`) built and verified. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [docs/DEMO_AND_SUBMISSION_GUIDE.md](docs/DEMO_AND_SUBMISSION_GUIDE.md).
 
-## What AFTERNET is and is not
+---
 
-- It is a protocol and an app. Two devices can exchange data only when both run a compatible AFTERNET app.
-- It works without internet or mobile data, within Bluetooth range, through phones that carry reports for each other.
-- It does not reach phones without AFTERNET. Universal public alerts need carrier-level Cell Broadcast, which is outside this project.
-- A message reaching another phone is not rescue. Only an acknowledgement from an authorized responder means that.
+## What AFTERNET Is — and Is Not
 
-## Repository layout
+- **Local-first:** Creating and saving an SOS writes to local Room SQLite immediately and never depends on internet, mobile data, servers, or nearby peers.
+- **Opportunistic peer relay:** Participating Android phones running AFTERNET discover each other over native BLE GATT, exchange paginated message inventories (`INVENTORY` / `INVENTORY_REQUEST`), persist reports transactionally before sending `ACK STORED`, and carry reports onward using binary spray-and-wait copy conservation.
+- **Internet-independent local gateway:** When a carrying phone reaches a laptop running the AFTERNET local gateway on an isolated Wi-Fi or hotspot (no internet required), it explicitly uploads stored reports over private RFC 1918 LAN HTTP to SQLite and a zero-CDN React/TypeScript responder dashboard.
+- **Honest status semantics:** Saving locally, reaching a nearby peer (`RECEIVED_BY_PEER`), forwarding (`FORWARDED`), or reaching a local gateway (`RECEIVED_BY_GATEWAY`) is **never** presented as rescue confirmation. Only an explicit responder action sets `ACKNOWLEDGED_BY_RESPONDER`.
+- **Not a public alert system:** AFTERNET communicates only between participating apps; it does not replace carrier Cell Broadcast or emergency 911/112 infrastructure.
 
-| Path | What it is |
-|---|---|
-| `android-app/` | Android application (Gradle root, `com.afternet`, `v0.3.0-beta`). Module `:app`. |
-| `protocol/` | Platform-independent protocol core in Kotlin (envelope, frames, bodies, rules, routing). |
-| `gateway/backend/` | Internet-independent local emergency gateway (Python FastAPI + SQLite + pytest). |
-| `gateway/dashboard/` | Offline-capable responder incident dashboard (React + TypeScript + Vite, zero external CDNs). |
-| `docs/AFTERNET_PROTOCOL.md` | Wire format and rules any implementation must follow. |
-| `docs/NETWORKING_ARCHITECTURE.md` | Layers, transports, compatibility claims, validation matrix. |
-| `docs/IOS_INTEROPERABILITY.md` | iOS CoreBluetooth design, permissions, background limits. |
-| `docs/SECURITY_THREAT_MODEL.md` | Trust boundaries, threat analysis, and honest v1 security disclosures. |
-| `docs/RELEASE_AND_INSTALLATION_GUIDE.md` | Ordinary-user APK install guide, externalized release signing, local gateway runbook, and sanitized Git export strategy. |
-| `docs/validation/` | Sanitised physical-device validation records. |
-| `.kiro/` | Kiro project specs, steering, and IDE hooks (synchronized with `.agents/`). |
-| `AGENTS.md` & `.agents/` | Antigravity-native project guide, engineering rules, reusable skills, and verified hooks. |
-| `android-poc/` | Original two-phone Google Nearby PoC. Kept as reference. Not part of the main app. |
-| `POC_SPECIFICATION.md` | Acceptance criteria for the original PoC. |
-| `.github/workflows/build-apk.yml` | CI verification for Android tests, lint, debug/release APKs, FastAPI pytest, and React build. |
+---
 
-## Build
+## System Architecture
 
-See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md). Short form (Windows PowerShell, JDK 17 and Android SDK installed):
+```mermaid
+flowchart TB
+    L3["Layer 3 — Product UI & App State\nJetpack Compose (Material 3, offline Manrope/Inter/Roboto Mono, Urdu RTL)\nRoom SQLite v4 (messages, copy_state, peer_deliveries, relay_events)"]
+    L2["Layer 2 — Platform-Independent Protocol Core (protocol/, pure Kotlin/JVM)\nEnvelope (SHA-256) · Fragmenter/Reassembler · HELLO/MESSAGE/ACK/NACK/INVENTORY\nMessagePolicy · Binary Spray-and-Wait Routing · OutgoingConnectionPolicy"]
+    L1["Layer 1 — Transports\nPrimary: Native Android BLE GATT (Client + Server + Advertiser + Scanner)\nOpt-in LAN Sync: LocalGatewayClient (RFC 1918 private LAN only)"]
+    L0["Layer 0 — Platform & Local Gateway\nAndroid BLE APIs (minSdk 26, targetSdk 36) · Room SQLite\nLaptop Gateway: FastAPI + WAL SQLite + Offline React/TypeScript Dashboard"]
 
-```powershell
-cd android-app
-.\gradlew.bat :app:assembleDebug --no-daemon
+    L3 --> L2 --> L1 --> L0
 ```
 
-Output: `android-app\app\build\outputs\apk\debug\app-debug.apk`.
+---
 
-## Compatibility status
+## Honest Verification Matrix
 
-Three statuses are kept separate. Physical validation applies strictly to the specific pairs documented in `docs/validation/` and never implies universal compatibility.
+AFTERNET keeps **Physical-Device Validation**, **Automated Software Simulation**, **Automated Unit/UI Tests**, and **Deferred** work strictly separated.
 
-| Pair | Designed | Implemented | Physically validated |
-|---|---|---|---|
-| Android to Android (native BLE GATT, direct) | Yes | Yes | Pair-level only: realme Note 50 ↔ itel A50C/A669L, realme Note 50 ↔ SEGO Note 70, realme Note 50 ↔ Samsung Galaxy A21s (`docs/validation/`). Rotating-address mitigation physical re-test pending. |
-| Android to iPhone | Yes | No | No |
-| iPhone to iPhone | Yes | No | No |
+| Capability | Verification Tier | Evidence |
+|---|---|---|
+| Platform-independent wire protocol (`protocol/`): framing, SHA-256 envelopes, codecs, paginated `INVENTORY`/`INVENTORY_REQUEST`, budgets, `OutgoingConnectionPolicy` | `AUTOMATED_TESTED` (`19/19`) | [`ProtocolCoreTest.kt`](protocol/src/test/kotlin/com/afternet/protocol/ProtocolCoreTest.kt), [`OutgoingConnectionPolicyTest.kt`](protocol/src/test/kotlin/com/afternet/protocol/OutgoingConnectionPolicyTest.kt) |
+| Direct Android-to-Android native BLE GATT transfer, Room commit before `ACK STORED`, `DUPLICATE_STORED`, failure injection | `PHYSICALLY_VALIDATED` *(pair-level, prior `v0.1.0-alpha` build)* | [`docs/validation/`](docs/validation/README.md) (realme Note 50 ↔ itel A50C/A669L, realme ↔ SEGO Note 70, realme ↔ Samsung Galaxy A21s) |
+| Room v1 → v2 → v3 → v4 additive persistence (`relay_events`, atomic rollback, dedup, conflict protection) | `AUTOMATED_TESTED` (`7/7`) | [`ReportRepositoryRoomTest.kt`](android-app/app/src/test/java/com/afternet/storage/ReportRepositoryRoomTest.kt) |
+| Multi-hop `A → B → C` store-carry-forward routing (20 scenarios on 3 independent persistent Room SQLite DBs) | `AUTOMATED_TESTED` (**SOFTWARE SIMULATION**; physical 3-phone test pending) | [`ThreeNodeRoutingSimulationTest.kt`](android-app/app/src/test/java/com/afternet/routing/ThreeNodeRoutingSimulationTest.kt), [`ADR 0002`](docs/adr/0002-multi-hop-routing-and-budget-conservation.md) |
+| Android product UI (Onboarding, Home, Create SOS, Reports, Incident Details, Nearby & Relay, Settings, Urdu RTL, debug-gated Diagnostics) | `AUTOMATED_TESTED` (`12/12`, `0` Lint errors; physical re-test pending) | [`AfternetUiAndScreenshotTest.kt`](android-app/app/src/test/java/com/afternet/ui/AfternetUiAndScreenshotTest.kt), [`docs/screenshots/android/`](docs/screenshots/android/) |
+| Local Emergency Gateway (FastAPI + SQLite), Offline React/TypeScript Dashboard, and Android `LocalGatewayClient` | `AUTOMATED_TESTED` (`6/6` FastAPI + `3/3` Android loopback + live LAN bind check; physical phone-to-laptop Wi-Fi test pending) | [`test_gateway.py`](gateway/backend/tests/test_gateway.py), [`LocalGatewayClientTest.kt`](android-app/app/src/test/java/com/afternet/gateway/LocalGatewayClientTest.kt) |
+| R8-minified & resource-shrunk release packaging (`2.13 MB`, debug diagnostics stripped) | `AUTOMATED_TESTED` *(unsigned; signed release awaits maintainer's external keystore)* | [`scripts/build-signed-release.ps1`](scripts/build-signed-release.ps1), [`docs/RELEASE_AND_INSTALLATION_GUIDE.md`](docs/RELEASE_AND_INSTALLATION_GUIDE.md) |
+| Background BLE foreground service (`RelayService`) | `DEFERRED` (foreground-only today) | Milestone 6 |
+| Native iOS CoreBluetooth interoperability | `BLOCKED / DEFERRED` (design spec only; requires macOS, Xcode, iPhone) | [`docs/IOS_INTEROPERABILITY.md`](docs/IOS_INTEROPERABILITY.md) |
 
-The first physical test matrix is realme Note 50, SEGO Note 70 and Samsung Galaxy A21s. Results will be recorded under `docs/validation/`.
+---
 
-## Design principles
+## Application Screenshots (`v0.3.0-beta`, Synthetic Test Data)
 
-1. **Local first.** An SOS is saved on the phone before any networking.
-2. **No central server.** Core functions do not depend on the internet.
-3. **Honest status.** Peer storage is not reported as rescue.
-4. **Cross-platform by design.** Compatibility comes from protocol negotiation and runtime capability checks, never from manufacturer or model names.
-5. **No hidden background claims.** Background relay is limited by the OS and shown as such.
+Rendered directly from the production Jetpack Compose UI via automated pixel capture (`AfternetUiAndScreenshotTest`, synthetic data only):
+
+| Onboarding | Home (Light) | Create SOS | Nearby & Relay (Dark) | Urdu RTL |
+|---|---|---|---|---|
+| ![Onboarding](docs/screenshots/android/01-onboarding-light.png) | ![Home Light](docs/screenshots/android/02-home-light.png) | ![Create SOS](docs/screenshots/android/04-create-sos-light.png) | ![Nearby Dark](docs/screenshots/android/06-nearby-active-dark.png) | ![Urdu RTL](docs/screenshots/android/09-home-urdu-rtl.png) |
+
+Live laptop responder dashboard screenshots (`Empty`, `RECEIVED_BY_GATEWAY`, and `ACKNOWLEDGED_BY_RESPONDER`) are captured with clearly labeled `[SYNTHETIC DEMO]` data during the physical gateway run (see [`docs/DEMO_AND_SUBMISSION_GUIDE.md`](docs/DEMO_AND_SUBMISSION_GUIDE.md)).
+
+---
+
+## Quickstart
+
+### 1. Run Automated Verification Suites (Windows PowerShell)
+
+```powershell
+# Pure Kotlin protocol core (19 tests)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-protocol-tests.ps1
+
+# Android Room, 3-node software simulation, gateway client, Compose UI, Lint & APKs
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.9-hotspot'
+$env:ANDROID_HOME = "$env:USERPROFILE\Android\Sdk"
+Set-Location android-app
+.\gradlew.bat :protocol:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --no-daemon
+
+# FastAPI + SQLite Local Emergency Gateway (6 tests)
+Set-Location ..\gateway\backend
+.\.venv\Scripts\python.exe -m pytest -v tests\test_gateway.py
+```
+
+### 2. Build a Signed Distributable Release APK (External Keystore Only)
+
+Never commit keystores or passwords to Git. Run the interactive release builder (keeps the keystore strictly outside the repository, verifies with `apksigner verify --verbose`, checks `aapt2 dump badging`, and prints the signed SHA-256):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-signed-release.ps1
+```
+
+Ordinary-user installation instructions (no Android Studio, ADB, or USB debugging required) are in [`docs/RELEASE_AND_INSTALLATION_GUIDE.md`](docs/RELEASE_AND_INSTALLATION_GUIDE.md).
+
+### 3. Run the Internet-Independent Local Emergency Gateway & Dashboard
+
+```powershell
+# Build the zero-CDN offline React bundle (once, or after dashboard edits)
+Set-Location gateway\dashboard
+npm install
+npm run build
+
+# Start FastAPI on 0.0.0.0:8765 (prints both laptop 127.0.0.1 and private LAN IPv4 URLs + Firewall check)
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\backend\run_gateway.ps1
+```
+
+---
+
+## Security Disclosure & Known Limitations (Protocol v1)
+
+- **Use synthetic data for demonstrations:** Protocol v1 is an early-stage engineering product, not certified public emergency infrastructure.
+- **Unencrypted local storage:** Room SQLite (Android) and SQLite (laptop gateway) are currently unencrypted at rest (Android databases and preferences are excluded from OS cloud backups via `backup_rules.xml` / `data_extraction_rules.xml`).
+- **Plaintext wireless/LAN payloads:** BLE GATT characteristics carry plaintext JSON; opt-in local gateway uploads use cleartext HTTP strictly on private RFC 1918 / link-local / `.local` Wi-Fi networks (`LocalGatewayClient` blocks public cleartext HTTP URLs).
+- **Integrity without sender authentication:** SHA-256 protects payload integrity and detects conflicting duplicates, but does not prove cryptographic sender identity. Responders must treat incoming reports as unverified until signatures are added.
+- **Foreground-only BLE:** Discovery, heartbeats, and relay run while the app is open in the foreground.
+
+See [`docs/SECURITY_THREAT_MODEL.md`](docs/SECURITY_THREAT_MODEL.md) for the complete trust-boundary analysis.
+
+---
+
+## Repository Layout
+
+| Path | Responsibility |
+|---|---|
+| [`android-app/`](android-app/) | Canonical Android Gradle root (`com.afternet`, Kotlin, Compose, Room v4, Native BLE GATT, `LocalGatewayClient`). |
+| [`protocol/`](protocol/) | Platform-independent Kotlin/JVM wire protocol (`:protocol`). Zero Android dependencies. |
+| [`gateway/backend/`](gateway/backend/) | Internet-independent FastAPI + WAL SQLite local gateway, `run_gateway.ps1`, and `pytest` acceptance suite. |
+| [`gateway/dashboard/`](gateway/dashboard/) | Offline-capable React + TypeScript responder dashboard (compiled static assets served by FastAPI at `/`). |
+| [`scripts/`](scripts/) | Verified automation (`run-protocol-tests.ps1`, `build-signed-release.ps1`, and hook guards). |
+| [`docs/`](docs/) | Normative specs (`AFTERNET_PROTOCOL.md`, `NETWORKING_ARCHITECTURE.md`, `IOS_INTEROPERABILITY.md`, `SECURITY_THREAT_MODEL.md`), ADRs, [`RELEASE_AND_INSTALLATION_GUIDE.md`](docs/RELEASE_AND_INSTALLATION_GUIDE.md), [`DEMO_AND_SUBMISSION_GUIDE.md`](docs/DEMO_AND_SUBMISSION_GUIDE.md), [`screenshots/`](docs/screenshots/android/), and [`validation/`](docs/validation/README.md). |
+| [`.kiro/`](.kiro/) & [`.agents/`](.agents/) | Synchronized Kiro feature specifications/steering and Antigravity engineering rules, skills, and hooks. |
+| [`android-poc/`](android-poc/) | Legacy two-phone Google Nearby PoC (reference only; excluded from product build). |
 
 ## License
 
-See [LICENSE](LICENSE).
+See [LICENSE](LICENSE). Bundled typography (Manrope, Inter, Roboto Mono) is included offline under the SIL Open Font License 1.1 (`android-app/app/src/main/assets/licenses/`).

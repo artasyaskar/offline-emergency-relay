@@ -176,7 +176,7 @@ class GatewayStore:
                     ts,
                     req.category,
                     req.priority,
-                    req.content.strip(),
+                    req.content,
                     req.location.lat if req.location else None,
                     req.location.lon if req.location else None,
                     req.location.accuracyM if req.location else None,

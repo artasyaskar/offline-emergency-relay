@@ -1,0 +1,138 @@
+# AFTERNET — Physical Integration, Demo Script & Submission Package
+
+**Release:** `v0.3.0-beta` (`versionCode = 3`, `com.afternet`)  
+**Verification rule:** Always keep **Physical-device validation**, **Automated software simulation**, and **Unvalidated / deferred capabilities** strictly separated. Never claim physical three-phone mesh or signed production deployment until actually executed and recorded.
+
+---
+
+## 1. End-to-End System Architecture
+
+```mermaid
+flowchart LR
+    subgraph A["Phone A — Origin (Android, Offline)"]
+        A_UI["Compose SOS UI\n(Local-first save)"]
+        A_DB[("Room SQLite v4\nmessages + copy_state\n+ relay_events")]
+        A_BLE["Native BLE GATT\n+ Binary Spray Engine"]
+        A_UI --> A_DB --> A_BLE
+    end
+
+    subgraph B["Phone B — Carrier (Android, Offline)"]
+        B_BLE["Native BLE GATT\nINVENTORY / MESSAGE / ACK"]
+        B_DB[("Room SQLite v4\nCommit before ACK_STORED")]
+        B_LAN["LocalGatewayClient\n(Opt-in RFC 1918 LAN HTTP)"]
+        B_BLE --> B_DB --> B_LAN
+    end
+
+    subgraph C["Phone C — Optional 2nd Hop\n(Software-simulated today;\nphysical 3-phone test pending)"]
+        C_BLE["Native BLE GATT\nINVENTORY_REQUEST -> Forward"]
+        C_DB[("Room SQLite v4")]
+        C_BLE --> C_DB
+    end
+
+    subgraph GW["Laptop Local Emergency Gateway (No Internet Required)"]
+        API["FastAPI Server (0.0.0.0:8765)\nSHA-256 Digest Parity + Dedup/Conflict"]
+        SQL[("Gateway SQLite (WAL)\nRECEIVED_BY_GATEWAY vs\nACKNOWLEDGED_BY_RESPONDER")]
+        DASH["Offline React + TypeScript\nResponder Dashboard (static /)"]
+        API --> SQL --> DASH
+    end
+
+    A_BLE -- "Native BLE GATT\n(No internet / no SIM)" --> B_BLE
+    B_BLE -. "Multi-hop BLE relay\n(AUTOMATED_TESTED simulation)" .-> C_BLE
+    B_LAN -- "Isolated Local Wi-Fi / Hotspot\n(No internet/WAN)" --> API
+    C_DB -. "Optional LAN sync" .-> API
+```
+
+---
+
+## 2. Offline Local Network & Windows Firewall Setup (Pre-Flight)
+
+> **Critical networking rule:** `http://127.0.0.1:8765` only works inside the laptop's browser. Android phones **must** connect to the laptop's real private LAN IPv4 address (e.g., `http://192.168.43.10:8765` or `http://192.168.5.243:8765`), and Windows Firewall must permit inbound TCP `8765` on the **Private** network profile.
+
+1. **Create an internet-independent local Wi-Fi network:**
+   - Option A: A local Wi-Fi router with its WAN / internet cable unplugged.
+   - Option B: A mobile hotspot with mobile data **turned OFF** (or airplane mode + Wi-Fi on a dedicated router).
+2. **Connect BOTH the laptop and Phone B (Itel) to that isolated Wi-Fi.**
+3. **Ensure Windows marks that Wi-Fi as `Private` and allows inbound TCP `8765` (run once in Administrator PowerShell):**
+   ```powershell
+   # Check active Wi-Fi profile category:
+   Get-NetConnectionProfile
+
+   # Switch Wi-Fi to Private if it shows Public:
+   Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
+
+   # Allow Android phones on the Private LAN to reach FastAPI port 8765:
+   New-NetFirewallRule -DisplayName "AFTERNET Local Gateway (TCP 8765)" `
+     -Direction Inbound -Protocol TCP -LocalPort 8765 -Profile Private -Action Allow
+   ```
+4. **Start the gateway (optional responder station token):**
+   ```powershell
+   # Optional: require a responder token for explicit acknowledgement
+   $env:AFTERNET_RESPONDER_TOKEN = "demo-station-2026"
+
+   powershell -NoProfile -ExecutionPolicy Bypass -File d:\offline-emergency-relay\gateway\backend\run_gateway.ps1
+   ```
+   `run_gateway.ps1` prints the exact laptop dashboard URL (`http://127.0.0.1:8765`) AND every active private LAN IPv4 URL (e.g., `http://192.168.x.x:8765`), along with live firewall/profile diagnostics.
+
+---
+
+## 3. Physical Two-Phone-to-Laptop Integration Runbook (`Realme A → Itel B → Laptop`)
+
+Use **synthetic emergency data only** (clearly prefixed with `[SYNTHETIC DEMO]`) because protocol v1 does not yet encrypt SQLite at rest or sign messages cryptographically.
+
+| Step | Device | Action | Expected Honest State |
+|---|---|---|---|
+| 1 | Realme (A) & Itel (B) | Install the **signed** `v0.3.0-beta` release APK (via Files app, no ADB/USB needed). Turn mobile data and internet OFF. | Both launch cleanly; zero debug diagnostics visible in release build. |
+| 2 | Realme (A) | Create a synthetic SOS (e.g. `MEDICAL`, `P1`, `[SYNTHETIC DEMO] Two injured near Canal Bridge`, optional affected people = `2`, optional location toggle). | Saves locally to Room first: `"Emergency report saved on this device."` (never claims rescue). |
+| 3 | Realme (A) & Itel (B) | Open **Nearby & Relay** on both phones and start discovery. | Real native BLE GATT connection & HELLO handshake establish. |
+| 4 | Realme (A) → Itel (B) | Wait for automatic transfer (`INVENTORY` → `MESSAGE` → Room commit → `ACK STORED`). | Itel stores the report in Room; Realme transitions to **Stored by nearby peer**. |
+| 5 | Realme (A) | Disconnect or turn **Bluetooth OFF** on Realme (A). | Itel retains the carried report and forwarding state in Room SQLite. |
+| 6 | Laptop | Start `gateway\backend\run_gateway.ps1` and open `http://127.0.0.1:8765`. | Dashboard shows **Gateway Online**, `0` incidents, empty-state banner. Capture `docs/screenshots/dashboard/01-gateway-empty.png`. |
+| 7 | Itel (B) + Laptop | Connect Itel (B) and laptop to the same isolated local Wi-Fi (no internet). | Private IPv4 reachable on port `8765`. |
+| 8 | Itel (B) | In **Nearby & Relay → Local Emergency Gateway (Wi-Fi / LAN)**, enter the laptop's printed LAN URL (`http://192.168.x.x:8765`), tap **Test**, then **Sync Reports**. | Gateway validates schema + SHA-256 digest, persists to SQLite, returns `STORED` + `RECEIVED_BY_GATEWAY`. Itel updates report to **At local gateway**. |
+| 9 | Laptop Browser | Observe the live dashboard (`http://127.0.0.1:8765`). | Incident appears with `RECEIVED_BY_GATEWAY` (NOT rescued), real timestamps, origin & carrier IDs, offline coordinate fallback panel, and gateway relay timeline. Capture `docs/screenshots/dashboard/02-gateway-received-synthetic.png`. |
+| 10 | Laptop Browser | Submit **Confirm Responder Acknowledgement** (enter responder name, note, and token if set). | Transitions explicitly to `ACKNOWLEDGED_BY_RESPONDER` with audit event `RESPONDER_ACKNOWLEDGED`. Capture `docs/screenshots/dashboard/03-gateway-responder-ack-synthetic.png`. |
+| 11 | Record Evidence | Fill in `docs/validation/TEMPLATE-two-phone-gateway-validation.md` into a dated folder under `docs/validation/`. | Sanitized physical evidence saved (no raw IMEI, MAC, phone numbers, or real personal data). |
+
+### Optional Third-Phone Extension (`Realme A → Itel B → SEGO/Samsung C → Laptop`)
+If a third compatible Android phone becomes available:
+- After Step 5 (with Realme A OFF), bring Phone C near Phone B over BLE.
+- Observe `INVENTORY` → `INVENTORY_REQUEST` → `MESSAGE` → `ACK STORED` from B to C (B transitions to **Forwarded**, C stores the report).
+- Then disconnect B and sync Phone C to the Laptop Gateway over offline Wi-Fi.
+- Record separately under `docs/validation/`. Until executed on 3 physical phones, state clearly that 3-node multi-hop is verified via **automated software simulation** only.
+
+---
+
+## 4. Accurate 4-Minute Hackathon Demonstration Script
+
+1. **0:00–0:40 — Problem & Local-First Guarantee (Live Phone A)**
+   - Show Phone A with mobile data and internet OFF. Create a `[SYNTHETIC DEMO]` SOS report.
+   - Emphasize: *"Saving an SOS never waits for internet, servers, or peers — and notice the app honestly says 'saved on this device', never pretending rescue is on the way."*
+2. **0:40–1:30 — Offline Direct BLE Transfer & Durable ACK (Live Phone A → Phone B)**
+   - Open **Nearby & Relay** on Phones A and B. Show real BLE discovery, transfer, Room persistence on Phone B, and `ACK STORED` updating Phone A to *Stored by nearby peer*.
+   - Turn Bluetooth OFF on Phone A to prove Phone B retains the carried report independently.
+3. **1:30–2:30 — Offline Local LAN Gateway & Explicit Responder Acknowledgement (Live Phone B → Laptop)**
+   - Show the laptop and Phone B on isolated local Wi-Fi (no internet).
+   - Tap **Test** → **Sync Reports** on Phone B. Show the incident arrive immediately on the offline React dashboard as `RECEIVED_BY_GATEWAY` with real coordinates in the offline fallback panel.
+   - Explicitly perform **Confirm Responder Acknowledgement** (with optional station token) to demonstrate the deliberate boundary between `RECEIVED_BY_GATEWAY` and `ACKNOWLEDGED_BY_RESPONDER`.
+4. **2:30–3:20 — Multi-Hop Store-Carry-Forward Engine & 3-Node Software Simulation**
+   - Show the automated test suite (`54/54` passing) and specifically highlight `ThreeNodeRoutingSimulationTest` (20 scenarios across three independent persistent Room SQLite databases: `A → B → [A disconnects & B restarts] → C`, binary spray-and-wait copy conservation `8 + 4 + 4 = 16`, duplicate & conflicting-payload protection, lost-ACK recovery).
+   - Explicitly clarify: *"Three-node A → B → C forwarding is verified in our automated software simulation using production Room databases and wire framing; physical multi-hop validation on three concurrent phones is our next hardware milestone."*
+5. **3:20–4:00 — Honest Scope, Security & Engineering Discipline**
+   - State current v1 security boundaries honestly (unencrypted SQLite, plaintext BLE GATT, cleartext private-LAN HTTP, SHA-256 integrity without sender signatures; synthetic data used for demo).
+   - Note deferred roadmap cleanly: Background BLE foreground service (Milestone 6), encryption at rest + cryptographic signatures, and native iOS CoreBluetooth (Milestone 8).
+
+---
+
+## 5. Automated Evidence & Submission Artifacts Checklist
+
+- **Automated Test Suite (`54 / 54` passed):**
+  - `:protocol:test` — `19 / 19` (`ProtocolCoreTest` 10 + `OutgoingConnectionPolicyTest` 9)
+  - `ReportRepositoryRoomTest` — `7 / 7` (additive migrations v1→v2→v3→v4, atomic rollback, dedup, conflict rejection)
+  - `ThreeNodeRoutingSimulationTest` — `7 / 7` suites / `20 / 20` scenarios (**SOFTWARE SIMULATION**)
+  - `LocalGatewayClientTest` — `3 / 3` (RFC 1918 LAN URL enforcement, local+carried sync, HTTP 500 honesty)
+  - `AfternetUiAndScreenshotTest` + `UiStateFormattersTest` — `12 / 12`
+  - `gateway/backend` (`pytest`) — `6 / 6` (ingest, dedup, conflict 409, expiry/size/category rejection, restart persistence, token auth, blank responder-name rejection, offline static dashboard serving)
+- **Android Lint:** `0` errors, `0` fatal (`:app:lintDebug` and `:app:lintVitalRelease`).
+- **Rendered Android App Screenshots (9 verified synthetic Compose renders):** [`docs/screenshots/android/`](screenshots/android/).
+- **Historical Physical Validation Records (pair-level BLE):** [`docs/validation/`](validation/README.md).
+- **Release & Sanitized Git Guide:** [`docs/RELEASE_AND_INSTALLATION_GUIDE.md`](RELEASE_AND_INSTALLATION_GUIDE.md) and [`scripts/build-signed-release.ps1`](../scripts/build-signed-release.ps1).

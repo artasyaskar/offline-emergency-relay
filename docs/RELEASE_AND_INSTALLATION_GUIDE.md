@@ -29,9 +29,19 @@ Ordinary users do **not** need Android Studio, ADB, USB debugging, or a developm
 
 Never place keystores or passwords inside this repository, and never paste passwords into chat or logs.
 
-### Step A — Create a persistent release keystore outside the repository (once)
+### Recommended 1-Command Workflow (`scripts/build-signed-release.ps1`)
 
-Keep this keystore backed up securely — all future AFTERNET APK updates must use the same signing identity and application ID (`com.afternet`).
+This verified script keeps your keystore strictly outside Git (default `%USERPROFILE%\afternet-release-keys\afternet-release.jks`), launches `keytool` interactively if no keystore exists yet, reads passwords hidden via `Read-Host -AsSecureString`, clears credentials immediately after Gradle exits, builds the R8-minified signed release APK, runs `apksigner verify --verbose`, inspects `aapt2 dump badging`, and prints the final SHA-256 checksum:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File d:\offline-emergency-relay\scripts\build-signed-release.ps1
+```
+
+### Manual Steps (Reference)
+
+#### Step A — Create a persistent release keystore outside the repository (once)
+
+Keep this keystore backed up in two secure locations outside Git — all future AFTERNET APK updates must use the same signing identity and application ID (`com.afternet`).
 
 ```powershell
 $keystoreDir = "$env:USERPROFILE\afternet-release-keys"
@@ -95,9 +105,15 @@ $env:AFTERNET_RESPONDER_TOKEN = "your-local-station-passphrase"
 powershell -NoProfile -ExecutionPolicy Bypass -File d:\offline-emergency-relay\gateway\backend\run_gateway.ps1
 ```
 
-1. Open the printed dashboard URL on the laptop (e.g. `http://127.0.0.1:8765`).
-2. Connect the Android phone carrying stored SOS reports to the **same local Wi-Fi or hotspot** (internet may remain OFF).
-3. In AFTERNET on Android, open **Nearby & Relay** → **Local Emergency Gateway (Wi-Fi / LAN)**, enter the printed LAN URL (e.g. `http://192.168.43.10:8765`), tap **Test**, then tap **Sync Reports**.
+1. **Offline LAN & Windows Firewall prerequisite:** Connect both the laptop and the Android phone to the same isolated local Wi-Fi/hotspot (WAN/internet may remain OFF). Ensure Windows marks that Wi-Fi as **Private** and allows inbound TCP `8765`:
+   ```powershell
+   # Run in Administrator PowerShell once if phones cannot reach http://<LAN-IP>:8765:
+   Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
+   New-NetFirewallRule -DisplayName "AFTERNET Local Gateway (TCP 8765)" `
+     -Direction Inbound -Protocol TCP -LocalPort 8765 -Profile Private -Action Allow
+   ```
+2. Open the printed dashboard URL on the laptop (`http://127.0.0.1:8765`). Remember `127.0.0.1` is loopback-only; Android phones must use the laptop's printed private LAN IPv4 URL (e.g. `http://192.168.43.10:8765`).
+3. In AFTERNET on Android, open **Nearby & Relay** → **Local Emergency Gateway (Wi-Fi / LAN)**, enter the printed LAN URL, tap **Test**, then tap **Sync Reports**.
 4. Stored reports transfer to SQLite, appear immediately on the dashboard as `RECEIVED_BY_GATEWAY`, and update on the phone to **At local gateway**.
 5. Only an explicit responder action on the dashboard transitions an incident to `ACKNOWLEDGED_BY_RESPONDER`.
 
