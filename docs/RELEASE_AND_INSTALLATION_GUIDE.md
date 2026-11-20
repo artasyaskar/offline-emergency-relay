@@ -21,6 +21,8 @@ Ordinary users do **not** need Android Studio, ADB, USB debugging, or a developm
    - Bluetooth permissions are requested only when you open **Nearby & Relay** and start nearby discovery.
    - Location permission is strictly optional and requested only if you turn on **Include my location** on a specific SOS report.
 
+> **Debug vs. Release APK Signing Certificate Note:** If a phone previously installed a `debug` APK (`app-debug.apk`), Android will reject an in-place upgrade to the signed release APK (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) because debug builds use the SDK debug certificate while release builds use your external keystore (`afternet-release.jks`). Preserve any needed test data or capture validation logs first before uninstalling a debug build, or install the signed release APK on a clean device. Once installed, all future releases signed with the same `afternet-release.jks` keystore update in-place cleanly without data loss.
+
 > **Security disclosure (v1):** Local SQLite storage is currently unencrypted at rest (excluded from cloud backup), BLE transfers carry plaintext JSON, and SHA-256 verifies payload integrity rather than cryptographic sender signatures. Use synthetic test reports for demonstrations until encryption and signing are implemented.
 
 ---
@@ -98,22 +100,25 @@ npm run build
 powershell -NoProfile -ExecutionPolicy Bypass -File d:\offline-emergency-relay\gateway\backend\run_gateway.ps1
 ```
 
-Optional responder operator token (protects `POST /api/v1/incidents/{id}/acknowledge`):
+Optional responder operator token (prompts securely with hidden input and keeps the token in process memory only — never stored in Git or command history):
 
 ```powershell
-$env:AFTERNET_RESPONDER_TOKEN = "your-local-station-passphrase"
-powershell -NoProfile -ExecutionPolicy Bypass -File d:\offline-emergency-relay\gateway\backend\run_gateway.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File d:\offline-emergency-relay\gateway\backend\run_gateway.ps1 -PromptResponderToken
 ```
 
-1. **Offline LAN & Windows Firewall prerequisite:** Connect both the laptop and the Android phone to the same isolated local Wi-Fi/hotspot (WAN/internet may remain OFF). Ensure Windows marks that Wi-Fi as **Private** and allows inbound TCP `8765`:
+1. **Offline LAN & Windows Firewall prerequisite:** Connect both the laptop and the Android phone to the same trusted isolated local Wi-Fi/hotspot (WAN/mobile data may remain OFF).
+   - **NEVER change a shared university, hostel, or public Wi-Fi network to `Private`, and NEVER disable Windows Firewall.**
+   - Only switch your **own dedicated trusted hotspot or offline router** to `Private` and allow inbound TCP `8765` on `Profile Private`:
    ```powershell
-   # Run in Administrator PowerShell once if phones cannot reach http://<LAN-IP>:8765:
-   Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
+   # Run in Administrator PowerShell only for your own trusted isolated hotspot/router SSID:
+   Set-NetConnectionProfile -Name "<Your-Trusted-Hotspot-SSID>" -NetworkCategory Private
    New-NetFirewallRule -DisplayName "AFTERNET Local Gateway (TCP 8765)" `
-     -Direction Inbound -Protocol TCP -LocalPort 8765 -Profile Private -Action Allow
+     -Direction Inbound `
+     -Program "D:\offline-emergency-relay\gateway\backend\.venv\Scripts\python.exe" `
+     -Protocol TCP -LocalPort 8765 -Profile Private -Action Allow
    ```
-2. Open the printed dashboard URL on the laptop (`http://127.0.0.1:8765`). Remember `127.0.0.1` is loopback-only; Android phones must use the laptop's printed private LAN IPv4 URL (e.g. `http://192.168.43.10:8765`).
-3. In AFTERNET on Android, open **Nearby & Relay** → **Local Emergency Gateway (Wi-Fi / LAN)**, enter the printed LAN URL, tap **Test**, then tap **Sync Reports**.
+2. Open the printed dashboard URL on the laptop (`http://127.0.0.1:8765`). Remember `127.0.0.1` is loopback-only; Android phones must use the laptop's current printed private LAN IPv4 URL (`http://<current-laptop-private-ip>:8765`).
+3. In AFTERNET on Android, open **Nearby & Relay** → **Local Emergency Gateway (Wi-Fi / LAN)**, enter `http://<current-laptop-private-ip>:8765`, tap **Test**, then tap **Sync Reports**.
 4. Stored reports transfer to SQLite, appear immediately on the dashboard as `RECEIVED_BY_GATEWAY`, and update on the phone to **At local gateway**.
 5. Only an explicit responder action on the dashboard transitions an incident to `ACKNOWLEDGED_BY_RESPONDER`.
 

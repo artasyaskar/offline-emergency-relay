@@ -46,32 +46,33 @@ flowchart LR
 
 ## 2. Offline Local Network & Windows Firewall Setup (Pre-Flight)
 
-> **Critical networking rule:** `http://127.0.0.1:8765` only works inside the laptop's browser. Android phones **must** connect to the laptop's real private LAN IPv4 address (e.g., `http://192.168.43.10:8765` or `http://192.168.5.243:8765`), and Windows Firewall must permit inbound TCP `8765` on the **Private** network profile.
+> **Critical networking rule:** `http://127.0.0.1:8765` works **only** inside the laptop's own browser. Android phones **must** use the laptop's current dynamic private LAN IPv4 address printed by `run_gateway.ps1` (for example, `http://<current-laptop-private-ip>:8765`). Always re-check `run_gateway.ps1` whenever you switch routers or hotspots.
 
 1. **Create an internet-independent local Wi-Fi network:**
-   - Option A: A local Wi-Fi router with its WAN / internet cable unplugged.
-   - Option B: A mobile hotspot with mobile data **turned OFF** (or airplane mode + Wi-Fi on a dedicated router).
+   - Option A: A trusted personal Wi-Fi router with its WAN / internet cable unplugged.
+   - Option B: A dedicated mobile hotspot with mobile data **turned OFF** (client/AP isolation disabled so peer devices on the hotspot can reach the laptop).
 2. **Connect BOTH the laptop and Phone B (Itel) to that isolated Wi-Fi.**
-3. **Ensure Windows marks that Wi-Fi as `Private` and allows inbound TCP `8765` (run once in Administrator PowerShell):**
+3. **Firewall & Network Profile Security Rule (Run Once in Administrator PowerShell):**
+   - **NEVER change a shared university, hostel, or public Wi-Fi network to `Private`, and NEVER disable Windows Firewall.**
+   - Only mark your **own dedicated, trusted personal hotspot or offline router** as `Private` by explicit profile name, and allow inbound TCP `8765` strictly on `Profile Private`:
    ```powershell
-   # Check active Wi-Fi profile category:
+   # Inspect active connection profiles and identify ONLY your trusted hotspot/router name:
    Get-NetConnectionProfile
 
-   # Switch Wi-Fi to Private if it shows Public:
-   Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
+   # Switch ONLY your trusted isolated hotspot/router SSID to Private:
+   Set-NetConnectionProfile -Name "<Your-Trusted-Hotspot-SSID>" -NetworkCategory Private
 
-   # Allow Android phones on the Private LAN to reach FastAPI port 8765:
+   # Allow inbound TCP 8765 strictly on Private networks for the gateway Python process:
    New-NetFirewallRule -DisplayName "AFTERNET Local Gateway (TCP 8765)" `
-     -Direction Inbound -Protocol TCP -LocalPort 8765 -Profile Private -Action Allow
+     -Direction Inbound `
+     -Program "D:\offline-emergency-relay\gateway\backend\.venv\Scripts\python.exe" `
+     -Protocol TCP -LocalPort 8765 -Profile Private -Action Allow
    ```
-4. **Start the gateway (optional responder station token):**
+4. **Start the gateway (with hidden interactive prompt for responder station token):**
    ```powershell
-   # Optional: require a responder token for explicit acknowledgement
-   $env:AFTERNET_RESPONDER_TOKEN = "demo-station-2026"
-
-   powershell -NoProfile -ExecutionPolicy Bypass -File d:\offline-emergency-relay\gateway\backend\run_gateway.ps1
+   powershell -NoProfile -ExecutionPolicy Bypass -File d:\offline-emergency-relay\gateway\backend\run_gateway.ps1 -PromptResponderToken
    ```
-   `run_gateway.ps1` prints the exact laptop dashboard URL (`http://127.0.0.1:8765`) AND every active private LAN IPv4 URL (e.g., `http://192.168.x.x:8765`), along with live firewall/profile diagnostics.
+   `run_gateway.ps1` prompts for your token using hidden input (kept in process memory only), then prints the exact laptop dashboard URL (`http://127.0.0.1:8765`) AND every active private LAN IPv4 URL (`http://<current-laptop-private-ip>:8765`), along with live profile and firewall diagnostics.
 
 ---
 
@@ -79,19 +80,21 @@ flowchart LR
 
 Use **synthetic emergency data only** (clearly prefixed with `[SYNTHETIC DEMO]`) because protocol v1 does not yet encrypt SQLite at rest or sign messages cryptographically.
 
+> **Debug vs. Release APK Certificate Coexistence:** `app-debug.apk` (Android SDK debug key) and `app-release.apk` (`afternet-release.jks`) use different signing certificates. Android blocks installing a release-signed APK directly over an existing debug install (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Run and collect physical debug acceptance evidence via [`scripts/run-physical-gateway-acceptance.ps1`](../scripts/run-physical-gateway-acceptance.ps1) **before** replacing a phone's debug build with a clean release APK install.
+
 | Step | Device | Action | Expected Honest State |
 |---|---|---|---|
-| 1 | Realme (A) & Itel (B) | Install the **signed** `v0.3.0-beta` release APK (via Files app, no ADB/USB needed). Turn mobile data and internet OFF. | Both launch cleanly; zero debug diagnostics visible in release build. |
+| 1 | Realme (A) & Itel (B) | Install the `v0.3.0-beta` `app-debug.apk` preserving existing data via `scripts/run-physical-gateway-acceptance.ps1 -InstallDebug` (or clean-install the **signed** `app-release.apk` via Files app). Turn mobile data and internet OFF. | Both launch cleanly with existing reports retained across Room `MIGRATION_3_4`. |
 | 2 | Realme (A) | Create a synthetic SOS (e.g. `MEDICAL`, `P1`, `[SYNTHETIC DEMO] Two injured near Canal Bridge`, optional affected people = `2`, optional location toggle). | Saves locally to Room first: `"Emergency report saved on this device."` (never claims rescue). |
 | 3 | Realme (A) & Itel (B) | Open **Nearby & Relay** on both phones and start discovery. | Real native BLE GATT connection & HELLO handshake establish. |
 | 4 | Realme (A) → Itel (B) | Wait for automatic transfer (`INVENTORY` → `MESSAGE` → Room commit → `ACK STORED`). | Itel stores the report in Room; Realme transitions to **Stored by nearby peer**. |
 | 5 | Realme (A) | Disconnect or turn **Bluetooth OFF** on Realme (A). | Itel retains the carried report and forwarding state in Room SQLite. |
-| 6 | Laptop | Start `gateway\backend\run_gateway.ps1` and open `http://127.0.0.1:8765`. | Dashboard shows **Gateway Online**, `0` incidents, empty-state banner. Capture `docs/screenshots/dashboard/01-gateway-empty.png`. |
+| 6 | Laptop | Start `run_gateway.ps1 -PromptResponderToken` and open `http://127.0.0.1:8765`. | Dashboard shows **Gateway Online**, `0` incidents, empty-state banner. Capture `docs/screenshots/dashboard/01-gateway-empty.png`. |
 | 7 | Itel (B) + Laptop | Connect Itel (B) and laptop to the same isolated local Wi-Fi (no internet). | Private IPv4 reachable on port `8765`. |
-| 8 | Itel (B) | In **Nearby & Relay → Local Emergency Gateway (Wi-Fi / LAN)**, enter the laptop's printed LAN URL (`http://192.168.x.x:8765`), tap **Test**, then **Sync Reports**. | Gateway validates schema + SHA-256 digest, persists to SQLite, returns `STORED` + `RECEIVED_BY_GATEWAY`. Itel updates report to **At local gateway**. |
+| 8 | Itel (B) | In **Nearby & Relay → Local Emergency Gateway (Wi-Fi / LAN)**, enter `http://<current-laptop-private-ip>:8765`, tap **Test**, then **Sync Reports**. | Gateway validates schema + SHA-256 digest, persists to SQLite, returns `STORED` + `RECEIVED_BY_GATEWAY`. Itel updates report to **At local gateway**. |
 | 9 | Laptop Browser | Observe the live dashboard (`http://127.0.0.1:8765`). | Incident appears with `RECEIVED_BY_GATEWAY` (NOT rescued), real timestamps, origin & carrier IDs, offline coordinate fallback panel, and gateway relay timeline. Capture `docs/screenshots/dashboard/02-gateway-received-synthetic.png`. |
-| 10 | Laptop Browser | Submit **Confirm Responder Acknowledgement** (enter responder name, note, and token if set). | Transitions explicitly to `ACKNOWLEDGED_BY_RESPONDER` with audit event `RESPONDER_ACKNOWLEDGED`. Capture `docs/screenshots/dashboard/03-gateway-responder-ack-synthetic.png`. |
-| 11 | Record Evidence | Fill in `docs/validation/TEMPLATE-two-phone-gateway-validation.md` into a dated folder under `docs/validation/`. | Sanitized physical evidence saved (no raw IMEI, MAC, phone numbers, or real personal data). |
+| 10 | Laptop Browser | Verify invalid responder token returns `403`, then submit **Confirm Responder Acknowledgement** with the valid station token, responder name, and note (do not show token in screenshots). | Transitions explicitly to `ACKNOWLEDGED_BY_RESPONDER` with audit event `RESPONDER_ACKNOWLEDGED`. Capture `docs/screenshots/dashboard/03-gateway-responder-ack-synthetic.png`. |
+| 11 | Record Evidence | Run `scripts/run-physical-gateway-acceptance.ps1 -CollectEvidence` and complete [`docs/validation/TEMPLATE-two-phone-gateway-validation.md`](validation/TEMPLATE-two-phone-gateway-validation.md). | Sanitized physical evidence saved under `docs/validation/` (zero raw ADB serials, MACs, tokens, or personal data). |
 
 ### Optional Third-Phone Extension (`Realme A → Itel B → SEGO/Samsung C → Laptop`)
 If a third compatible Android phone becomes available:
