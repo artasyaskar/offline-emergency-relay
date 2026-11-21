@@ -1,10 +1,10 @@
 # AFTERNET
 
-An offline-first, peer-to-peer emergency communication and store-carry-forward networking system for participating Android devices and an internet-independent local emergency gateway. Built on native Bluetooth Low Energy (BLE GATT), transactional Room SQLite persistence, binary spray-and-wait multi-hop routing, and a local FastAPI + React responder console.
+An offline-first, peer-to-peer emergency communication and store-carry-forward networking **prototype** for participating Android devices and an internet-independent local emergency gateway. Built on native Bluetooth Low Energy (BLE GATT), transactional Room SQLite persistence, binary spray-and-wait multi-hop routing, and a local FastAPI + React responder console.
 
 > **The emergency report must survive even when the network fails.**
 
-**Current release:** `v0.3.0-beta` (`versionCode = 3`, `com.afternet`) — **54 / 54 automated tests passing**, `0` Android Lint errors/fatal, debug APK (`17.22 MB`) and R8-minified unsigned release APK (`2.13 MB`) built and verified, plus `2026-11-21` **two-phone physical acceptance test (`Realme Note 50 → Itel A50C → Laptop FastAPI Gateway`)** documented under [`docs/validation/2026-11-21-two-phone-offline-gateway/`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md). See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [docs/DEMO_AND_SUBMISSION_GUIDE.md](docs/DEMO_AND_SUBMISSION_GUIDE.md).
+**Current release:** `v0.3.0-beta` (`versionCode = 3`, `com.afternet`) — **54 / 54 automated tests passing** (`19` protocol, `29` Android Room/routing/gateway/UI, `6` FastAPI pytest), `0` Android Lint errors/fatal, debug APK (`17.22 MB`) and R8-minified unsigned release APK (`2.13 MB`) built and verified, plus the `2026-11-21` **two-phone physical validation (`Realme Note 50 → Itel A50C` over wireless native BLE GATT + `Itel A50C → Laptop FastAPI Gateway` over USB ADB TCP bridge `adb reverse tcp:8765`)** documented under [`docs/validation/2026-11-21-two-phone-offline-gateway/`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md). Independent wireless Wi-Fi LAN gateway validation, three-phone hardware routing, and maintainer keystore signing remain pending. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [docs/DEMO_AND_SUBMISSION_GUIDE.md](docs/DEMO_AND_SUBMISSION_GUIDE.md).
 
 ---
 
@@ -50,7 +50,15 @@ AFTERNET keeps **Physical-Device Validation**, **Automated Software Simulation**
 
 ---
 
-## Application Screenshots (`v0.3.0-beta`, Synthetic Test Data)
+## Physical Hardware Screenshots (`2026-11-21`, `v0.3.0-beta`, Synthetic Test Data)
+
+Captured on real Android hardware during the [`2026-11-21`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md) two-phone validation (`Realme Note 50 → Itel A50C` over wireless native BLE GATT; `Itel A50C → Laptop FastAPI Gateway` over USB ADB TCP bridge `adb reverse tcp:8765`, phone radios OFF):
+
+| Realme: Offline Save (`SAVED_LOCALLY`) | Realme: Peer Confirmed (`ACK STORED`) | Itel: Carried BLE Copy (`hops=7, copies=8`) | Itel: Gateway Sync Confirmed | Itel: Incident Detail (`At local gateway`) |
+|---|---|---|---|---|
+| ![Realme SOS Saved](docs/validation/2026-11-21-two-phone-offline-gateway/realme-01-sos-saved.png) | ![Realme Peer Stored](docs/validation/2026-11-21-two-phone-offline-gateway/realme-02-peer-stored.png) | ![Itel BLE Received](docs/validation/2026-11-21-two-phone-offline-gateway/itel-01-received-ble.png) | ![Itel Gateway Synced](docs/validation/2026-11-21-two-phone-offline-gateway/itel-02-gateway-synced.png) | ![Itel Detail Gateway](docs/validation/2026-11-21-two-phone-offline-gateway/itel-03-detail-at-gateway.png) |
+
+## Automated UI Pixel Renders (`v0.3.0-beta`, Synthetic Test Data)
 
 Rendered directly from the production Jetpack Compose UI via automated pixel capture (`AfternetUiAndScreenshotTest`, synthetic data only):
 
@@ -58,7 +66,7 @@ Rendered directly from the production Jetpack Compose UI via automated pixel cap
 |---|---|---|---|---|
 | ![Onboarding](docs/screenshots/android/01-onboarding-light.png) | ![Home Light](docs/screenshots/android/02-home-light.png) | ![Create SOS](docs/screenshots/android/04-create-sos-light.png) | ![Nearby Dark](docs/screenshots/android/06-nearby-active-dark.png) | ![Urdu RTL](docs/screenshots/android/09-home-urdu-rtl.png) |
 
-Live laptop responder dashboard screenshots (`Empty`, `RECEIVED_BY_GATEWAY`, and `ACKNOWLEDGED_BY_RESPONDER`) are captured with clearly labeled `[SYNTHETIC DEMO]` data during the physical gateway run (see [`docs/DEMO_AND_SUBMISSION_GUIDE.md`](docs/DEMO_AND_SUBMISSION_GUIDE.md)).
+Live local React responder dashboard views (`Empty`, `RECEIVED_BY_GATEWAY`, and `ACKNOWLEDGED_BY_RESPONDER`) are served at `http://127.0.0.1:8765` from the offline FastAPI bundle when running the demo locally (see [`docs/DEMO_AND_SUBMISSION_GUIDE.md`](docs/DEMO_AND_SUBMISSION_GUIDE.md)).
 
 ---
 
@@ -99,8 +107,8 @@ Set-Location gateway\dashboard
 npm install
 npm run build
 
-# Start FastAPI on 0.0.0.0:8765 (prints both laptop 127.0.0.1 and private LAN IPv4 URLs + Firewall check)
-powershell -NoProfile -ExecutionPolicy Bypass -File ..\backend\run_gateway.ps1
+# Start FastAPI on 0.0.0.0:8765 (prompts cleanly for optional responder token; prints 127.0.0.1, private LAN IPv4s & Firewall status)
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\backend\run_gateway.ps1 -PromptResponderToken
 ```
 
 ---
