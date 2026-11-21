@@ -6,8 +6,10 @@ import androidx.room.Room
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
 import com.afternet.protocol.AfternetProtocol
+import com.afternet.protocol.DeliveryState
 import com.afternet.protocol.EmergencyBody
 import com.afternet.protocol.Location
+import com.afternet.protocol.MessageCrypto
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -239,12 +241,13 @@ class ReportRepositoryRoomTest {
                 AfternettDatabase.MIGRATION_1_2,
                 AfternettDatabase.MIGRATION_2_3,
                 AfternettDatabase.MIGRATION_3_4,
+                AfternettDatabase.MIGRATION_4_5,
             )
             .allowMainThreadQueries()
             .build()
         try {
             val row = migrated.reportDao().getReport("cccccccc-cccc-4ccc-8ccc-cccccccccccc")
-            assertNotNull("v2 row must survive MIGRATION_2_3 and MIGRATION_3_4", row)
+            assertNotNull("v2 row must survive MIGRATION_2_3, MIGRATION_3_4, and MIGRATION_4_5", row)
             assertEquals("Legacy v2 report survives upgrade", row!!.content)
             assertEquals("STRUCTURAL", row.category)
             assertNull(row.affectedPeople)
@@ -310,6 +313,7 @@ class ReportRepositoryRoomTest {
                 AfternettDatabase.MIGRATION_1_2,
                 AfternettDatabase.MIGRATION_2_3,
                 AfternettDatabase.MIGRATION_3_4,
+                AfternettDatabase.MIGRATION_4_5,
             )
             .allowMainThreadQueries()
             .build()
@@ -323,5 +327,131 @@ class ReportRepositoryRoomTest {
             migrated.close()
             dbFile.delete()
         }
+    }
+
+    @Test
+    fun additiveMigration4To5PreservesVersion4RowsAndRelayEvents() = runTest {
+        val dbFile = File(context.cacheDir, "afternet-migration-v4-v5-test.db")
+        if (dbFile.exists()) dbFile.delete()
+
+        SQLiteDatabase.openOrCreateDatabase(dbFile, null).use { raw ->
+            raw.version = 4
+            raw.execSQL(
+                "CREATE TABLE `emergency_messages` (" +
+                    "`messageId` TEXT NOT NULL, `originDeviceId` TEXT NOT NULL, `createdAtMs` INTEGER NOT NULL, " +
+                    "`expiresAtMs` INTEGER NOT NULL, `category` TEXT NOT NULL, `priority` INTEGER NOT NULL, " +
+                    "`content` TEXT NOT NULL, `latitude` REAL, `longitude` REAL, `locationAccuracyM` REAL, " +
+                    "`locationCapturedAtMs` INTEGER, `affectedPeople` INTEGER, `protocolVersion` INTEGER NOT NULL, " +
+                    "`isLocalOrigin` INTEGER NOT NULL, `immutableDigest` TEXT, `receivedFromPeerId` TEXT, " +
+                    "`receivedSessionId` TEXT, `receivedAtMs` INTEGER, PRIMARY KEY(`messageId`))",
+            )
+            raw.execSQL(
+                "CREATE TABLE `copy_state` (" +
+                    "`messageId` TEXT NOT NULL, `hopsRemaining` INTEGER NOT NULL, `replicationRemaining` INTEGER NOT NULL, " +
+                    "`deliveryState` TEXT NOT NULL, `cancelled` INTEGER NOT NULL, `updatedAtMs` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`messageId`), FOREIGN KEY(`messageId`) REFERENCES `emergency_messages`(`messageId`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+            )
+            raw.execSQL(
+                "CREATE TABLE `peer_delivery` (" +
+                    "`messageId` TEXT NOT NULL, `peerId` TEXT NOT NULL, `state` TEXT NOT NULL, " +
+                    "`attempts` INTEGER NOT NULL, `lastSessionId` TEXT, `lastError` TEXT, `updatedAtMs` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`messageId`, `peerId`), FOREIGN KEY(`messageId`) REFERENCES `emergency_messages`(`messageId`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+            )
+            raw.execSQL(
+                "CREATE TABLE `relay_events` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `messageId` TEXT NOT NULL, " +
+                    "`eventType` TEXT NOT NULL, `peerId` TEXT, `sessionId` TEXT, `detail` TEXT, " +
+                    "`createdAtMs` INTEGER NOT NULL, FOREIGN KEY(`messageId`) REFERENCES `emergency_messages`(`messageId`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+            )
+            raw.execSQL("CREATE INDEX IF NOT EXISTS `index_relay_events_messageId` ON `relay_events` (`messageId`)")
+            raw.execSQL(
+                "INSERT INTO emergency_messages VALUES " +
+                    "('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', '$localDeviceId', $nowMs, ${nowMs + 86400000L}, " +
+                    "'MEDICAL', 1, 'v4 unsigned report preserved', NULL, NULL, NULL, NULL, 3, 1, 1, 'cafe1234', NULL, NULL, NULL)",
+            )
+            raw.execSQL(
+                "INSERT INTO copy_state VALUES ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 7, 8, 'RECEIVED_BY_GATEWAY', 0, $nowMs)",
+            )
+            raw.execSQL(
+                "INSERT INTO relay_events(messageId, eventType, peerId, sessionId, detail, createdAtMs) " +
+                    "VALUES ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'GATEWAY_RECEIVED', '99999999-0000-4000-8000-000000000099', NULL, 'Existing event', $nowMs)",
+            )
+        }
+
+        val migrated = Room.databaseBuilder(context, AfternettDatabase::class.java, dbFile.absolutePath)
+            .openHelperFactory(FrameworkSQLiteOpenHelperFactory())
+            .addMigrations(
+                AfternettDatabase.MIGRATION_1_2,
+                AfternettDatabase.MIGRATION_2_3,
+                AfternettDatabase.MIGRATION_3_4,
+                AfternettDatabase.MIGRATION_4_5,
+            )
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val row = migrated.reportDao().getReport("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee")
+            assertNotNull("v4 row must survive MIGRATION_4_5", row)
+            assertEquals("v4 unsigned report preserved", row!!.content)
+            assertFalse(row.signatureVerified)
+            assertNull(row.responderAckBy)
+            assertEquals(1, migrated.reportDao().getRelayEvents(row.messageId).size)
+        } finally {
+            migrated.close()
+            dbFile.delete()
+        }
+    }
+
+    @Test
+    fun ttlHoursSignedCreationAndResponderAckIdempotencyWork() = runTest {
+        val kp = MessageCrypto.generateKeyPair()
+        val pub = MessageCrypto.encodePublicKey(kp.public)
+        val signedRepo = ReportRepository(
+            database = db,
+            localDeviceId = localDeviceId,
+            clock = { nowMs },
+            signer = { digest -> pub to MessageCrypto.signDigest(kp.private, digest) },
+        )
+        val saved = signedRepo.createReport(
+            SosDraft(
+                category = SosCategory.RESCUE,
+                priority = 1,
+                description = "Signed 72-hour report test",
+                location = null,
+                affectedPeople = 5,
+                ttlHours = 72,
+            ),
+        ) as ReportRepository.CreateResult.Saved
+
+        val createdRow = signedRepo.getReport(saved.messageId)!!
+        assertEquals(72L * 3_600_000L, createdRow.expiresAtMs - createdRow.createdAtMs)
+        assertTrue(createdRow.signatureVerified)
+        assertEquals(pub, createdRow.senderPublicKey)
+
+        val gwId = "99999999-0000-4000-8000-000000000099"
+        assertTrue(
+            signedRepo.recordResponderAcknowledgement(
+                messageId = saved.messageId,
+                gatewayId = gwId,
+                responderName = "Rescue Unit 4",
+                note = "Team dispatched",
+                acknowledgedAtMs = nowMs + 10_000L,
+            ),
+        )
+        // Repeat identical confirmation -> idempotent false, no duplicate relay event.
+        assertFalse(
+            signedRepo.recordResponderAcknowledgement(
+                messageId = saved.messageId,
+                gatewayId = gwId,
+                responderName = "Rescue Unit 4",
+                note = "Team dispatched",
+                acknowledgedAtMs = nowMs + 10_000L,
+            ),
+        )
+        val updated = signedRepo.getReport(saved.messageId)!!
+        assertEquals(DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name, updated.deliveryState)
+        assertEquals("Rescue Unit 4", updated.responderAckBy)
+        assertEquals("Team dispatched", updated.responderAckNote)
+        assertEquals(gwId, updated.gatewayId)
+        assertEquals(1, signedRepo.getRelayEvents(saved.messageId).count { it.eventType == RelayEventType.RESPONDER_ACKNOWLEDGED.name })
     }
 }

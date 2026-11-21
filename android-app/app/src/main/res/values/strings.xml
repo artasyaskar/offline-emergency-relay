@@ -114,7 +114,7 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_privacy_title">Privacy &amp; Storage Security</string>
-    <string name="settings_privacy_body">• No account, phone number, or cloud server is used.\n• Reports are excluded from Android cloud backups.\n• Local SQLite storage is NOT encrypted at rest in version 1.\n• SHA-256 verifies payload integrity only — not sender authentication or end-to-end encryption.\n• Location is shared only when you explicitly turn it on for a report.</string>
+    <string name="settings_privacy_body">• No account, phone number, or cloud server is used.\n• Reports are excluded from Android cloud backups.\n• Version 1 attaches per-install ECDSA P-256 sender signatures alongside SHA-256 integrity checks to detect tampering.\n• Local SQLite storage is NOT encrypted at rest and BLE payloads travel as plaintext JSON in v1 (without centralized PKI certificates).\n• Location is shared only when you explicitly turn it on for a report.</string>
     <string name="settings_replay_onboarding">Review Introduction</string>
     <string name="settings_diagnostics_debug">Developer Diagnostics (Debug Only)</string>
 </resources>

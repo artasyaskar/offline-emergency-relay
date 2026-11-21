@@ -103,4 +103,20 @@ class UiStateFormattersTest {
         assertEquals(RelayBannerState.ACTIVE_CONNECTED, connected.state)
         assertTrue(connected.headline.contains("1 nearby AFTERNET phone connected"))
     }
+
+    @Test
+    fun responderConfirmedDisplaysUnitNoteAndRelayEventLabels() {
+        val acked = sampleRow(deliveryState = DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name).copy(
+            responderAckBy = "Rescue Unit 4",
+            responderAckNote = "Ambulance dispatched",
+            responderAckAtMs = nowMs,
+            gatewayId = "99999999-0000-4000-8000-000000000099",
+        )
+        val summary = classifyReportStatus(acked, nowMs)
+        assertEquals("Responder confirmed", summary.chipLabel)
+        assertTrue(summary.detailExplanation.contains("Rescue Unit 4"))
+        assertTrue(summary.detailExplanation.contains("Ambulance dispatched"))
+        assertEquals("Confirmed by authorized responder", relayEventLabel("RESPONDER_ACKNOWLEDGED"))
+        assertEquals("Responder confirmation received via peer", relayEventLabel("RECEIPT_PROPAGATED"))
+    }
 }

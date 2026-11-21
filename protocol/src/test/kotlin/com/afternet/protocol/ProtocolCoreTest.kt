@@ -4,7 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -242,5 +244,76 @@ class ProtocolCoreTest {
         assertEquals(DeliveryState.RECEIVED_BY_GATEWAY, Routing.nextDeliveryStateOnAck(DeliveryState.FORWARDED, isLocalOrigin = false, peerIsGateway = true))
         assertEquals(DeliveryState.RECEIVED_BY_GATEWAY, Routing.nextDeliveryStateOnAck(DeliveryState.RECEIVED_BY_GATEWAY, isLocalOrigin = true, peerIsGateway = false))
         assertEquals(DeliveryState.ACKNOWLEDGED_BY_RESPONDER, Routing.nextDeliveryStateOnAck(DeliveryState.ACKNOWLEDGED_BY_RESPONDER, isLocalOrigin = true, peerIsGateway = true))
+    }
+
+    @Test
+    fun ecdsaSigningVerifiesAuthenticityRejectsTamperingAndKeepsLegacyV1Compatible() {
+        val kp1 = MessageCrypto.generateKeyPair()
+        val kp2 = MessageCrypto.generateKeyPair()
+        val pub1 = MessageCrypto.encodePublicKey(kp1.public)
+        val pub2 = MessageCrypto.encodePublicKey(kp2.public)
+        val fp1 = MessageCrypto.keyFingerprint(pub1)
+        assertNotNull(fp1)
+        assertEquals(16, fp1!!.length)
+        assertEquals(pub1, MessageCrypto.encodePublicKey(MessageCrypto.decodePublicKey(pub1)))
+        assertEquals(
+            MessageCrypto.encodePrivateKey(kp1.private),
+            MessageCrypto.encodePrivateKey(MessageCrypto.decodePrivateKey(MessageCrypto.encodePrivateKey(kp1.private))),
+        )
+
+        val unsigned = validBody(hops = 8, replication = 16)
+        assertNull(MessagePolicy.validate(unsigned, baseNowMs))
+        assertFalse(MessagePolicy.isCryptographicallySigned(unsigned))
+
+        val digest = MessagePolicy.immutableDigest(unsigned)
+        val signature = MessageCrypto.signDigest(kp1.private, digest)
+        val signed = unsigned.copy(senderPublicKey = pub1, signature = signature)
+
+        // Adding signature fields must NOT alter the immutable digest.
+        assertEquals(digest, MessagePolicy.immutableDigest(signed))
+        assertNull(MessagePolicy.validate(signed, baseNowMs))
+        assertTrue(MessagePolicy.isCryptographicallySigned(signed))
+
+        // Relayed copies with updated hop/copy budgets keep signature intact and valid.
+        val relayed = signed.copy(hopsRemaining = 5, replicationRemaining = 4)
+        assertNull(MessagePolicy.validate(relayed, baseNowMs))
+        assertTrue(MessagePolicy.isCryptographicallySigned(relayed))
+
+        // Mutating immutable fields invalidates signature -> INVALID_SIGNATURE.
+        assertEquals(
+            NackReason.INVALID_SIGNATURE,
+            MessagePolicy.validate(signed.copy(content = "Tampered location claim"), baseNowMs),
+        )
+        assertEquals(
+            NackReason.INVALID_SIGNATURE,
+            MessagePolicy.validate(signed.copy(senderPublicKey = pub2), baseNowMs),
+        )
+        assertEquals(
+            NackReason.INVALID_SIGNATURE,
+            MessagePolicy.validate(signed.copy(signature = null), baseNowMs),
+        )
+        assertEquals(
+            NackReason.INVALID_SIGNATURE,
+            MessagePolicy.validate(unsigned.copy(signature = signature), baseNowMs),
+        )
+        assertEquals(
+            NackReason.INVALID_SIGNATURE,
+            MessagePolicy.validate(signed.copy(senderPublicKey = "not-base64!!!"), baseNowMs),
+        )
+        assertNull(MessageCrypto.keyFingerprint("invalid!!!"))
+
+        // ReceiptBody wire round-trip
+        val receipt = ReceiptBody(
+            messageId = unsigned.messageId,
+            deliveryState = DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name,
+            gatewayId = "99999999-0000-4000-8000-000000000099",
+            responderName = "Rescue Unit 4",
+            note = "Ambulance dispatched",
+            acknowledgedAtMs = baseNowMs + 60_000L,
+        )
+        val wire = WireCodec.encode(ReceiptBody.serializer(), receipt)
+        assertEquals("RECEIPT", WireCodec.typeOf(wire))
+        val decoded = WireCodec.decode(ReceiptBody.serializer(), wire)
+        assertEquals(receipt, decoded)
     }
 }

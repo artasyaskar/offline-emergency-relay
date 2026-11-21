@@ -10,6 +10,7 @@ import com.afternet.messaging.OutgoingDelivery
 import com.afternet.protocol.FrameKind
 import com.afternet.storage.AfternettDatabase
 import com.afternet.storage.AppPreferences
+import com.afternet.storage.DeviceSigningKey
 import com.afternet.storage.ReportRepository
 import com.afternet.transport.BleCapabilityDetector
 import com.afternet.transport.NativeBleTransport
@@ -29,6 +30,9 @@ import java.util.UUID
 class AfternetApplication : Application() {
 
     lateinit var localDeviceId: String
+        private set
+
+    lateinit var signingKey: DeviceSigningKey
         private set
 
     lateinit var database: AfternettDatabase
@@ -58,9 +62,14 @@ class AfternetApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         localDeviceId = DeviceIdentity.getOrCreate(this)
+        signingKey = DeviceSigningKey.getOrCreate(this)
         preferences = AppPreferences(this)
         database = AfternettDatabase.create(this)
-        reports = ReportRepository(database, localDeviceId)
+        reports = ReportRepository(
+            database = database,
+            localDeviceId = localDeviceId,
+            signer = { digest -> signingKey.signDigest(digest) },
+        )
         transports = TransportManager(
             listOf(
                 NativeBleTransport(
@@ -74,7 +83,11 @@ class AfternetApplication : Application() {
             ),
         )
         delivery = OutgoingDelivery(reports, transports, appScope)
-        gatewayClient = LocalGatewayClient(reports, localDeviceId)
+        gatewayClient = LocalGatewayClient(
+            repository = reports,
+            localDeviceId = localDeviceId,
+            onResponderReceiptRecorded = { messageId -> delivery.onResponderReceiptAvailable(messageId) },
+        )
         val incoming = IncomingMessageHandler(
             repository = reports,
             transports = transports,

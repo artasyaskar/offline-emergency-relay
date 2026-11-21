@@ -6,9 +6,18 @@ import com.afternet.storage.ReportRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
+import java.net.DatagramPacket
+import java.net.DatagramSocket
 import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.NetworkInterface
+import java.net.SocketTimeoutException
 import java.net.URI
 import java.net.URL
 
@@ -16,10 +25,15 @@ import java.net.URL
 data class GatewayHealthPayload(
     val status: String,
     val gatewayId: String,
+    val stationName: String = "AFTERNET Local Station",
     val protocolVersion: Int,
     val incidentCount: Int = 0,
     val criticalHighCount: Int = 0,
     val acknowledgedCount: Int = 0,
+    val unacknowledgedCriticalCount: Int = 0,
+    val totalAffectedPeople: Int = 0,
+    val activeCarrierCount: Int = 0,
+    val avgDeliveryLatencyMs: Long? = null,
     val serverTimeMs: Long = 0L,
 )
 
@@ -39,6 +53,8 @@ private data class GatewayIncidentRequest(
     val affectedPeople: Int? = null,
     val hopsRemaining: Int,
     val replicationRemaining: Int = 0,
+    val senderPublicKey: String? = null,
+    val signature: String? = null,
 )
 
 @Serializable
@@ -48,6 +64,28 @@ data class GatewayAckPayload(
     val deliveryState: String,
     val gatewayId: String,
     val receivedAtMs: Long,
+    val responderAckBy: String? = null,
+    val responderAckNote: String? = null,
+    val responderAckAtMs: Long? = null,
+)
+
+@Serializable
+data class GatewayReceiptPayload(
+    val messageId: String,
+    val deliveryState: String,
+    val gatewayId: String,
+    val responderAckBy: String,
+    val responderAckNote: String? = null,
+    val responderAckAtMs: Long,
+)
+
+@Serializable
+data class DiscoveredGateway(
+    val gatewayId: String,
+    val stationName: String,
+    val url: String,
+    val host: String,
+    val port: Int,
 )
 
 sealed interface GatewayHealthResult {
@@ -61,16 +99,19 @@ data class GatewaySyncSummary(
     val duplicates: Int,
     val failed: Int,
     val error: String? = null,
+    val responderAcksPulled: Int = 0,
 )
 
 /**
  * Explicit local-LAN HTTP client for syncing stored AFTERNET reports to a local laptop gateway
- * over an internet-independent Wi-Fi network or hotspot.
+ * over an internet-independent Wi-Fi network or hotspot, polling back explicit responder confirmations,
+ * and discovering gateways via UDP LAN broadcast.
  *
  * Security rule: cleartext HTTP is permitted ONLY to RFC 1918 private LAN, link-local, loopback,
  * or `.local` mDNS addresses — never to public internet hosts.
  * Honesty rule: `RECEIVED_BY_GATEWAY` is recorded ONLY after the gateway returns an explicit
- * `STORED` or `DUPLICATE_STORED` acknowledgement with matching `messageId`.
+ * `STORED` or `DUPLICATE_STORED` acknowledgement; `ACKNOWLEDGED_BY_RESPONDER` is recorded ONLY after
+ * explicit responder acknowledgement metadata arrives from the gateway.
  */
 class LocalGatewayClient(
     private val repository: ReportRepository,
@@ -78,6 +119,7 @@ class LocalGatewayClient(
     private val clock: () -> Long = System::currentTimeMillis,
     private val connectTimeoutMs: Int = 4_000,
     private val readTimeoutMs: Int = 6_000,
+    private val onResponderReceiptRecorded: ((String) -> Unit)? = null,
 ) {
     private val json = Json {
         encodeDefaults = true
@@ -168,26 +210,39 @@ class LocalGatewayClient(
             )
 
         val candidates = repository.gatewayCandidates(clock())
-        if (candidates.isEmpty()) {
-            return@withContext GatewaySyncSummary(attempted = 0, stored = 0, duplicates = 0, failed = 0)
-        }
-
         var stored = 0
         var duplicates = 0
         var failed = 0
         var lastError: String? = null
+        var pulledAcks = 0
 
         for (row in candidates) {
-            val outcome = postOne(baseUrl, row)
-            when (outcome) {
+            when (val outcome = postOne(baseUrl, row)) {
                 is PostOutcome.Ack -> {
-                    val detail = "Gateway ${outcome.ack.gatewayId.take(8)} returned ${outcome.ack.status}"
+                    val ack = outcome.ack
+                    val detail = "Gateway ${ack.gatewayId.take(8)} returned ${ack.status}"
                     repository.recordGatewayReceipt(
                         messageId = row.messageId,
-                        gatewayId = outcome.ack.gatewayId,
+                        gatewayId = ack.gatewayId,
                         detail = detail,
                     )
-                    if (outcome.ack.status == "DUPLICATE_STORED") duplicates += 1 else stored += 1
+                    if (ack.deliveryState == "ACKNOWLEDGED_BY_RESPONDER" &&
+                        !ack.responderAckBy.isNullOrBlank() &&
+                        ack.responderAckAtMs != null
+                    ) {
+                        val changed = repository.recordResponderAcknowledgement(
+                            messageId = row.messageId,
+                            gatewayId = ack.gatewayId,
+                            responderName = ack.responderAckBy,
+                            note = ack.responderAckNote,
+                            acknowledgedAtMs = ack.responderAckAtMs,
+                        )
+                        if (changed) {
+                            pulledAcks += 1
+                            onResponderReceiptRecorded?.invoke(row.messageId)
+                        }
+                    }
+                    if (ack.status == "DUPLICATE_STORED") duplicates += 1 else stored += 1
                 }
                 is PostOutcome.Failure -> {
                     failed += 1
@@ -196,13 +251,143 @@ class LocalGatewayClient(
             }
         }
 
+        // Pull responder confirmations for any active reports already synced (or awaited by origin phones).
+        pulledAcks += pullResponderReceipts(baseUrl)
+
         GatewaySyncSummary(
             attempted = candidates.size,
             stored = stored,
             duplicates = duplicates,
             failed = failed,
             error = if (failed > 0) lastError else null,
+            responderAcksPulled = pulledAcks,
         )
+    }
+
+    /**
+     * Queries `$baseUrl/api/v1/receipts` for active local/carried reports not yet confirmed by a
+     * responder, committing confirmations atomically and invoking [onResponderReceiptRecorded] so BLE
+     * propagation carries receipts back to origin phones.
+     */
+    suspend fun pullResponderReceipts(rawUrl: String): Int = withContext(Dispatchers.IO) {
+        val baseUrl = normalizeLocalUrl(rawUrl) ?: return@withContext 0
+        val pendingIds = repository.gatewayPendingReceiptIds(clock())
+        if (pendingIds.isEmpty()) return@withContext 0
+
+        var recordedCount = 0
+        for (chunk in pendingIds.chunked(50)) {
+            var conn: HttpURLConnection? = null
+            try {
+                val qs = chunk.joinToString(",")
+                conn = (URL("$baseUrl/api/v1/receipts?messageIds=$qs").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = connectTimeoutMs
+                    readTimeout = readTimeoutMs
+                    setRequestProperty("Accept", "application/json")
+                }
+                val code = conn.responseCode
+                if (code !in 200..299) continue
+                val text = conn.inputStream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                val receipts = json.decodeFromString(ListSerializer(GatewayReceiptPayload.serializer()), text)
+                for (receipt in receipts) {
+                    if (receipt.deliveryState != "ACKNOWLEDGED_BY_RESPONDER" || receipt.responderAckBy.isBlank()) {
+                        continue
+                    }
+                    val changed = repository.recordResponderAcknowledgement(
+                        messageId = receipt.messageId,
+                        gatewayId = receipt.gatewayId,
+                        responderName = receipt.responderAckBy,
+                        note = receipt.responderAckNote,
+                        acknowledgedAtMs = receipt.responderAckAtMs,
+                    )
+                    if (changed) {
+                        recordedCount += 1
+                        onResponderReceiptRecorded?.invoke(receipt.messageId)
+                    }
+                }
+            } catch (_: Exception) {
+                // Non-fatal: sync upload results already committed safely.
+            } finally {
+                conn?.disconnect()
+            }
+        }
+        recordedCount
+    }
+
+    /**
+     * Sends a lightweight UDP discovery probe on local Wi-Fi interfaces and collects responder
+     * station replies within [timeoutMs]. Never throws and validates RFC 1918 / local hosts only.
+     */
+    suspend fun discoverLocalGateways(
+        udpPort: Int = 8766,
+        timeoutMs: Long = 1_400L,
+        probeAddresses: List<String>? = null,
+    ): List<DiscoveredGateway> = withContext(Dispatchers.IO) {
+        runCatching {
+            val discovered = LinkedHashMap<String, DiscoveredGateway>()
+            var socket: DatagramSocket? = null
+            try {
+                socket = DatagramSocket().apply {
+                    broadcast = true
+                    soTimeout = 300
+                }
+                val probe = "AFTERNET_DISCOVER_V1".toByteArray(Charsets.UTF_8)
+                val targets = LinkedHashSet<InetAddress>()
+                if (probeAddresses != null) {
+                    for (host in probeAddresses) {
+                        runCatching { InetAddress.getByName(host) }.getOrNull()?.let { targets.add(it) }
+                    }
+                } else {
+                    runCatching { InetAddress.getByName("255.255.255.255") }.getOrNull()?.let { targets.add(it) }
+                    runCatching {
+                        val ifaces = NetworkInterface.getNetworkInterfaces()
+                        while (ifaces != null && ifaces.hasMoreElements()) {
+                            val iface = ifaces.nextElement()
+                            if (!iface.isUp || iface.isLoopback) continue
+                            for (addr in iface.interfaceAddresses) {
+                                addr.broadcast?.let { targets.add(it) }
+                            }
+                        }
+                    }
+                }
+                for (target in targets) {
+                    runCatching {
+                        socket.send(DatagramPacket(probe, probe.size, target, udpPort))
+                    }
+                }
+                val deadline = System.currentTimeMillis() + timeoutMs
+                val buf = ByteArray(1024)
+                while (System.currentTimeMillis() < deadline) {
+                    val packet = DatagramPacket(buf, buf.size)
+                    try {
+                        socket.receive(packet)
+                    } catch (_: SocketTimeoutException) {
+                        continue
+                    }
+                    val host = packet.address?.hostAddress?.lowercase() ?: continue
+                    if (!isLocalLanHost(host)) continue
+                    val body = String(packet.data, 0, packet.length, Charsets.UTF_8)
+                    val obj = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull() ?: continue
+                    if (obj["type"]?.jsonPrimitive?.content != "AFTERNET_GATEWAY") continue
+                    val gwId = obj["gatewayId"]?.jsonPrimitive?.content ?: continue
+                    val port = obj["port"]?.jsonPrimitive?.intOrNull ?: continue
+                    if (port !in 1..65535) continue
+                    val station = obj["stationName"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
+                        ?: "AFTERNET Local Station"
+                    val url = normalizeLocalUrl("http://$host:$port") ?: continue
+                    discovered[gwId] = DiscoveredGateway(
+                        gatewayId = gwId,
+                        stationName = station,
+                        url = url,
+                        host = host,
+                        port = port,
+                    )
+                }
+            } finally {
+                runCatching { socket?.close() }
+            }
+            discovered.values.sortedBy { it.stationName }
+        }.getOrDefault(emptyList())
     }
 
     private sealed interface PostOutcome {
@@ -236,6 +421,8 @@ class LocalGatewayClient(
                 affectedPeople = row.affectedPeople,
                 hopsRemaining = row.hopsRemaining,
                 replicationRemaining = 0,
+                senderPublicKey = row.senderPublicKey,
+                signature = row.signature,
             )
             val payloadBytes = json.encodeToString(GatewayIncidentRequest.serializer(), req).toByteArray(Charsets.UTF_8)
             conn = (URL("$baseUrl/api/v1/incidents").openConnection() as HttpURLConnection).apply {

@@ -25,6 +25,22 @@
   --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 
+[data-theme="dark"] {
+  --warm-white: #09131d;
+  --surface: #112233;
+  --surface-recessed: #0d1a28;
+  --border: #253d56;
+  --text-primary: #edf3f2;
+  --text-secondary: #a5b8cb;
+  --mint-tint: rgba(8, 127, 120, 0.22);
+  --emergency-red-bg: rgba(217, 72, 95, 0.2);
+  --emergency-red-ink: #ffb3bf;
+  --warning-bg: rgba(217, 154, 50, 0.2);
+  --warning-ink: #fbd99a;
+  --success-bg: rgba(21, 128, 91, 0.22);
+  --success-ink: #8ee8c5;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -448,4 +464,66 @@ body {
   text-align: center;
   padding: 36px 20px;
   color: var(--text-secondary);
+}
+
+.btn-sm {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.operator-bar {
+  padding: 12px 16px;
+}
+
+.tactical-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+}
+
+.tactical-pin {
+  cursor: pointer;
+}
+
+.tactical-pin:focus {
+  outline: none;
+}
+
+[data-theme="dark"] .notice-banner {
+  color: var(--soft-mint);
+  border-color: rgba(116, 211, 195, 0.35);
+}
+
+[data-theme="dark"] .card {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] .pill-info {
+  color: var(--soft-mint);
+  border-color: rgba(116, 211, 195, 0.38);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  .topbar {
+    background: #ffffff;
+    color: #000000;
+    border-bottom: 2px solid #000000;
+  }
+  .brand-subtitle {
+    color: #333333;
+  }
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
 }

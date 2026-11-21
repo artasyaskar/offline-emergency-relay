@@ -10,6 +10,7 @@ import math
 import re
 from typing import Optional
 
+from .crypto import MAX_PUBLIC_KEY_B64_LEN, MAX_SIGNATURE_B64_LEN, verify_ecdsa_p256
 from .schemas import IncidentIngestRequest
 
 SUPPORTED_VERSIONS = {1}
@@ -115,5 +116,16 @@ def validate_incident(req: IncidentIngestRequest, now_ms: int) -> Optional[str]:
 
     if req.expiresAtMs <= now_ms:
         return "EXPIRED"
+
+    has_key = bool(req.senderPublicKey and req.senderPublicKey.strip())
+    has_sig = bool(req.signature and req.signature.strip())
+    if has_key != has_sig:
+        return "INVALID_SIGNATURE"
+    if has_key and has_sig:
+        assert req.senderPublicKey is not None and req.signature is not None
+        if len(req.senderPublicKey.strip()) > MAX_PUBLIC_KEY_B64_LEN or len(req.signature.strip()) > MAX_SIGNATURE_B64_LEN:
+            return "INVALID_SIGNATURE"
+        if not verify_ecdsa_p256(req.senderPublicKey, immutable_digest(req), req.signature):
+            return "INVALID_SIGNATURE"
 
     return None

@@ -1,9 +1,15 @@
 package com.afternet.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -52,6 +58,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.afternet.AfternetApplication
 import com.afternet.BuildConfig
 import com.afternet.R
+import com.afternet.location.LastKnownLocation
+import com.afternet.service.RelayService
 import com.afternet.storage.ThemePreference
 import com.afternet.transport.BleCapabilityDetector
 import com.afternet.transport.TransportKind
@@ -115,9 +123,36 @@ private fun AfternetAppShell(app: AfternetApplication) {
     val rows by app.reports.reports.collectAsStateWithLifecycle(initialValue = emptyList())
     val bleStatus by app.transports.statuses.getValue(TransportKind.BLE_GATT).collectAsStateWithLifecycle()
     val bleLinks by app.transports.linkStates.getValue(TransportKind.BLE_GATT).collectAsStateWithLifecycle()
+    val backgroundRelayRunning by RelayService.isRunning.collectAsStateWithLifecycle()
     val nowMs = rememberNowMs()
 
     var capabilities by remember { mutableStateOf(BleCapabilityDetector.detect(context)) }
+    val notificationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) {
+        if (!RelayService.start(context)) {
+            app.transports.start()
+        }
+    }
+    val startRelay: () -> Unit = {
+        capabilities = BleCapabilityDetector.detect(context)
+        if (capabilities.permissionsGranted) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else if (!RelayService.start(context)) {
+                app.transports.start()
+            }
+        } else {
+            app.transports.start()
+        }
+    }
+    val stopRelay: () -> Unit = {
+        RelayService.stop(context)
+        app.transports.stop()
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -166,6 +201,8 @@ private fun AfternetAppShell(app: AfternetApplication) {
                     // Non-blocking opportunistic inventory update & transfer if any peer link is ESTABLISHED.
                     app.delivery.onLocalInventoryChanged()
                 },
+                defaultTtlHours = retentionHours,
+                freshLocationReader = { LastKnownLocation.readFreshOrLastKnown(context) },
             )
             return
         }
@@ -219,6 +256,8 @@ private fun AfternetAppShell(app: AfternetApplication) {
                         onOpenReport = { id -> openReport(id, false) },
                         onOpenAllReports = { activeTab = TopTab.REPORTS },
                         onOpenNearby = { activeTab = TopTab.NEARBY },
+                        onToggleRelay = { if (bleStatus.available) stopRelay() else startRelay() },
+                        backgroundRelayRunning = backgroundRelayRunning,
                     )
                     TopTab.REPORTS -> ReportsScreen(
                         rows = rows,
@@ -231,11 +270,8 @@ private fun AfternetAppShell(app: AfternetApplication) {
                         bleStatus = bleStatus,
                         bleLinks = bleLinks,
                         pendingOutgoingCount = metrics.pendingOutgoingCount,
-                        onStartDiscovery = {
-                            capabilities = BleCapabilityDetector.detect(context)
-                            app.transports.start()
-                        },
-                        onStopDiscovery = { app.transports.stop() },
+                        onStartDiscovery = startRelay,
+                        onStopDiscovery = stopRelay,
                         onRefreshCapabilities = {
                             capabilities = BleCapabilityDetector.detect(context)
                         },
@@ -243,6 +279,8 @@ private fun AfternetAppShell(app: AfternetApplication) {
                         onGatewayUrlChange = { app.preferences.setGatewayUrl(it) },
                         onCheckGateway = { url -> app.gatewayClient.checkHealth(url) },
                         onSyncGateway = { url -> app.gatewayClient.syncPendingReports(url) },
+                        backgroundRelayRunning = backgroundRelayRunning,
+                        onDiscoverGateways = { app.gatewayClient.discoverLocalGateways() },
                     )
                     TopTab.SETTINGS -> SettingsScreen(
                         localDeviceId = app.localDeviceId,
@@ -258,6 +296,7 @@ private fun AfternetAppShell(app: AfternetApplication) {
                         } else {
                             null
                         },
+                        signingKeyFingerprint = app.signingKey.keyFingerprint,
                     )
                 }
             }

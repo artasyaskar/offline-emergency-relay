@@ -34,6 +34,12 @@ data class ReportRow(
     val latestPeerState: String? = null,
     /** Timestamp of the most recent per-peer delivery update, or null if never attempted. */
     val latestPeerUpdatedAtMs: Long? = null,
+    val senderPublicKey: String? = null,
+    val signatureVerified: Boolean = false,
+    val responderAckBy: String? = null,
+    val responderAckNote: String? = null,
+    val responderAckAtMs: Long? = null,
+    val gatewayId: String? = null,
 )
 
 /** A stored report eligible for transmission (local-origin or carried from a peer) with relay metadata. */
@@ -56,12 +62,23 @@ data class OutgoingRow(
     val hopsRemaining: Int,
     val replicationRemaining: Int,
     val deliveryState: String,
+    val senderPublicKey: String? = null,
+    val signature: String? = null,
 )
 
 /** Compact projection for peer inventory exchange and digest conflict screening. */
 data class InventoryRow(
     val messageId: String,
     val immutableDigest: String?,
+)
+
+/** Confirmed responder receipt eligible for gateway polling or BLE propagation back to peers. */
+data class ResponderReceiptRow(
+    val messageId: String,
+    val gatewayId: String,
+    val responderAckBy: String,
+    val responderAckNote: String?,
+    val responderAckAtMs: Long,
 )
 
 private const val REPORT_COLUMNS = """
@@ -87,7 +104,13 @@ private const val REPORT_COLUMNS = """
     c.updatedAtMs AS updatedAtMs,
     (SELECT COUNT(*) FROM peer_delivery pd WHERE pd.messageId = m.messageId AND pd.state = 'STORED_BY_PEER') AS peerStoredCount,
     (SELECT pd.state FROM peer_delivery pd WHERE pd.messageId = m.messageId ORDER BY pd.updatedAtMs DESC LIMIT 1) AS latestPeerState,
-    (SELECT pd.updatedAtMs FROM peer_delivery pd WHERE pd.messageId = m.messageId ORDER BY pd.updatedAtMs DESC LIMIT 1) AS latestPeerUpdatedAtMs
+    (SELECT pd.updatedAtMs FROM peer_delivery pd WHERE pd.messageId = m.messageId ORDER BY pd.updatedAtMs DESC LIMIT 1) AS latestPeerUpdatedAtMs,
+    m.senderPublicKey AS senderPublicKey,
+    m.signatureVerified AS signatureVerified,
+    c.responderAckBy AS responderAckBy,
+    c.responderAckNote AS responderAckNote,
+    c.responderAckAtMs AS responderAckAtMs,
+    c.gatewayId AS gatewayId
 """
 
 private const val OUTGOING_COLUMNS = """
@@ -108,7 +131,9 @@ private const val OUTGOING_COLUMNS = """
     m.receivedFromPeerId AS receivedFromPeerId,
     c.hopsRemaining AS hopsRemaining,
     c.replicationRemaining AS replicationRemaining,
-    c.deliveryState AS deliveryState
+    c.deliveryState AS deliveryState,
+    m.senderPublicKey AS senderPublicKey,
+    m.signature AS signature
 """
 
 @Dao
@@ -246,4 +271,50 @@ interface ReportDao {
 
     @Query("SELECT * FROM relay_events WHERE messageId = :messageId ORDER BY createdAtMs ASC, id ASC")
     suspend fun getRelayEvents(messageId: String): List<RelayEventEntity>
+
+    @Query(
+        "UPDATE copy_state SET gatewayId = :gatewayId, deliveryState = :deliveryState, " +
+            "updatedAtMs = :updatedAtMs WHERE messageId = :messageId",
+    )
+    suspend fun updateGatewayId(
+        messageId: String,
+        gatewayId: String,
+        deliveryState: String,
+        updatedAtMs: Long,
+    )
+
+    @Query(
+        "UPDATE copy_state SET deliveryState = 'ACKNOWLEDGED_BY_RESPONDER', " +
+            "gatewayId = COALESCE(:gatewayId, gatewayId), " +
+            "responderAckBy = :responderAckBy, responderAckNote = :responderAckNote, " +
+            "responderAckAtMs = :responderAckAtMs, updatedAtMs = :updatedAtMs " +
+            "WHERE messageId = :messageId",
+    )
+    suspend fun updateResponderAck(
+        messageId: String,
+        gatewayId: String?,
+        responderAckBy: String,
+        responderAckNote: String?,
+        responderAckAtMs: Long,
+        updatedAtMs: Long,
+    )
+
+    @Query(
+        "SELECT m.messageId FROM emergency_messages m " +
+            "INNER JOIN copy_state c ON c.messageId = m.messageId " +
+            "WHERE c.cancelled = 0 AND m.expiresAtMs > :nowMs " +
+            "AND c.deliveryState != 'ACKNOWLEDGED_BY_RESPONDER'",
+    )
+    suspend fun getGatewayPendingReceiptIds(nowMs: Long): List<String>
+
+    @Query(
+        "SELECT m.messageId AS messageId, c.gatewayId AS gatewayId, " +
+            "c.responderAckBy AS responderAckBy, c.responderAckNote AS responderAckNote, " +
+            "c.responderAckAtMs AS responderAckAtMs " +
+            "FROM emergency_messages m INNER JOIN copy_state c ON c.messageId = m.messageId " +
+            "WHERE c.cancelled = 0 AND m.expiresAtMs > :nowMs " +
+            "AND c.deliveryState = 'ACKNOWLEDGED_BY_RESPONDER' " +
+            "AND c.gatewayId IS NOT NULL AND c.responderAckBy IS NOT NULL AND c.responderAckAtMs IS NOT NULL",
+    )
+    suspend fun getAcknowledgedReceipts(nowMs: Long): List<ResponderReceiptRow>
 }

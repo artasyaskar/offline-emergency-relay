@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -45,6 +48,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.afternet.R
+import com.afternet.gateway.DiscoveredGateway
 import com.afternet.gateway.GatewayHealthResult
 import com.afternet.gateway.GatewaySyncSummary
 import com.afternet.transport.BleCapabilities
@@ -68,6 +72,7 @@ import kotlinx.coroutines.launch
  * User-facing Nearby & Relay Mode screen.
  * Translates live BLE capabilities and links into clear language without exposing raw GATT jargon.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NearbyScreen(
     capabilities: BleCapabilities,
@@ -82,6 +87,8 @@ fun NearbyScreen(
     onGatewayUrlChange: (String) -> Unit = {},
     onCheckGateway: (suspend (String) -> GatewayHealthResult)? = null,
     onSyncGateway: (suspend (String) -> GatewaySyncSummary)? = null,
+    backgroundRelayRunning: Boolean = false,
+    onDiscoverGateways: (suspend () -> List<DiscoveredGateway>)? = null,
 ) {
     val context = LocalContext.current
     val colors = AfternetTheme.colors
@@ -303,6 +310,10 @@ fun NearbyScreen(
 
             if (onCheckGateway != null && onSyncGateway != null) {
                 item(key = "local_gateway_card") {
+                    var discovering by remember { mutableStateOf(false) }
+                    var discoveredList by remember { mutableStateOf<List<DiscoveredGateway>>(emptyList()) }
+                    var discoveryMessage by remember { mutableStateOf<String?>(null) }
+
                     AfternetSurfaceCard {
                         Text(
                             text = "Local Emergency Gateway (Wi-Fi / LAN)",
@@ -310,7 +321,7 @@ fun NearbyScreen(
                             color = colors.textPrimary,
                         )
                         Text(
-                            text = "Connect to the same local Wi-Fi or hotspot as a laptop running AFTERNET Gateway (no internet required) to upload stored reports.",
+                            text = "Connect to the same local Wi-Fi or hotspot as a laptop running AFTERNET Gateway (no internet required) to upload stored reports and pull responder confirmations.",
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.textSecondary,
                         )
@@ -323,6 +334,57 @@ fun NearbyScreen(
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )
+                        if (onDiscoverGateways != null) {
+                            OutlinedButton(
+                                enabled = !gatewayBusy && !discovering,
+                                onClick = {
+                                    discovering = true
+                                    discoveryMessage = null
+                                    scope.launch {
+                                        val found = onDiscoverGateways()
+                                        discoveredList = found
+                                        if (found.size == 1 && gatewayUrl.isBlank()) {
+                                            onGatewayUrlChange(found.first().url)
+                                        }
+                                        discoveryMessage = if (found.isEmpty()) {
+                                            "No local gateway responded on this Wi-Fi. Enter its IP manually or ensure run_gateway.ps1 is running."
+                                        } else {
+                                            "Found ${found.size} local station${if (found.size == 1) "" else "s"} — tap to select."
+                                        }
+                                        discovering = false
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Text(if (discovering) "Searching Wi-Fi LAN…" else "Find on Wi-Fi")
+                            }
+                            if (discoveredList.isNotEmpty()) {
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    discoveredList.forEach { gw ->
+                                        FilterChip(
+                                            selected = gatewayUrl == gw.url,
+                                            onClick = { onGatewayUrlChange(gw.url) },
+                                            label = { Text("${gw.stationName} (${gw.host}:${gw.port})") },
+                                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                                        )
+                                    }
+                                }
+                            }
+                            discoveryMessage?.let { msg ->
+                                Text(
+                                    text = msg,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (discoveredList.isNotEmpty()) colors.success.onContainer else colors.textSecondary,
+                                )
+                            }
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -335,7 +397,7 @@ fun NearbyScreen(
                                         when (val res = onCheckGateway(gatewayUrl)) {
                                             is GatewayHealthResult.Online -> {
                                                 gatewayMessageOk = true
-                                                gatewayMessage = "Gateway online (${res.health.gatewayId.take(8)}…) · ${res.health.incidentCount} stored"
+                                                gatewayMessage = "Gateway online (${res.health.stationName} · ${res.health.gatewayId.take(8)}…) · ${res.health.incidentCount} stored"
                                             }
                                             is GatewayHealthResult.Error -> {
                                                 gatewayMessageOk = false
@@ -358,16 +420,26 @@ fun NearbyScreen(
                                     gatewayBusy = true
                                     scope.launch {
                                         val res = onSyncGateway(gatewayUrl)
-                                        if (res.error != null && res.stored == 0 && res.duplicates == 0) {
+                                        val ackSuffix = if (res.responderAcksPulled > 0) {
+                                            " · ${res.responderAcksPulled} responder confirmation(s) received"
+                                        } else {
+                                            ""
+                                        }
+                                        if (res.error != null && res.stored == 0 && res.duplicates == 0 && res.responderAcksPulled == 0) {
                                             gatewayMessageOk = false
                                             gatewayMessage = res.error
                                         } else if (res.attempted == 0) {
                                             gatewayMessageOk = true
-                                            gatewayMessage = "All active reports are already recorded at the gateway."
+                                            gatewayMessage = if (res.responderAcksPulled > 0) {
+                                                "All reports already synced · ${res.responderAcksPulled} responder confirmation(s) received."
+                                            } else {
+                                                "All active reports are already recorded at the gateway."
+                                            }
                                         } else {
                                             gatewayMessageOk = res.failed == 0
                                             gatewayMessage = "Gateway confirmed ${res.stored + res.duplicates} of ${res.attempted} report(s)" +
-                                                if (res.failed > 0) " (${res.failed} failed: ${res.error})" else "."
+                                                ackSuffix +
+                                                if (res.failed > 0) " (${res.failed} failed: ${res.error})." else "."
                                         }
                                         gatewayBusy = false
                                     }
@@ -397,9 +469,17 @@ fun NearbyScreen(
 
             item(key = "bg_notice") {
                 HonestNoticeBanner(
-                    title = stringResource(R.string.nearby_foreground_notice_title),
-                    body = stringResource(R.string.nearby_foreground_notice_body),
-                    tone = colors.warning,
+                    title = if (backgroundRelayRunning) {
+                        "Background relay service active"
+                    } else {
+                        stringResource(R.string.nearby_foreground_notice_title)
+                    },
+                    body = if (backgroundRelayRunning) {
+                        "AFTERNET Relay is running in Android connected-device service mode so transfers continue across app switches. Strict OEM battery savers can still pause radios if force-stopped."
+                    } else {
+                        stringResource(R.string.nearby_foreground_notice_body)
+                    },
+                    tone = if (backgroundRelayRunning) colors.success else colors.warning,
                     icon = Icons.Outlined.WarningAmber,
                 )
             }

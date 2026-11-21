@@ -10,6 +10,8 @@ enum class NackReason {
     STORAGE_FAILED,
     /** The same messageId arrived with different immutable fields. Never merged. */
     CONFLICTING_DUPLICATE,
+    /** The attached senderPublicKey or signature failed ECDSA P-256 verification. */
+    INVALID_SIGNATURE,
 }
 
 /** Validation rules a receiver applies before it stores a message. */
@@ -94,7 +96,20 @@ object MessagePolicy {
             }
         }
         if (message.expiresAtMs <= nowMs) return NackReason.EXPIRED
+        val hasKey = !message.senderPublicKey.isNullOrBlank()
+        val hasSig = !message.signature.isNullOrBlank()
+        if (hasKey != hasSig) return NackReason.INVALID_SIGNATURE
+        if (hasKey && hasSig) {
+            if (!isCryptographicallySigned(message)) return NackReason.INVALID_SIGNATURE
+        }
         return null
+    }
+
+    /** True only when both [EmergencyBody.senderPublicKey] and [EmergencyBody.signature] verify over [immutableDigest]. */
+    fun isCryptographicallySigned(message: EmergencyBody): Boolean {
+        val pub = message.senderPublicKey?.trim()?.takeIf { it.isNotEmpty() } ?: return false
+        val sig = message.signature?.trim()?.takeIf { it.isNotEmpty() } ?: return false
+        return MessageCrypto.verifySignature(pub, immutableDigest(message), sig)
     }
 }
 

@@ -204,10 +204,12 @@ Bodies are JSON objects. Every body has a `type` field. Receivers MUST ignore un
 | `location` | object, optional | `lat` in [-90, 90], `lon` in [-180, 180], optional `accuracyM` in metres, optional `capturedAtMs` (Unix epoch ms). Included only when the user enabled location sharing for that report. |
 | `hopsRemaining` | integer | 0 to 16. Values for this copy (section 9.2). |
 | `replicationRemaining` | integer | 0 to 32. Values for this copy (section 9.2). |
+| `senderPublicKey` | string, optional | Base64 X.509 SPKI ECDSA P-256 public key of the originating device install (max 256 chars). |
+| `signature` | string, optional | Base64 DER `SHA256withECDSA` signature over the UTF-8 lowercase hex `immutableDigest` string (max 256 chars). Must be paired with `senderPublicKey` when present; unsigned v1 messages omit both. |
 
-Sender defaults for a new report: `hopsRemaining = 8`, `replicationRemaining = 16`, `expiresAtMs = createdAtMs + 24 hours`.
+Sender defaults for a new report: `hopsRemaining = 8`, `replicationRemaining = 16`, `expiresAtMs = createdAtMs + 24 hours` (configurable 24–72 h).
 
-**Validation (receiver, before storage):** in this order: protocol version, identifier format, category, priority, content, hop and replication ranges, TTL bounds, clock skew, location ranges, then expiry. The first failure produces a NACK with the matching reason (section 8.3).
+**Validation (receiver, before storage):** in this order: protocol version, identifier format, category, priority, content, affected people bounds, hop and replication ranges, TTL bounds, clock skew, location ranges, expiry, then ECDSA P-256 signature verification (when present). The first failure produces a NACK with the matching reason (section 8.3).
 
 ### 6.3 INVENTORY (`type = "INVENTORY"` and `type = "INVENTORY_REQUEST"`)
 
@@ -249,7 +251,25 @@ The two-phone developer test (`devtest/`) sends `status = "DEV_TEST_VALIDATED_NO
 { "type": "NACK", "messageId": "3f2b8c1e-...", "reason": "EXPIRED" }
 ```
 
-`messageId` may be absent when the refusal is not about one message (for example a HELLO). `reason` is one of `VERSION_UNSUPPORTED`, `INVALID_DIGEST`, `INVALID_SCHEMA`, `EXPIRED`, `TOO_LARGE`, `STORAGE_FAILED`.
+`messageId` may be absent when the refusal is not about one message (for example a HELLO). `reason` is one of `VERSION_UNSUPPORTED`, `INVALID_DIGEST`, `INVALID_SCHEMA`, `EXPIRED`, `TOO_LARGE`, `STORAGE_FAILED`, `CONFLICTING_DUPLICATE`, `INVALID_SIGNATURE`.
+
+### 6.6 RECEIPT (`type = "RECEIPT"`)
+
+Sent on the `CONTROL` characteristic (`FrameKind.ACK_NACK = 0x03`) to propagate an explicit authorized responder acknowledgement back from a carrier phone to peers holding the report (including the origin phone).
+
+```json
+{
+  "type": "RECEIPT",
+  "messageId": "3f2b8c1e-...",
+  "deliveryState": "ACKNOWLEDGED_BY_RESPONDER",
+  "gatewayId": "99999999-...",
+  "responderName": "Rescue Unit 4",
+  "note": "Ambulance en route",
+  "acknowledgedAtMs": 1800005000000
+}
+```
+
+Receivers MUST ignore `RECEIPT` frames whose `messageId` is not stored locally, whose `deliveryState` is not `ACKNOWLEDGED_BY_RESPONDER`, or whose `responderName` is blank. Acceptance MUST be idempotent.
 
 ---
 
@@ -377,14 +397,14 @@ Each device keeps its own view of each message. These states are local.
 
 ## 12. Security and privacy
 
-| Item | Version 1 behaviour |
+| Item | Version 1 (`v0.4.0-rc`) behaviour |
 |---|---|
-| Message integrity | SHA-256 over the body. Detects corruption. |
-| Message authenticity | Not provided. An attacker can create well-formed messages. Responders MUST treat content as unverified. |
+| Message integrity | SHA-256 over the body and canonical immutable digest. Detects corruption and ID conflicts. |
+| Message authenticity | Optional per-install **ECDSA P-256 (`secp256r1`, `SHA256withECDSA`)** signature over `immutableDigest` (`senderPublicKey` + `signature`), verified identically by Kotlin and Python gateway. Legacy unsigned messages remain accepted and clearly marked unsigned; central PKI certificates remain future work. |
 | Confidentiality over the air | Not provided by the protocol. Characteristics carry plaintext JSON. Future work may require link encryption (bonding) for the MESSAGE characteristics. |
 | Location | Sent only when the user enabled it for that report. Coordinates are not in advertisements. |
-| Identifiers | Random per-install UUIDs. Not linked to a phone number or account. |
-| Local storage | Not encrypted in version 1. Reports are excluded from OS backup. |
+| Identifiers | Random per-install UUIDs and self-generated ECDSA keys. Not linked to a phone number or account. |
+| Local storage | Not encrypted in version 1. Reports and keys are excluded from OS backup. |
 | Spam and flooding | Not limited beyond budgets and TTL. Rate limiting is future work. |
 
 ---
@@ -421,14 +441,14 @@ The Kotlin reference values are in `protocol/src/main/kotlin/com/afternet/protoc
 | Element | Designed | Implemented | Physically validated |
 |---|---|---|---|
 | Envelope, digest, fragmentation, reassembly | Yes | Yes (Kotlin, `protocol/`). Automated JVM tests committed (`ProtocolCoreTest`). | Pair-level (realme-itel, realme-SEGO, realme-Samsung, small & 900-byte). |
-| HELLO, MESSAGE, ACK/NACK, INVENTORY body codecs | Yes | Yes (Kotlin). Automated JVM round-trip tests committed. | Pair-level (HELLO, MESSAGE, ACK/NACK, PING/PONG). INVENTORY not yet wired. |
-| Message validation rules | Yes | Yes (Kotlin). Automated JVM tests committed. | Pair-level (valid + conflicting duplicate NACK on realme-itel). |
-| Spray budgets and gateway rule | Yes | Yes (Kotlin, pure functions + automated tests). | No (routing loop not wired yet). |
-| Delivery state enum & per-peer delivery tracking | Yes | Yes (Room `peer_delivery` + `OutgoingDelivery`). | Pair-level (`STORED_BY_PEER` verified on 3 physical pairs). |
-| Native BLE GATT transport (advertise, scan, GATT server and client, handshake, frame exchange) | Yes | Yes (Kotlin, `android-app/`). `OutgoingConnectionPolicy` JVM-tested; scanner watchdog implemented. | Pair-level direct links on realme-itel, realme-SEGO, realme-Samsung (`docs/validation/`). Latest backoff & watchdog mitigation physical re-test pending. |
-| Direct ACK and retry loop | Yes | Yes (`IncomingMessageHandler`, `OutgoingDelivery`). | Pair-level (realme-itel lost-ACK retry; realme-SEGO & realme-Samsung ACK_STORED & DUPLICATE_STORED). |
-| INVENTORY exchange and multi-hop routing loop | Yes | Yes (`OutgoingDelivery`, `IncomingMessageHandler`, Room v4 `relay_events`, ADR 0002). Verified by 20-scenario 3-node **SOFTWARE SIMULATION**. | No (physical 3-phone validation pending). |
-| Room persistence and ACK-after-commit | Yes | Yes (`ReportRepository`, additive Room v4 `MIGRATION_3_4`, 7 automated Room tests). | Pair-level (realme-itel rollback/commit, realme-SEGO & realme-Samsung restart persistence; v4 re-test pending). |
+| HELLO, MESSAGE, ACK/NACK, INVENTORY, RECEIPT body codecs | Yes | Yes (Kotlin + Python gateway `/api/v1/receipts`). Automated JVM & pytest suites passing. | Pair-level (`HELLO`, `MESSAGE`, `ACK/NACK`, `PING/PONG` on `v0.3.0-beta`/`v0.1.0-alpha`); `RECEIPT` & UDP discovery automated only (`v0.4.0-rc`). |
+| Message validation & ECDSA P-256 signatures (`MessageCrypto`) | Yes | Yes (Kotlin `protocol/` + Android `DeviceSigningKey` + Python `crypto.py`). Unsigned v1 backward-compatible. | Pair-level digest & conflict NACK on `v0.3.0-beta`; ECDSA P-256 cross-language signing automated (`v0.4.0-rc`). |
+| Spray budgets and gateway rule | Yes | Yes (Kotlin, pure functions + automated tests). | Pair-level `8 + 8 = 16` spray split (`2026-11-21` realme-itel); multi-hop conservation automated. |
+| Delivery state enum & per-peer delivery tracking | Yes | Yes (Room `peer_delivery` + `OutgoingDelivery` + `RECEIPT` responder loop). | Pair-level (`STORED_BY_PEER` verified on 3 pairs; `RECEIVED_BY_GATEWAY`/`ACKNOWLEDGED_BY_RESPONDER` via USB bridge on `v0.3.0-beta`). |
+| Native BLE GATT transport + background `RelayService` | Yes | Yes (Kotlin, `android-app/`). `OutgoingConnectionPolicy` JVM-tested; 5-min scanner watchdog & `connectedDevice` FGS implemented. | Pair-level direct links on realme-itel, realme-SEGO, realme-Samsung (`docs/validation/`); `RelayService` OEM endurance re-test pending. |
+| Direct ACK and retry loop | Yes | Yes (`IncomingMessageHandler`, `OutgoingDelivery`). | Pair-level (realme-itel lost-ACK retry; realme-SEGO & Samsung `ACK_STORED` & `DUPLICATE_STORED`). |
+| INVENTORY exchange, multi-hop routing & closed-loop `RECEIPT` propagation | Yes | Yes (`OutgoingDelivery`, `IncomingMessageHandler`, Room v5 `relay_events`, ADR 0002). Verified by 21-scenario 3-node + Gateway **SOFTWARE SIMULATION**. | No (physical 3-phone validation pending). |
+| Room persistence and ACK-after-commit | Yes | Yes (`ReportRepository`, additive Room v1→v5 migrations, 9 automated Room tests). | Pair-level (`v2 -> v4` upgrade & force-stop persistence on `2026-11-21`; `v4 -> v5` automated). |
 | iOS (CoreBluetooth) | Yes (`docs/IOS_INTEROPERABILITY.md`) | No | No |
 
 "Physically validated" requires a test on real phones with the matrix in `docs/NETWORKING_ARCHITECTURE.md`.

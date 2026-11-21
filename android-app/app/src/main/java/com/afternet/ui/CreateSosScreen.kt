@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -91,7 +92,9 @@ fun CreateSosScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onAfterCommit: () -> Unit = {},
+    defaultTtlHours: Int = 24,
     locationReader: () -> Location? = defaultLocationReader(),
+    freshLocationReader: (suspend () -> Location?)? = null,
     hasLocationPermission: () -> Boolean = defaultLocationPermissionCheck(),
 ) {
     val colors = AfternetTheme.colors
@@ -121,15 +124,28 @@ fun CreateSosScreen(
     val deniedMsg = stringResource(R.string.sos_location_denied)
     val unavailableMsg = stringResource(R.string.sos_location_unavailable)
 
+    fun formatLocationNote(fix: Location?): String = if (fix != null) {
+        val acc = fix.accuracyM?.let { "±%.0f m".format(it) } ?: "accuracy unknown"
+        val captured = fix.capturedAtMs?.let { " · captured ${formatTime(it)}" } ?: ""
+        "Location ready (${"%.5f".format(fix.lat)}, ${"%.5f".format(fix.lon)}, $acc$captured)."
+    } else {
+        unavailableMsg
+    }
+
     fun captureLocation() {
-        val fix = locationReader()
-        location = fix
-        locationNote = if (fix != null) {
-            val acc = fix.accuracyM?.let { "±%.0f m".format(it) } ?: "accuracy unknown"
-            val captured = fix.capturedAtMs?.let { " · captured ${formatTime(it)}" } ?: ""
-            "Location ready (${"%.5f".format(fix.lat)}, ${"%.5f".format(fix.lon)}, $acc$captured)."
+        val cached = locationReader()
+        location = cached
+        if (freshLocationReader != null && cached == null) {
+            locationNote = "Acquiring GPS fix…"
+            scope.launch {
+                val fresh = freshLocationReader.invoke() ?: locationReader()
+                if (includeLocation) {
+                    location = fresh
+                    locationNote = formatLocationNote(fresh)
+                }
+            }
         } else {
-            unavailableMsg
+            locationNote = formatLocationNote(cached)
         }
     }
 
@@ -159,6 +175,13 @@ fun CreateSosScreen(
         }
     }
 
+    fun appendTemplate(text: String) {
+        val candidate = if (description.isBlank()) text else "${description.trimEnd()} — $text"
+        if (candidate.toByteArray(Charsets.UTF_8).size <= AfternetProtocol.MAX_CONTENT_BYTES) {
+            description = candidate
+        }
+    }
+
     fun commitReport() {
         if (saving) return // Guard against repeated taps
         saving = true
@@ -173,6 +196,7 @@ fun CreateSosScreen(
                         description = trimmed,
                         location = if (includeLocation) location else null,
                         affectedPeople = parsedAffected,
+                        ttlHours = defaultTtlHours,
                     ),
                 )
             } catch (e: Exception) {
@@ -339,13 +363,40 @@ fun CreateSosScreen(
                 }
             }
 
-            // 3. Description + UTF-8 Byte Counter
+            // 3. Description + 1-Tap Quick Templates + UTF-8 Byte Counter
             AfternetSurfaceCard(contentPadding = PaddingValues(14.dp)) {
                 Text(
                     text = stringResource(R.string.sos_description_label),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                 )
+                Text(
+                    text = "Quick fill templates (optional — edit freely)",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textSecondary,
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    quickTemplatesFor(category).forEach { tpl ->
+                        FilterChip(
+                            selected = description.contains(tpl),
+                            onClick = { appendTemplate(tpl) },
+                            label = { Text(tpl) },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        )
+                    }
+                    listOf("Children / elderly", "Road blocked", "Need water").forEach { tag ->
+                        FilterChip(
+                            selected = description.contains(tag),
+                            onClick = { appendTemplate(tag) },
+                            label = { Text("+ $tag") },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        )
+                    }
+                }
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
@@ -571,4 +622,42 @@ private fun defaultLocationReader(): () -> Location? {
 private fun defaultLocationPermissionCheck(): () -> Boolean {
     val context = LocalContext.current
     return remember(context) { { LastKnownLocation.hasPermission(context) } }
+}
+
+private fun quickTemplatesFor(category: SosCategory): List<String> = when (category) {
+    SosCategory.MEDICAL -> listOf(
+        "Injured person needs urgent medical aid",
+        "Severe bleeding / breathing difficulty",
+        "Trapped and unable to walk",
+    )
+    SosCategory.FIRE -> listOf(
+        "Active fire near occupied building",
+        "Heavy smoke / people trapped inside",
+        "Electrical transformer fire blocking exit",
+    )
+    SosCategory.RESCUE -> listOf(
+        "Collapsed wall — people trapped inside",
+        "Person stranded and needs extraction",
+        "Vehicle crash blocking access route",
+    )
+    SosCategory.FLOOD -> listOf(
+        "Flash flood rising rapidly",
+        "Family stranded on rooftop",
+        "Road submerged and impassable",
+    )
+    SosCategory.VIOLENCE -> listOf(
+        "Immediate safety threat — urgent help needed",
+        "Crowd panic / injuries reported",
+        "Unsafe perimeter blocking safe exit",
+    )
+    SosCategory.INFRASTRUCTURE -> listOf(
+        "Bridge / main road washed out",
+        "Downed live power lines across street",
+        "Building structural damage — evacuation needed",
+    )
+    SosCategory.OTHER -> listOf(
+        "Urgent emergency assistance required",
+        "Multiple residents stranded without aid",
+        "Access blocked — relay to nearest responder",
+    )
 }

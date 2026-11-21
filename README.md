@@ -4,7 +4,7 @@ An offline-first, peer-to-peer emergency communication and store-carry-forward n
 
 > **The emergency report must survive even when the network fails.**
 
-**Current release:** `v0.3.0-beta` (`versionCode = 3`, `com.afternet`) — **54 / 54 automated tests passing** (`19` protocol, `29` Android Room/routing/gateway/UI, `6` FastAPI pytest), `0` Android Lint errors/fatal, debug APK (`17.22 MB`) and R8-minified unsigned release APK (`2.13 MB`) built and verified, plus the `2026-11-21` **two-phone physical validation (`Realme Note 50 → Itel A50C` over wireless native BLE GATT + `Itel A50C → Laptop FastAPI Gateway` over USB ADB TCP bridge `adb reverse tcp:8765`)** documented under [`docs/validation/2026-11-21-two-phone-offline-gateway/`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md). Independent wireless Wi-Fi LAN gateway validation, three-phone hardware routing, and maintainer keystore signing remain pending. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [docs/DEMO_AND_SUBMISSION_GUIDE.md](docs/DEMO_AND_SUBMISSION_GUIDE.md).
+**Current release:** `v0.4.0-rc` (`versionCode = 4`, `com.afternet`) — **64 / 64 automated tests passing** (`20` protocol, `36` Android Room/routing/gateway/UI, `8` FastAPI pytest), `0` Android Lint errors/fatal, debug APK (`17.28 MB`) and R8-minified unsigned release APK (`2.16 MB`, `15` kept serializers) built and verified. Includes **ECDSA P-256 (`secp256r1`) sender signing & cross-language verification**, closed-loop **BLE responder receipt propagation (`Gateway → Carrier → Origin`)**, **UDP LAN auto-discovery (`port 8766`)**, connected-device **`RelayService`**, 1-tap SOS quick templates, Reports search, and an upgraded **Offline Responder Command Console** (pure-SVG `TacticalMapPanel`, live SSE, CSV/JSON/Print export, P1 alert chime, dark mode). Baseline **`2026-11-21` two-phone physical validation** (`v0.3.0-beta`: `Realme Note 50 → Itel A50C` over wireless BLE + `Itel A50C → Laptop Gateway` over USB ADB TCP bridge) is recorded under [`docs/validation/2026-11-21-two-phone-offline-gateway/`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md). Physical `v0.4.0-rc` re-test, isolated wireless Wi-Fi LAN gateway validation, three-phone hardware routing, and maintainer keystore signing remain pending. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [docs/DEMO_AND_SUBMISSION_GUIDE.md](docs/DEMO_AND_SUBMISSION_GUIDE.md).
 
 ---
 
@@ -22,10 +22,10 @@ An offline-first, peer-to-peer emergency communication and store-carry-forward n
 
 ```mermaid
 flowchart TB
-    L3["Layer 3 — Product UI & App State\nJetpack Compose (Material 3, offline Manrope/Inter/Roboto Mono, Urdu RTL)\nRoom SQLite v4 (messages, copy_state, peer_deliveries, relay_events)"]
-    L2["Layer 2 — Platform-Independent Protocol Core (protocol/, pure Kotlin/JVM)\nEnvelope (SHA-256) · Fragmenter/Reassembler · HELLO/MESSAGE/ACK/NACK/INVENTORY\nMessagePolicy · Binary Spray-and-Wait Routing · OutgoingConnectionPolicy"]
-    L1["Layer 1 — Transports\nPrimary: Native Android BLE GATT (Client + Server + Advertiser + Scanner)\nOpt-in LAN Sync: LocalGatewayClient (RFC 1918 private LAN only)"]
-    L0["Layer 0 — Platform & Local Gateway\nAndroid BLE APIs (minSdk 26, targetSdk 36) · Room SQLite\nLaptop Gateway: FastAPI + WAL SQLite + Offline React/TypeScript Dashboard"]
+    L3["Layer 3 — Product UI & App State\nJetpack Compose (Material 3, offline Manrope/Inter/Roboto Mono, Urdu RTL)\nRoom SQLite v5 (messages, copy_state, peer_deliveries, relay_events) + ECDSA P-256 Key"]
+    L2["Layer 2 — Platform-Independent Protocol Core (protocol/, pure Kotlin/JVM)\nEnvelope (SHA-256) · MessageCrypto (ECDSA P-256) · Fragmenter/Reassembler\nHELLO / MESSAGE / ACK / NACK / INVENTORY / RECEIPT · Binary Spray-and-Wait Routing"]
+    L1["Layer 1 — Transports & Background Service\nPrimary: Native Android BLE GATT + RelayService (connectedDevice FGS)\nOpt-in LAN Sync: LocalGatewayClient (RFC 1918 private LAN + UDP 8766 discovery)"]
+    L0["Layer 0 — Platform & Local Gateway\nAndroid BLE APIs (minSdk 26, targetSdk 36) · Room SQLite v5\nLaptop Gateway: FastAPI + WAL SQLite + SSE + Offline React/SVG Tactical Dashboard"]
 
     L3 --> L2 --> L1 --> L0
 ```
@@ -38,14 +38,14 @@ AFTERNET keeps **Physical-Device Validation**, **Automated Software Simulation**
 
 | Capability | Verification Tier | Evidence |
 |---|---|---|
-| Platform-independent wire protocol (`protocol/`): framing, SHA-256 envelopes, codecs, paginated `INVENTORY`/`INVENTORY_REQUEST`, budgets, `OutgoingConnectionPolicy` | `AUTOMATED_TESTED` (`19/19`) | [`ProtocolCoreTest.kt`](protocol/src/test/kotlin/com/afternet/protocol/ProtocolCoreTest.kt), [`OutgoingConnectionPolicyTest.kt`](protocol/src/test/kotlin/com/afternet/protocol/OutgoingConnectionPolicyTest.kt) |
+| Platform-independent wire protocol (`protocol/`): framing, SHA-256 envelopes, ECDSA P-256 (`MessageCrypto`), `RECEIPT`, `INVENTORY`, budgets, `OutgoingConnectionPolicy` | `AUTOMATED_TESTED` (`20/20`) | [`ProtocolCoreTest.kt`](protocol/src/test/kotlin/com/afternet/protocol/ProtocolCoreTest.kt), [`OutgoingConnectionPolicyTest.kt`](protocol/src/test/kotlin/com/afternet/protocol/OutgoingConnectionPolicyTest.kt) |
 | Direct Android-to-Android native BLE GATT transfer, Room commit before `ACK STORED`, `DUPLICATE_STORED`, binary spray split | `PHYSICALLY_VALIDATED` *(two-phone `v0.3.0-beta` on `2026-11-21` + earlier `v0.1.0-alpha` pairs)* | [`2026-11-21`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md) (`realme Note 50 ↔ itel A50C`), [`docs/validation/`](docs/validation/README.md) (`realme ↔ SEGO Note 70`, `realme ↔ Samsung Galaxy A21s`) |
-| Room v1 → v2 → v3 → v4 additive persistence (`relay_events`, atomic rollback, dedup, conflict protection) | `AUTOMATED_TESTED` (`7/7`) & `PHYSICALLY_VALIDATED` (`v2 -> v4` upgrade) | [`ReportRepositoryRoomTest.kt`](android-app/app/src/test/java/com/afternet/storage/ReportRepositoryRoomTest.kt), [`2026-11-21` DB summary](docs/validation/2026-11-21-two-phone-offline-gateway/db-verification-summary.txt) |
-| Multi-hop `A → B → C` store-carry-forward routing (20 scenarios on 3 independent persistent Room SQLite DBs) | `AUTOMATED_TESTED` (**SOFTWARE SIMULATION**; physical 3-phone test pending) | [`ThreeNodeRoutingSimulationTest.kt`](android-app/app/src/test/java/com/afternet/routing/ThreeNodeRoutingSimulationTest.kt), [`ADR 0002`](docs/adr/0002-multi-hop-routing-and-budget-conservation.md) |
-| Android product UI (Onboarding, Home, Create SOS, Reports, Incident Details, Nearby & Relay, Settings, Urdu RTL, debug-gated Diagnostics) | `AUTOMATED_TESTED` (`12/12`, `0` Lint errors) & `PHYSICALLY_VALIDATED` (`v0.3.0-beta` two-phone capture) | [`AfternetUiAndScreenshotTest.kt`](android-app/app/src/test/java/com/afternet/ui/AfternetUiAndScreenshotTest.kt), [`docs/validation/2026-11-21-two-phone-offline-gateway/`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md) |
-| Local Emergency Gateway (FastAPI + SQLite), Offline React/TypeScript Dashboard, and Android `LocalGatewayClient` | `AUTOMATED_TESTED` (`6/6` + `3/3`) & `PHYSICALLY_VALIDATED` *(live Itel upload via USB ADB TCP bridge `adb reverse tcp:8765`, radios off; isolated wireless hotspot test pending)* | [`test_gateway.py`](gateway/backend/tests/test_gateway.py), [`LocalGatewayClientTest.kt`](android-app/app/src/test/java/com/afternet/gateway/LocalGatewayClientTest.kt), [`2026-11-21`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md) |
-| R8-minified & resource-shrunk release packaging (`2.13 MB`, debug diagnostics stripped) | `AUTOMATED_TESTED` *(unsigned; signed release awaits maintainer's external keystore)* | [`scripts/build-signed-release.ps1`](scripts/build-signed-release.ps1), [`docs/RELEASE_AND_INSTALLATION_GUIDE.md`](docs/RELEASE_AND_INSTALLATION_GUIDE.md) |
-| Background BLE foreground service (`RelayService`) | `DEFERRED` (foreground-only today) | Milestone 6 |
+| Room v1 → v2 → v3 → v4 → v5 additive persistence (`relay_events`, `senderPublicKey`/`signatureVerified`, TTL wiring, responder acks) | `AUTOMATED_TESTED` (`9/9`) & `PHYSICALLY_VALIDATED` (`v2 -> v4` on `2026-11-21`; `v4 -> v5` automated) | [`ReportRepositoryRoomTest.kt`](android-app/app/src/test/java/com/afternet/storage/ReportRepositoryRoomTest.kt), [`2026-11-21` DB summary](docs/validation/2026-11-21-two-phone-offline-gateway/db-verification-summary.txt) |
+| Multi-hop `A → B → C` routing & closed-loop `A → B → Gateway → B → A` BLE `RECEIPT` return (21 scenarios on 3 persistent Room SQLite DBs) | `AUTOMATED_TESTED` (**SOFTWARE SIMULATION**; physical 3-phone test pending) | [`ThreeNodeRoutingSimulationTest.kt`](android-app/app/src/test/java/com/afternet/routing/ThreeNodeRoutingSimulationTest.kt), [`ADR 0002`](docs/adr/0002-multi-hop-routing-and-budget-conservation.md) |
+| Android product UI (Onboarding, Home hero relay toggle, 1-tap SOS templates, Search/Filter Reports, Receipt/Crypto Badge Detail, LAN Discovery Nearby, Settings, Urdu RTL, debug Diagnostics) | `AUTOMATED_TESTED` (`15/15`, `0` Lint errors) & `PHYSICALLY_VALIDATED` (`v0.3.0-beta` two-phone capture) | [`AfternetUiAndScreenshotTest.kt`](android-app/app/src/test/java/com/afternet/ui/AfternetUiAndScreenshotTest.kt), [`UiStateFormattersTest.kt`](android-app/app/src/test/java/com/afternet/ui/UiStateFormattersTest.kt), [`docs/validation/2026-11-21-two-phone-offline-gateway/`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md) |
+| Local Emergency Gateway (FastAPI + SQLite + ECDSA verify + UDP `8766` + SSE `/api/v1/events` + `/api/v1/receipts`), Offline React/SVG Tactical Dashboard, and Android `LocalGatewayClient` | `AUTOMATED_TESTED` (`8/8` + `4/4` + React Vite build) & `PHYSICALLY_VALIDATED` *(live `v0.3.0-beta` Itel upload via USB ADB `adb reverse tcp:8765`; wireless hotspot + `v0.4.0-rc` LAN discovery re-test pending)* | [`test_gateway.py`](gateway/backend/tests/test_gateway.py), [`LocalGatewayClientTest.kt`](android-app/app/src/test/java/com/afternet/gateway/LocalGatewayClientTest.kt), [`2026-11-21`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md) |
+| R8-minified & resource-shrunk release packaging (`2.16 MB`, `15` kept serializers, debug diagnostics stripped) | `AUTOMATED_TESTED` *(unsigned; signed release awaits maintainer's external keystore)* | [`scripts/build-signed-release.ps1`](scripts/build-signed-release.ps1), [`docs/RELEASE_AND_INSTALLATION_GUIDE.md`](docs/RELEASE_AND_INSTALLATION_GUIDE.md) |
+| Background BLE `RelayService` (`connectedDevice` foreground service with live peer/report notification & Pause action) | `IMPLEMENTED` *(compiled in `v0.4.0-rc`; physical background-relay test pending)* | [`RelayService.kt`](android-app/app/src/main/java/com/afternet/service/RelayService.kt) |
 | Native iOS CoreBluetooth interoperability | `BLOCKED / DEFERRED` (design spec only; requires macOS, Xcode, iPhone) | [`docs/IOS_INTEROPERABILITY.md`](docs/IOS_INTEROPERABILITY.md) |
 
 ---
@@ -58,7 +58,7 @@ Captured on real Android hardware during the [`2026-11-21`](docs/validation/2026
 |---|---|---|---|---|
 | ![Realme SOS Saved](docs/validation/2026-11-21-two-phone-offline-gateway/realme-01-sos-saved.png) | ![Realme Peer Stored](docs/validation/2026-11-21-two-phone-offline-gateway/realme-02-peer-stored.png) | ![Itel BLE Received](docs/validation/2026-11-21-two-phone-offline-gateway/itel-01-received-ble.png) | ![Itel Gateway Synced](docs/validation/2026-11-21-two-phone-offline-gateway/itel-02-gateway-synced.png) | ![Itel Detail Gateway](docs/validation/2026-11-21-two-phone-offline-gateway/itel-03-detail-at-gateway.png) |
 
-## Automated UI Pixel Renders (`v0.3.0-beta`, Synthetic Test Data)
+## Automated UI Pixel Renders (`v0.4.0-rc`, Synthetic Test Data)
 
 Rendered directly from the production Jetpack Compose UI via automated pixel capture (`AfternetUiAndScreenshotTest`, synthetic data only):
 
@@ -66,7 +66,7 @@ Rendered directly from the production Jetpack Compose UI via automated pixel cap
 |---|---|---|---|---|
 | ![Onboarding](docs/screenshots/android/01-onboarding-light.png) | ![Home Light](docs/screenshots/android/02-home-light.png) | ![Create SOS](docs/screenshots/android/04-create-sos-light.png) | ![Nearby Dark](docs/screenshots/android/06-nearby-active-dark.png) | ![Urdu RTL](docs/screenshots/android/09-home-urdu-rtl.png) |
 
-Live local React responder dashboard views (`Empty`, `RECEIVED_BY_GATEWAY`, and `ACKNOWLEDGED_BY_RESPONDER`) are served at `http://127.0.0.1:8765` from the offline FastAPI bundle when running the demo locally (see [`docs/DEMO_AND_SUBMISSION_GUIDE.md`](docs/DEMO_AND_SUBMISSION_GUIDE.md)).
+Live local React responder command console views (`Empty`, `RECEIVED_BY_GATEWAY`, `ACKNOWLEDGED_BY_RESPONDER`, offline pure-SVG `TacticalMapPanel`, live SSE feed, and dark/light themes) are served at `http://127.0.0.1:8765` from the offline FastAPI bundle when running the demo locally (see [`docs/DEMO_AND_SUBMISSION_GUIDE.md`](docs/DEMO_AND_SUBMISSION_GUIDE.md)).
 
 ---
 
@@ -75,16 +75,16 @@ Live local React responder dashboard views (`Empty`, `RECEIVED_BY_GATEWAY`, and 
 ### 1. Run Automated Verification Suites (Windows PowerShell)
 
 ```powershell
-# Pure Kotlin protocol core (19 tests)
+# Pure Kotlin protocol core (20 tests)
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-protocol-tests.ps1
 
-# Android Room, 3-node software simulation, gateway client, Compose UI, Lint & APKs
+# Android Room, 3-node software simulation, gateway client, Compose UI, Lint & APKs (36 tests)
 $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.9-hotspot'
 $env:ANDROID_HOME = "$env:USERPROFILE\Android\Sdk"
 Set-Location android-app
 .\gradlew.bat :protocol:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --no-daemon
 
-# FastAPI + SQLite Local Emergency Gateway (6 tests)
+# FastAPI + SQLite Local Emergency Gateway (8 tests)
 Set-Location ..\gateway\backend
 .\.venv\Scripts\python.exe -m pytest -v tests\test_gateway.py
 ```
@@ -107,19 +107,19 @@ Set-Location gateway\dashboard
 npm install
 npm run build
 
-# Start FastAPI on 0.0.0.0:8765 (prompts cleanly for optional responder token; prints 127.0.0.1, private LAN IPv4s & Firewall status)
+# Start FastAPI on 0.0.0.0:8765 (UDP 8766 LAN discovery enabled by default; prompts for optional token)
 powershell -NoProfile -ExecutionPolicy Bypass -File ..\backend\run_gateway.ps1 -PromptResponderToken
 ```
 
 ---
 
-## Security Disclosure & Known Limitations (Protocol v1)
+## Security Disclosure & Known Limitations (`v0.4.0-rc`, Protocol v1)
 
-- **Use synthetic data for demonstrations:** Protocol v1 is an early-stage engineering product, not certified public emergency infrastructure.
-- **Unencrypted local storage:** Room SQLite (Android) and SQLite (laptop gateway) are currently unencrypted at rest (Android databases and preferences are excluded from OS cloud backups via `backup_rules.xml` / `data_extraction_rules.xml`).
-- **Plaintext wireless/LAN payloads:** BLE GATT characteristics carry plaintext JSON; opt-in local gateway uploads use cleartext HTTP strictly on private RFC 1918 / link-local / `.local` Wi-Fi networks (`LocalGatewayClient` blocks public cleartext HTTP URLs).
-- **Integrity without sender authentication:** SHA-256 protects payload integrity and detects conflicting duplicates, but does not prove cryptographic sender identity. Responders must treat incoming reports as unverified until signatures are added.
-- **Foreground-only BLE:** Discovery, heartbeats, and relay run while the app is open in the foreground.
+- **Use synthetic data for demonstrations:** AFTERNET is an early-stage engineering product, not certified public emergency infrastructure.
+- **Unencrypted local storage:** Room SQLite (Android) and SQLite (laptop gateway) are currently unencrypted at rest (Android databases and `afternet_prefs` containing the local ECDSA keypair are excluded from OS cloud backups via `backup_rules.xml` / `data_extraction_rules.xml`).
+- **Plaintext wireless/LAN payloads:** BLE GATT characteristics and private-LAN HTTP sync carry plaintext JSON; opt-in local gateway uploads restrict cleartext HTTP strictly to private RFC 1918 / link-local / `.local` Wi-Fi networks (`LocalGatewayClient` blocks public cleartext HTTP URLs).
+- **Per-device ECDSA P-256 sender authentication & legacy compatibility:** Every `v0.4.0-rc` device install signs outgoing emergency bodies with `SHA256withECDSA` over the lowercase hex `immutableDigest`, giving carriers and responders cryptographic tamper-resistance and key-fingerprint verification (`keyFingerprint`), without a public PKI or government identity anchor. Unsigned legacy Protocol v1 packets remain accepted on upgrade and are explicitly labeled unverified.
+- **Background BLE (`RelayService`):** The user-controlled `connectedDevice` Foreground Service keeps scanning and relaying beyond foreground activity, subject to aggressive OEM battery schedulers disclosed in Onboarding and Settings (`v0.4.0-rc` physical OEM background endurance test pending).
 
 See [`docs/SECURITY_THREAT_MODEL.md`](docs/SECURITY_THREAT_MODEL.md) for the complete trust-boundary analysis.
 
@@ -129,7 +129,7 @@ See [`docs/SECURITY_THREAT_MODEL.md`](docs/SECURITY_THREAT_MODEL.md) for the com
 
 | Path | Responsibility |
 |---|---|
-| [`android-app/`](android-app/) | Canonical Android Gradle root (`com.afternet`, Kotlin, Compose, Room v4, Native BLE GATT, `LocalGatewayClient`). |
+| [`android-app/`](android-app/) | Canonical Android Gradle root (`com.afternet`, Kotlin, Compose, Room v5, Native BLE GATT, `RelayService`, `LocalGatewayClient`). |
 | [`protocol/`](protocol/) | Platform-independent Kotlin/JVM wire protocol (`:protocol`). Zero Android dependencies. |
 | [`gateway/backend/`](gateway/backend/) | Internet-independent FastAPI + WAL SQLite local gateway, `run_gateway.ps1`, and `pytest` acceptance suite. |
 | [`gateway/dashboard/`](gateway/dashboard/) | Offline-capable React + TypeScript responder dashboard (compiled static assets served by FastAPI at `/`). |

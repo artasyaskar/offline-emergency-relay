@@ -282,6 +282,23 @@ class AfternetUiAndScreenshotTest {
     }
 
     @Test
+    fun createSosQuickTemplatesAppendCleanly() {
+        composeRule.setContent {
+            AFTERNETTheme(darkTheme = false, reducedMotionOverride = true) {
+                CreateSosScreen(
+                    repository = repository,
+                    onSaved = {},
+                    onBack = {},
+                    locationReader = { null },
+                    hasLocationPermission = { true },
+                )
+            }
+        }
+        composeRule.onNodeWithText("Injured person needs urgent medical aid").performScrollTo().performClick()
+        composeRule.onNodeWithText("Review & Save SOS").performScrollTo().assertIsEnabled()
+    }
+
+    @Test
     fun detailNearbyAndSettingsRenderHonestly() {
         composeRule.setContent {
             AFTERNETTheme(darkTheme = false, reducedMotionOverride = true) {
@@ -332,6 +349,7 @@ class AfternetUiAndScreenshotTest {
                     onStartDiscovery = {},
                     onStopDiscovery = {},
                     onRefreshCapabilities = {},
+                    onDiscoverGateways = { emptyList() },
                 )
             }
         }
@@ -353,11 +371,39 @@ class AfternetUiAndScreenshotTest {
                     onPurgeExpired = { 0 },
                     onReplayOnboarding = {},
                     onOpenDiagnostics = {},
+                    signingKeyFingerprint = "7fbb694f7a014c05",
                 )
             }
         }
         composeRule.onNodeWithText("Privacy & Storage Security").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Signing key (ECDSA P-256)").performScrollTo().assertIsDisplayed()
         saveScreenshot("07-settings-light.png")
+    }
+
+    @Test
+    fun detailShowsResponderConfirmationAndAuthenticityBadge() {
+        val acked = sampleReports.first().copy(
+            deliveryState = DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name,
+            signatureVerified = true,
+            responderAckBy = "Rescue Unit 4",
+            responderAckNote = "Ambulance dispatched",
+            responderAckAtMs = nowMs - 30_000L,
+            gatewayId = "99999999-0000-4000-8000-000000000099",
+        )
+        composeRule.setContent {
+            AFTERNETTheme(darkTheme = false, reducedMotionOverride = true) {
+                ReportDetailContent(
+                    row = acked,
+                    deliveries = emptyList(),
+                    nowMs = nowMs,
+                    justSaved = false,
+                    onCancelReport = {},
+                    onBack = {},
+                )
+            }
+        }
+        composeRule.onNodeWithText("Responder Confirmation").assertIsDisplayed()
+        composeRule.onNodeWithText("Rescue Unit 4").assertIsDisplayed()
     }
 
     @Test

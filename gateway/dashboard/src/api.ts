@@ -30,6 +30,9 @@ export function fetchHealth(): Promise<GatewayHealth> {
 export function fetchIncidents(filters?: {
   category?: string;
   deliveryState?: string;
+  maxPriority?: number;
+  q?: string;
+  sort?: string;
 }): Promise<Incident[]> {
   const params = new URLSearchParams();
   if (filters?.category && filters.category !== "ALL") {
@@ -38,8 +41,39 @@ export function fetchIncidents(filters?: {
   if (filters?.deliveryState && filters.deliveryState !== "ALL") {
     params.set("deliveryState", filters.deliveryState);
   }
+  if (filters?.maxPriority && filters.maxPriority > 0) {
+    params.set("maxPriority", String(filters.maxPriority));
+  }
+  if (filters?.q && filters.q.trim()) {
+    params.set("q", filters.q.trim());
+  }
+  if (filters?.sort) {
+    params.set("sort", filters.sort);
+  }
   const qs = params.toString();
   return requestJson<Incident[]>(`/api/v1/incidents${qs ? `?${qs}` : ""}`);
+}
+
+export function exportIncidentsUrl(format: "csv" | "json"): string {
+  return `${BASE}/api/v1/incidents/export?format=${format}`;
+}
+
+export function subscribeToGatewayEvents(
+  onUpdate: () => void,
+  onStatusChange: (connected: boolean) => void
+): () => void {
+  if (typeof EventSource === "undefined") {
+    onStatusChange(false);
+    return () => {};
+  }
+  const es = new EventSource(`${BASE}/api/v1/events`);
+  es.addEventListener("connected", () => onStatusChange(true));
+  es.addEventListener("incident_received", () => onUpdate());
+  es.addEventListener("incident_acknowledged", () => onUpdate());
+  es.onerror = () => onStatusChange(false);
+  return () => {
+    es.close();
+  };
 }
 
 export function fetchIncidentDetail(messageId: string): Promise<Incident> {

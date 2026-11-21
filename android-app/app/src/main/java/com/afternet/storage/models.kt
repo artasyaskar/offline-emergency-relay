@@ -37,6 +37,12 @@ data class EmergencyMessageEntity(
     val receivedSessionId: String? = null,
     /** When this phone committed the copy. Null for reports created on this phone. */
     val receivedAtMs: Long? = null,
+    /** Optional X.509 SPKI ECDSA P-256 public key (Base64) from originating app install. */
+    val senderPublicKey: String? = null,
+    /** Optional SHA256withECDSA signature (Base64 DER) over [immutableDigest]. */
+    val signature: String? = null,
+    /** True only when [senderPublicKey] and [signature] verified against [immutableDigest]. */
+    val signatureVerified: Boolean = false,
 )
 
 /**
@@ -62,6 +68,14 @@ data class CopyStateEntity(
     /** True when the user cancelled the report on this phone. A cancelled report is never forwarded. */
     val cancelled: Boolean,
     val updatedAtMs: Long,
+    /** Responder unit/person name when ACKNOWLEDGED_BY_RESPONDER is recorded. */
+    val responderAckBy: String? = null,
+    /** Optional responder dispatch or triage note. */
+    val responderAckNote: String? = null,
+    /** Timestamp when responder confirmation was recorded at the gateway. */
+    val responderAckAtMs: Long? = null,
+    /** Gateway UUID that stored or confirmed this report. */
+    val gatewayId: String? = null,
 )
 
 /**
@@ -115,6 +129,8 @@ enum class RelayEventType {
     MESSAGE_EXPIRED,
     FORWARDING_FAILED,
     GATEWAY_RECEIVED,
+    RESPONDER_ACKNOWLEDGED,
+    RECEIPT_PROPAGATED,
 }
 
 /**

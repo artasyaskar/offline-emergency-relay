@@ -20,12 +20,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,7 +51,7 @@ import com.afternet.ui.theme.AfternetPalette
 import com.afternet.ui.theme.AfternetTheme
 
 enum class OriginFilter { ALL, MINE, FROM_PEERS }
-enum class StatusFilter { ALL, PENDING, STORED_BY_PEERS, INACTIVE }
+enum class StatusFilter { ALL, PENDING, STORED_BY_PEERS, GATEWAY_OR_CONFIRMED, INACTIVE }
 
 @Composable
 fun ReportsScreen(
@@ -60,8 +64,10 @@ fun ReportsScreen(
     val colors = AfternetTheme.colors
     var originFilter by rememberSaveable { mutableStateOf(OriginFilter.ALL) }
     var statusFilter by rememberSaveable { mutableStateOf(StatusFilter.ALL) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
 
-    val filtered = remember(rows, originFilter, statusFilter, nowMs) {
+    val filtered = remember(rows, originFilter, statusFilter, searchQuery, nowMs) {
+        val q = searchQuery.trim().lowercase()
         rows.filter { row ->
             val originOk = when (originFilter) {
                 OriginFilter.ALL -> true
@@ -69,11 +75,24 @@ fun ReportsScreen(
                 OriginFilter.FROM_PEERS -> !row.isLocalOrigin
             }
             if (!originOk) return@filter false
+            if (q.isNotEmpty()) {
+                val matches = row.content.lowercase().contains(q) ||
+                    row.category.lowercase().contains(q) ||
+                    categoryLabel(row.category).lowercase().contains(q) ||
+                    row.messageId.lowercase().contains(q) ||
+                    row.responderAckBy.orEmpty().lowercase().contains(q)
+                if (!matches) return@filter false
+            }
             val summary = classifyReportStatus(row, nowMs)
             when (statusFilter) {
                 StatusFilter.ALL -> true
                 StatusFilter.PENDING -> summary.isPendingTransfer
                 StatusFilter.STORED_BY_PEERS -> summary.isStoredByPeer && !summary.isInactive
+                StatusFilter.GATEWAY_OR_CONFIRMED ->
+                    !summary.isInactive && (
+                        row.deliveryState == "RECEIVED_BY_GATEWAY" ||
+                            row.deliveryState == "ACKNOWLEDGED_BY_RESPONDER"
+                        )
                 StatusFilter.INACTIVE -> summary.isInactive
             }
         }
@@ -124,6 +143,25 @@ fun ReportsScreen(
                         Text("SOS", modifier = Modifier.padding(start = 4.dp))
                     }
                 }
+            }
+
+            item(key = "search_bar") {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Search description, category, or ID…") },
+                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(Icons.Outlined.Close, contentDescription = "Clear search")
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
 
             item(key = "origin_filters") {
@@ -181,6 +219,12 @@ fun ReportsScreen(
                         selected = statusFilter == StatusFilter.STORED_BY_PEERS,
                         onClick = { statusFilter = StatusFilter.STORED_BY_PEERS },
                         label = { Text(stringResource(R.string.reports_status_stored)) },
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                    )
+                    FilterChip(
+                        selected = statusFilter == StatusFilter.GATEWAY_OR_CONFIRMED,
+                        onClick = { statusFilter = StatusFilter.GATEWAY_OR_CONFIRMED },
+                        label = { Text("Gateway / Confirmed") },
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                     )
                     FilterChip(

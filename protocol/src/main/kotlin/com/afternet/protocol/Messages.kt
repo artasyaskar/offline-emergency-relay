@@ -75,6 +75,25 @@ data class EmergencyBody(
     val affectedPeople: Int? = null,
     val hopsRemaining: Int,
     val replicationRemaining: Int,
+    /** Optional X.509 SPKI ECDSA P-256 public key (Base64) of the originating app install. */
+    val senderPublicKey: String? = null,
+    /** Optional SHA256withECDSA signature (Base64 DER) over [MessagePolicy.immutableDigest]. */
+    val signature: String? = null,
+)
+
+/**
+ * End-to-end confirmation receipt propagated back over BLE from a carrier phone after a responder
+ * acknowledges a report at a local emergency gateway.
+ */
+@Serializable
+data class ReceiptBody(
+    val type: String = "RECEIPT",
+    val messageId: String,
+    val deliveryState: String,
+    val gatewayId: String,
+    val responderName: String,
+    val note: String? = null,
+    val acknowledgedAtMs: Long,
 )
 
 /**

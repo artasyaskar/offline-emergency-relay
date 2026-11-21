@@ -114,7 +114,7 @@
     <string name="settings_theme_light">روشن</string>
     <string name="settings_theme_dark">تاریک</string>
     <string name="settings_privacy_title">رازداری اور اسٹوریج سکیورٹی</string>
-    <string name="settings_privacy_body">• کوئی اکاؤنٹ، فون نمبر یا کلاؤڈ سرور استعمال نہیں ہوتا۔\n• رپورٹس اینڈرائیڈ کلاؤڈ بیک اپ سے خارج ہیں۔\n• ورژن 1 میں مقامی SQLite ڈیٹابیس انکرپٹڈ نہیں ہے۔\n• SHA-256 صرف پیغام کی درستگی جانچتا ہے، شناخت یا اینڈ ٹو اینڈ انکرپشن نہیں۔\n• مقام صرف آپ کی اجازت سے کسی مخصوص رپورٹ میں شامل ہوتا ہے۔</string>
+    <string name="settings_privacy_body">• کوئی اکاؤنٹ، فون نمبر یا کلاؤڈ سرور استعمال نہیں ہوتا۔\n• رپورٹس اینڈرائیڈ کلاؤڈ بیک اپ سے خارج ہیں۔\n• ورژن 1 میں چھیڑ چھاڑ روکنے کے لیے ECDSA P-256 ڈیوائس دستخط اور SHA-256 جانچ شامل ہے۔\n• مقامی SQLite ڈیٹابیس انکرپٹڈ نہیں ہے اور بلیوٹوتھ پیغامات سادہ JSON میں منتقل ہوتے ہیں۔\n• مقام صرف آپ کی اجازت سے کسی مخصوص رپورٹ میں شامل ہوتا ہے۔</string>
     <string name="settings_replay_onboarding">تعارف دوبارہ دیکھیں</string>
     <string name="settings_diagnostics_debug">ڈویلپر تشخیص (صرف ڈیبگ)</string>
 </resources>

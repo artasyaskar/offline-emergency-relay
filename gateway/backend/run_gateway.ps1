@@ -5,6 +5,7 @@
 param(
     [int]$Port = 8765,
     [string]$BindHost = "0.0.0.0",
+    [string]$StationName = "AFTERNET Local Station",
     [switch]$PromptResponderToken
 )
 $ErrorActionPreference = 'Stop'
@@ -44,10 +45,12 @@ $tokenConfigured = -not [string]::IsNullOrWhiteSpace($env:AFTERNET_RESPONDER_TOK
 
 Write-Host ""
 Write-Host "=== AFTERNET Local Emergency Gateway ===" -ForegroundColor Cyan
+Write-Host "Station name:            $StationName"
 Write-Host "Bind address:            http://${BindHost}:$Port"
 Write-Host "Dashboard (this laptop): http://127.0.0.1:$Port  (laptop loopback only - never use 127.0.0.1 on a phone)" -ForegroundColor Green
 Write-Host "Offline dashboard build: $(if (Test-Path $distIndex) { 'Present (served at /)' } else { 'Missing (run npm run build in gateway\dashboard)' })"
 Write-Host "Responder auth token:    $(if ($tokenConfigured) { 'Configured (X-Responder-Token required)' } else { 'Not set (open local station mode)' })"
+Write-Host "LAN UDP auto-discovery:  Enabled on UDP port 8766 (phones on same isolated Wi-Fi can tap Find on Wi-Fi)" -ForegroundColor Green
 Write-Host ""
 Write-Host "Active non-loopback IPv4 interfaces (use the trusted isolated Wi-Fi/hotspot URL on Android):" -ForegroundColor Yellow
 if (-not $lanInterfaces) {
@@ -88,9 +91,15 @@ Write-Host "Security reminder: LAN HTTP is cleartext on your isolated local Wi-F
 Write-Host ""
 
 Set-Location $backendDir
+$env:AFTERNET_ENABLE_DISCOVERY = "1"
+$env:AFTERNET_STATION_NAME = $StationName
+$env:AFTERNET_PORT = "$Port"
 try {
     & $venvPython -m uvicorn app.main:app --host $BindHost --port $Port
 } finally {
+    Remove-Item Env:AFTERNET_ENABLE_DISCOVERY -ErrorAction SilentlyContinue
+    Remove-Item Env:AFTERNET_STATION_NAME -ErrorAction SilentlyContinue
+    Remove-Item Env:AFTERNET_PORT -ErrorAction SilentlyContinue
     if ($injectedToken) {
         Remove-Item Env:AFTERNET_RESPONDER_TOKEN -ErrorAction SilentlyContinue
     }

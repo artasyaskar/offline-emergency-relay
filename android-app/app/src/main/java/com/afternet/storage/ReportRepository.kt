@@ -44,6 +44,7 @@ data class SosDraft(
     val description: String,
     val location: Location?,
     val affectedPeople: Int? = null,
+    val ttlHours: Int = 24,
 )
 
 /**
@@ -70,6 +71,7 @@ class ReportRepository(
     private val database: AfternettDatabase,
     private val localDeviceId: String,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val signer: ((String) -> Pair<String, String>)? = null,
 ) {
     private val dao = database.reportDao()
 
@@ -99,18 +101,20 @@ class ReportRepository(
     }
 
     /**
-     * Validates [draft] with the protocol rules, then stores the report, its relay state, and initial
-     * relay events in one transaction. A report that fails validation is never stored.
+     * Validates [draft] with the protocol rules, signs its canonical immutable digest if a signer is configured,
+     * then stores the report, its relay state, and initial relay events in one transaction.
      */
     suspend fun createReport(draft: SosDraft): CreateResult {
         val now = clock()
         val messageId = UUID.randomUUID().toString()
-        val body = EmergencyBody(
+        val ttlMs = (draft.ttlHours.coerceIn(24, 72) * 60L * 60L * 1000L)
+            .coerceAtMost(AfternetProtocol.MAX_TTL_MS)
+        val unsignedBody = EmergencyBody(
             protocolVersion = AfternetProtocol.VERSION,
             messageId = messageId,
             originDeviceId = localDeviceId,
             createdAtMs = now,
-            expiresAtMs = now + AfternetProtocol.DEFAULT_TTL_MS,
+            expiresAtMs = now + ttlMs,
             category = draft.category.protocolName,
             priority = draft.priority,
             content = draft.description.trim(),
@@ -119,6 +123,13 @@ class ReportRepository(
             hopsRemaining = AfternetProtocol.DEFAULT_HOPS,
             replicationRemaining = AfternetProtocol.DEFAULT_REPLICATION,
         )
+        val digest = MessagePolicy.immutableDigest(unsignedBody)
+        val signedPair = signer?.invoke(digest)
+        val body = if (signedPair != null) {
+            unsignedBody.copy(senderPublicKey = signedPair.first, signature = signedPair.second)
+        } else {
+            unsignedBody
+        }
         MessagePolicy.validate(body, now)?.let { return CreateResult.Rejected(explain(it)) }
 
         database.withTransaction {
@@ -138,7 +149,10 @@ class ReportRepository(
                     affectedPeople = draft.affectedPeople,
                     protocolVersion = body.protocolVersion,
                     isLocalOrigin = true,
-                    immutableDigest = MessagePolicy.immutableDigest(body),
+                    immutableDigest = digest,
+                    senderPublicKey = body.senderPublicKey,
+                    signature = body.signature,
+                    signatureVerified = MessagePolicy.isCryptographicallySigned(body),
                 ),
             )
             dao.insertCopyState(
@@ -155,7 +169,11 @@ class ReportRepository(
                 RelayEventEntity(
                     messageId = messageId,
                     eventType = RelayEventType.MESSAGE_PERSISTED.name,
-                    detail = "Created and saved on this device",
+                    detail = if (body.signature != null) {
+                        "Created, signed (ECDSA P-256), and saved on this device"
+                    } else {
+                        "Created and saved on this device"
+                    },
                     createdAtMs = now,
                 ),
             )
@@ -181,6 +199,7 @@ class ReportRepository(
      */
     suspend fun persistIncoming(body: EmergencyBody, fromPeerId: String, sessionId: String?): PersistOutcome {
         val digest = MessagePolicy.immutableDigest(body)
+        val sigVerified = MessagePolicy.isCryptographicallySigned(body)
         val now = clock()
         return database.withTransaction {
             val existing = dao.getMessage(body.messageId)
@@ -211,6 +230,9 @@ class ReportRepository(
                         receivedFromPeerId = fromPeerId,
                         receivedSessionId = sessionId,
                         receivedAtMs = now,
+                        senderPublicKey = body.senderPublicKey,
+                        signature = body.signature,
+                        signatureVerified = sigVerified,
                     ),
                 )
                 if (StorageFaults.consumeAfterMessageInsert()) {
@@ -346,7 +368,7 @@ class ReportRepository(
 
     /**
      * Atomically records a verified HTTP LAN emergency gateway acknowledgement for [messageId].
-     * Never called from phone-to-phone peer ACKs.
+     * Never downgrades [DeliveryState.ACKNOWLEDGED_BY_RESPONDER].
      */
     suspend fun recordGatewayReceipt(messageId: String, gatewayId: String, detail: String? = null): Boolean {
         val now = clock()
@@ -360,9 +382,9 @@ class ReportRepository(
                 isLocalOrigin = msg.isLocalOrigin,
                 peerIsGateway = true,
             )
-            dao.updateCopyState(
+            dao.updateGatewayId(
                 messageId = messageId,
-                replicationRemaining = copy.replicationRemaining,
+                gatewayId = gatewayId,
                 deliveryState = nextState.name,
                 updatedAtMs = now,
             )
@@ -372,6 +394,68 @@ class ReportRepository(
                     eventType = RelayEventType.GATEWAY_RECEIVED.name,
                     peerId = gatewayId,
                     detail = detail ?: "Stored by local emergency gateway",
+                    createdAtMs = now,
+                ),
+            )
+            true
+        }
+    }
+
+    /**
+     * Atomically records an explicit responder confirmation (either pulled from a gateway
+     * `/api/v1/receipts` endpoint or received back over BLE via a carrier peer).
+     * Idempotent: returns false if an identical acknowledgement is already stored.
+     */
+    suspend fun recordResponderAcknowledgement(
+        messageId: String,
+        gatewayId: String,
+        responderName: String,
+        note: String? = null,
+        acknowledgedAtMs: Long,
+        fromPeerId: String? = null,
+    ): Boolean {
+        val cleanName = responderName.trim()
+        if (cleanName.isEmpty()) return false
+        val cleanNote = note?.trim()?.takeIf { it.isNotEmpty() }
+        val now = clock()
+        return database.withTransaction {
+            if (dao.getMessage(messageId) == null) return@withTransaction false
+            val copy = dao.getCopyState(messageId) ?: return@withTransaction false
+            if (copy.deliveryState == DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name &&
+                copy.responderAckBy == cleanName &&
+                copy.responderAckAtMs == acknowledgedAtMs &&
+                copy.responderAckNote == cleanNote
+            ) {
+                return@withTransaction false
+            }
+            dao.updateResponderAck(
+                messageId = messageId,
+                gatewayId = gatewayId,
+                responderAckBy = cleanName,
+                responderAckNote = cleanNote,
+                responderAckAtMs = acknowledgedAtMs,
+                updatedAtMs = now,
+            )
+            val eventType = if (fromPeerId != null) {
+                RelayEventType.RECEIPT_PROPAGATED.name
+            } else {
+                RelayEventType.RESPONDER_ACKNOWLEDGED.name
+            }
+            val detailText = buildString {
+                append("Confirmed by responder ").append(cleanName)
+                cleanNote?.let { append(" (").append(it).append(")") }
+                if (fromPeerId != null) {
+                    append(" via peer ").append(fromPeerId.take(8))
+                } else {
+                    append(" via gateway ").append(gatewayId.take(8))
+                }
+            }
+            dao.insertRelayEvent(
+                RelayEventEntity(
+                    messageId = messageId,
+                    eventType = eventType,
+                    peerId = fromPeerId ?: gatewayId,
+                    detail = detailText,
                     createdAtMs = now,
                 ),
             )
@@ -457,6 +541,16 @@ class ReportRepository(
         return dao.getGatewayCandidates(nowMs)
     }
 
+    /** All non-expired, non-cancelled reports not yet confirmed by an authorized responder (eligible to pull gateway receipts). */
+    suspend fun gatewayPendingReceiptIds(nowMs: Long): List<String> {
+        markExpiredReports(nowMs)
+        return dao.getGatewayPendingReceiptIds(nowMs)
+    }
+
+    /** Confirmed responder receipts eligible for BLE propagation back to origin or carrier peers. */
+    suspend fun acknowledgedReceipts(nowMs: Long): List<ResponderReceiptRow> =
+        dao.getAcknowledgedReceipts(nowMs)
+
     /** Live non-expired, non-cancelled inventory items advertised to connected peers. */
     suspend fun liveInventory(nowMs: Long): List<InventoryItem> {
         markExpiredReports(nowMs)
@@ -479,7 +573,7 @@ class ReportRepository(
         NackReason.EXPIRED -> "The report time is not valid. Check the phone's clock."
         NackReason.INVALID_SCHEMA -> "Some fields are invalid. Check the category, priority, people count and description."
         NackReason.VERSION_UNSUPPORTED, NackReason.INVALID_DIGEST, NackReason.STORAGE_FAILED,
-        NackReason.CONFLICTING_DUPLICATE,
+        NackReason.CONFLICTING_DUPLICATE, NackReason.INVALID_SIGNATURE,
         -> "The report could not be prepared."
     }
 }

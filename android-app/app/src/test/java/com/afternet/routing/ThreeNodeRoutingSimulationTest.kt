@@ -15,6 +15,7 @@ import com.afternet.protocol.Fragmenter
 import com.afternet.protocol.Frame
 import com.afternet.protocol.FrameKind
 import com.afternet.protocol.Location
+import com.afternet.protocol.MessageCrypto
 import com.afternet.protocol.NackBody
 import com.afternet.protocol.NackReason
 import com.afternet.protocol.Reassembler
@@ -554,6 +555,76 @@ class ThreeNodeRoutingSimulationTest {
         assertEquals(1, nodeC.repository.reports.first().size)
     }
 
+    /**
+     * Scenario 21 (SOFTWARE SIMULATION): Signed origin report -> A sends to B -> A disconnects ->
+     * B receives explicit responder confirmation from Gateway -> B reconnects to A ->
+     * B propagates RECEIPT frame over BLE back to Victim A -> Victim A transitions cleanly to
+     * ACKNOWLEDGED_BY_RESPONDER with responder unit, dispatch note, and timestamp.
+     */
+    @Test
+    fun scenario21_closedLoopResponderReceiptPropagatesBackOverBleToOrigin() = runBlocking {
+        val kpA = MessageCrypto.generateKeyPair()
+        val pubA = MessageCrypto.encodePublicKey(kpA.public)
+        val nodeA = createNode(
+            deviceId = nodeAId,
+            dbName = "loop-a",
+            signer = { digest -> pubA to MessageCrypto.signDigest(kpA.private, digest) },
+        )
+        val nodeB = createNode(nodeBId, "loop-b")
+        val nodeC = createNode(nodeCId, "loop-c")
+
+        val msgId = (nodeA.repository.createReport(
+            SosDraft(SosCategory.MEDICAL, 1, "Signed urgent trauma report", null),
+        ) as ReportRepository.CreateResult.Saved).messageId
+
+        // 1. A -> B BLE relay
+        bus.connect(nodeA, nodeB)
+        waitUntil {
+            nodeB.repository.getReport(msgId) != null &&
+                nodeA.repository.getReport(msgId)!!.peerStoredCount == 1
+        }
+        assertTrue(nodeB.repository.getReport(msgId)!!.signatureVerified)
+        assertEquals(pubA, nodeB.repository.getReport(msgId)!!.senderPublicKey)
+        bus.disconnect(nodeA, nodeB)
+
+        // 2. While disconnected from A, B learns from Gateway that Rescue Unit 4 confirmed the SOS.
+        assertTrue(
+            nodeB.repository.recordResponderAcknowledgement(
+                messageId = msgId,
+                gatewayId = gatewayId,
+                responderName = "Rescue Unit 4",
+                note = "Ambulance en route via Canal Road",
+                acknowledgedAtMs = virtualClockMs + 5_000L,
+            ),
+        )
+
+        // 3. B encounters A again later -> RECEIPT frame propagates confirmation back to A!
+        bus.clearTranscript()
+        bus.connect(nodeB, nodeA)
+        waitUntil {
+            nodeA.repository.getReport(msgId)?.deliveryState == DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name
+        }
+        assertTrue(
+            "Expected RECEIPT frame from B back to A",
+            bus.transcript.any {
+                it.from == nodeBId && it.to == nodeAId &&
+                    it.frameKind == FrameKind.ACK_NACK && it.bodyType == "RECEIPT"
+            },
+        )
+        val finalOnA = nodeA.repository.getReport(msgId)!!
+        assertEquals("Rescue Unit 4", finalOnA.responderAckBy)
+        assertEquals("Ambulance en route via Canal Road", finalOnA.responderAckNote)
+        assertEquals(gatewayId, finalOnA.gatewayId)
+        assertTrue(
+            nodeA.repository.getRelayEvents(msgId).any { it.eventType == RelayEventType.RECEIPT_PROPAGATED.name },
+        )
+
+        // Ensure peer C (holding no copy) keeps 0 reports if connected now.
+        bus.connect(nodeA, nodeC)
+        delay(120L)
+        assertNull(nodeC.repository.getReport(msgId))
+    }
+
     // ---- Deterministic virtual transport using real wire framing/fragmentation/SHA-256 ----
 
     private data class WireRecord(
@@ -564,6 +635,26 @@ class ThreeNodeRoutingSimulationTest {
         val fragmentCount: Int,
     )
 
+    private fun createNode(
+        deviceId: String,
+        dbName: String,
+        isGateway: Boolean = false,
+        signer: ((String) -> Pair<String, String>)? = null,
+    ): SimulatedNode {
+        val dbFile = File(simDir, "$dbName.db")
+        val node = SimulatedNode(
+            context = context,
+            deviceId = deviceId,
+            dbFile = dbFile,
+            isGateway = isGateway,
+            bus = bus,
+            clock = { virtualClockMs },
+            signer = signer,
+        )
+        openNodes.add(node)
+        return node
+    }
+
     private class SimulatedNode(
         context: Context,
         val deviceId: String,
@@ -571,6 +662,7 @@ class ThreeNodeRoutingSimulationTest {
         val isGateway: Boolean,
         private val bus: VirtualBleBus,
         clock: () -> Long,
+        signer: ((String) -> Pair<String, String>)? = null,
     ) {
         private val supervisorJob = SupervisorJob()
         val scope = CoroutineScope(supervisorJob + Dispatchers.Default)
@@ -579,10 +671,11 @@ class ThreeNodeRoutingSimulationTest {
                 AfternettDatabase.MIGRATION_1_2,
                 AfternettDatabase.MIGRATION_2_3,
                 AfternettDatabase.MIGRATION_3_4,
+                AfternettDatabase.MIGRATION_4_5,
             )
             .allowMainThreadQueries()
             .build()
-        val repository = ReportRepository(database, deviceId, clock = clock)
+        val repository = ReportRepository(database, deviceId, clock = clock, signer = signer)
         val transport = VirtualPeerTransport(deviceId, isGateway, bus, clock)
         val transports = TransportManager(listOf(transport))
         val delivery = OutgoingDelivery(

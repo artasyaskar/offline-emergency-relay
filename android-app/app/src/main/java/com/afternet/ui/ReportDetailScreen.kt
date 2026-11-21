@@ -47,6 +47,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.afternet.R
+import com.afternet.protocol.DeliveryState
+import com.afternet.protocol.MessageCrypto
 import com.afternet.storage.PeerDeliveryEntity
 import com.afternet.storage.RelayEventEntity
 import com.afternet.storage.ReportRepository
@@ -196,6 +198,28 @@ fun ReportDetailContent(
                 )
             }
 
+            if (row.deliveryState == DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name &&
+                !row.responderAckBy.isNullOrBlank()
+            ) {
+                AfternetSurfaceCard(tone = colors.success) {
+                    Text(
+                        text = "Responder Confirmation",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.success.onContainer,
+                    )
+                    MetadataRow("Responder / Unit", row.responderAckBy)
+                    row.responderAckNote?.takeIf { it.isNotBlank() }?.let { note ->
+                        MetadataRow("Dispatch Note", note)
+                    }
+                    row.responderAckAtMs?.let { ts ->
+                        MetadataRow("Confirmed At", formatTime(ts), mono = true)
+                    }
+                    row.gatewayId?.takeIf { it.isNotBlank() }?.let { gw ->
+                        MetadataRow("Gateway Station", "${gw.take(8)}…", mono = true)
+                    }
+                }
+            }
+
             // Incident Description & Metadata
             AfternetSurfaceCard {
                 Text(
@@ -222,6 +246,16 @@ fun ReportDetailContent(
                         "Peer ${row.receivedFromPeerId?.take(8) ?: row.originDeviceId.take(8)}…" +
                             (row.receivedAtMs?.let { " · received ${formatTime(it)}" } ?: "")
                     },
+                )
+                MetadataRow(
+                    label = "Authenticity",
+                    value = if (row.signatureVerified) {
+                        val fp = row.senderPublicKey?.let { MessageCrypto.keyFingerprint(it) } ?: "valid"
+                        "ECDSA P-256 verified · Key $fp"
+                    } else {
+                        "Unsigned v1 report · SHA-256 integrity only"
+                    },
+                    mono = row.signatureVerified,
                 )
                 MetadataRow(
                     label = "Location",

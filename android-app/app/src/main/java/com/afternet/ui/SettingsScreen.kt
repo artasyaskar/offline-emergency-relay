@@ -68,6 +68,7 @@ fun SettingsScreen(
     onReplayOnboarding: () -> Unit,
     onOpenDiagnostics: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    signingKeyFingerprint: String? = null,
 ) {
     val context = LocalContext.current
     val colors = AfternetTheme.colors
@@ -177,7 +178,7 @@ fun SettingsScreen(
                     color = colors.textPrimary,
                 )
                 Text(
-                    text = "Active emergency reports follow the protocol 24-hour default TTL (up to 72 h maximum). You can safely remove already-expired records from local history below.",
+                    text = "New emergency reports created on this phone use your selected ${retentionHours}h active lifetime (24–72 h max). You can safely remove already-expired records from local history below.",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
@@ -231,7 +232,7 @@ fun SettingsScreen(
                 )
                 Text(
                     text = "• If nearby phones do not appear, check that Bluetooth is enabled on both phones and both are running AFTERNET.\n" +
-                        "• Some phones restrict background Bluetooth under battery optimization. Keep AFTERNET open when actively relaying.\n" +
+                        "• Starting relay activates a connected-device foreground notification so transfers continue across app switches; extreme battery savers should still be exempted.\n" +
                         "• Supports English and Urdu (RTL) via your Android language settings, large font scaling, and TalkBack.",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
@@ -266,6 +267,19 @@ fun SettingsScreen(
                         style = AfternetMonoStyles.id,
                         color = colors.textPrimary,
                     )
+                }
+                if (!signingKeyFingerprint.isNullOrBlank()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text("Signing key (ECDSA P-256)", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                        Text(
+                            text = signingKeyFingerprint,
+                            style = AfternetMonoStyles.id,
+                            color = colors.textPrimary,
+                        )
+                    }
                 }
                 HorizontalDivider(color = colors.surfaceBorder)
                 OutlinedButton(

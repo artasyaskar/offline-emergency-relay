@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { LocationPayload } from "../types";
 
 function formatTs(ms: number): string {
@@ -5,6 +6,8 @@ function formatTs(ms: number): string {
 }
 
 export function CoordinatePanel({ location }: { location?: LocationPayload | null }) {
+  const [copied, setCopied] = useState(false);
+
   if (!location) {
     return (
       <div className="coord-box">
@@ -16,14 +19,31 @@ export function CoordinatePanel({ location }: { location?: LocationPayload | nul
     );
   }
 
+  const coordsText = `${location.lat.toFixed(6)}, ${location.lon.toFixed(6)}`;
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard?.writeText(coordsText);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable in restricted contexts
+    }
+  }
+
   return (
     <div className="coord-box">
       <div className="row-between">
         <span className="meta-label">Reported Coordinates (Offline Fallback)</span>
-        <span className="pill pill-neutral">
-          <span className="pill-dot" />
-          Offline map tiles unavailable
-        </span>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => void handleCopy()}>
+            {copied ? "Copied Coordinates" : "Copy Lat/Lon"}
+          </button>
+          <span className="pill pill-neutral">
+            <span className="pill-dot" />
+            Offline map tiles unavailable
+          </span>
+        </div>
       </div>
       <div className="coord-grid-visual" aria-label="Offline coordinate readout">
         <div>

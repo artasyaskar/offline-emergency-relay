@@ -34,6 +34,8 @@ class IncidentIngestRequest(BaseModel):
     hopsRemaining: int = 0
     replicationRemaining: int = 0
     submittedByDeviceId: Optional[str] = None
+    senderPublicKey: Optional[str] = None
+    signature: Optional[str] = None
 
 
 class GatewayAckResponse(BaseModel):
@@ -42,6 +44,9 @@ class GatewayAckResponse(BaseModel):
     deliveryState: str  # "RECEIVED_BY_GATEWAY" or "ACKNOWLEDGED_BY_RESPONDER"
     gatewayId: str
     receivedAtMs: int
+    responderAckBy: Optional[str] = None
+    responderAckNote: Optional[str] = None
+    responderAckAtMs: Optional[int] = None
 
 
 class RelayEventResponse(BaseModel):
@@ -69,10 +74,21 @@ class IncidentResponse(BaseModel):
     hopsRemaining: int
     immutableDigest: str
     deliveryState: str
+    signatureVerified: bool = False
+    senderKeyFingerprint: Optional[str] = None
     responderAckBy: Optional[str] = None
     responderAckNote: Optional[str] = None
     responderAckAtMs: Optional[int] = None
     relayEvents: list[RelayEventResponse] = Field(default_factory=list)
+
+
+class ReceiptResponse(BaseModel):
+    messageId: str
+    deliveryState: str
+    gatewayId: str
+    responderAckBy: str
+    responderAckNote: Optional[str] = None
+    responderAckAtMs: int
 
 
 class ResponderAckRequest(BaseModel):
@@ -91,8 +107,13 @@ class ResponderAckRequest(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     gatewayId: str
+    stationName: str = "AFTERNET Local Station"
     protocolVersion: int
     incidentCount: int
     criticalHighCount: int
     acknowledgedCount: int
+    unacknowledgedCriticalCount: int = 0
+    totalAffectedPeople: int = 0
+    activeCarrierCount: int = 0
+    avgDeliveryLatencyMs: Optional[int] = None
     serverTimeMs: int

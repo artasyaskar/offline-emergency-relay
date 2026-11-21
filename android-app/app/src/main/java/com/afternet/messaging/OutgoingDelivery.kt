@@ -4,6 +4,7 @@ import android.util.Log
 import com.afternet.protocol.AckBody
 import com.afternet.protocol.AfternetProtocol
 import com.afternet.protocol.CopyBudget
+import com.afternet.protocol.DeliveryState
 import com.afternet.protocol.EmergencyBody
 import com.afternet.protocol.FrameKind
 import com.afternet.protocol.InventoryBody
@@ -13,6 +14,7 @@ import com.afternet.protocol.MessagePolicy
 import com.afternet.protocol.NackBody
 import com.afternet.protocol.NackReason
 import com.afternet.protocol.ProtocolException
+import com.afternet.protocol.ReceiptBody
 import com.afternet.protocol.Routing
 import com.afternet.protocol.WireCodec
 import com.afternet.storage.OutgoingRow
@@ -70,6 +72,7 @@ class OutgoingDelivery(
         val receivedChunks: MutableMap<Int, InventoryBody> = HashMap()
         var expectedChunkCount: Int = 1
         var inventoryEventLogged: Boolean = false
+        val sentReceiptIds: MutableSet<String> = LinkedHashSet()
     }
 
     private val mutex = Mutex()
@@ -110,6 +113,19 @@ class OutgoingDelivery(
             for (peerId in establishedPeers()) {
                 if (peerId == excludePeerId) continue
                 sendLocalInventory(peerId)
+                pumpPeer(peerId)
+            }
+        }
+    }
+
+    /**
+     * Called when an explicit responder acknowledgement arrives from a local gateway or BLE peer.
+     * Propagates confirmed [ReceiptBody] frames back to connected peers holding the report.
+     */
+    fun onResponderReceiptAvailable(excludePeerId: String? = null) {
+        scope.launch {
+            for (peerId in establishedPeers()) {
+                if (peerId == excludePeerId) continue
                 pumpPeer(peerId)
             }
         }
@@ -170,7 +186,7 @@ class OutgoingDelivery(
         }
     }
 
-    /** A control frame from a peer: ACK or NACK, decided by the "type" field. */
+    /** A control frame from a peer: ACK, NACK, or RECEIPT, decided by the "type" field. */
     suspend fun onControl(peerId: String, body: ByteArray) {
         val type = try {
             WireCodec.typeOf(body)
@@ -178,10 +194,15 @@ class OutgoingDelivery(
             Log.w(TAG, "Malformed control frame from ${peerId.take(8)}: ${e.message}")
             return
         }
-        when (type) {
-            "ACK" -> onAck(WireCodec.decode(AckBody.serializer(), body), peerId)
-            "NACK" -> onNack(WireCodec.decode(NackBody.serializer(), body), peerId)
-            else -> Log.w(TAG, "Unknown control type '$type' from ${peerId.take(8)}")
+        try {
+            when (type) {
+                "ACK" -> onAck(WireCodec.decode(AckBody.serializer(), body), peerId)
+                "NACK" -> onNack(WireCodec.decode(NackBody.serializer(), body), peerId)
+                "RECEIPT" -> onReceipt(WireCodec.decode(ReceiptBody.serializer(), body), peerId)
+                else -> Log.w(TAG, "Unknown control type '$type' from ${peerId.take(8)}")
+            }
+        } catch (e: ProtocolException) {
+            Log.w(TAG, "Invalid $type control payload from ${peerId.take(8)}: ${e.message}")
         }
     }
 
@@ -366,6 +387,40 @@ class OutgoingDelivery(
             sendOne(row, peerId, session, attempts, budget, link.remoteIsGateway)
             dispatched += 1
         }
+
+        propagateReceiptsLocked(peerId, session, now)
+    }
+
+    /** Caller holds [mutex]. Propagates responder confirmations back toward peers holding those reports. */
+    private suspend fun propagateReceiptsLocked(peerId: String, session: String?, now: Long) {
+        val peerState = sessionStateLocked(peerId, session)
+        val receipts = repository.acknowledgedReceipts(now)
+        for (receipt in receipts) {
+            if (receipt.messageId in peerState.sentReceiptIds) continue
+            val peerDelivery = repository.getDelivery(receipt.messageId, peerId)
+            val storedFromPeer = repository.getStoredMessage(receipt.messageId)?.receivedFromPeerId == peerId
+            val peerHoldsReport = receipt.messageId in peerState.knownIds ||
+                peerDelivery?.state == PeerDeliveryState.STORED_BY_PEER.name ||
+                storedFromPeer ||
+                !peerState.inventoryReceived
+            if (!peerHoldsReport) continue
+            val wire = WireCodec.encode(
+                ReceiptBody.serializer(),
+                ReceiptBody(
+                    messageId = receipt.messageId,
+                    deliveryState = DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name,
+                    gatewayId = receipt.gatewayId,
+                    responderName = receipt.responderAckBy,
+                    note = receipt.responderAckNote,
+                    acknowledgedAtMs = receipt.responderAckAtMs,
+                ),
+            )
+            val ok = transports.send(peerId, FrameKind.ACK_NACK, wire)
+            if (ok) {
+                peerState.sentReceiptIds.add(receipt.messageId)
+                Log.i(TAG, "Propagated RECEIPT ${receipt.messageId} to ${peerId.take(8)} session=${session ?: "none"}")
+            }
+        }
     }
 
     private fun shouldSend(current: PeerDeliveryEntity?, session: String?): Boolean {
@@ -530,6 +585,34 @@ class OutgoingDelivery(
         }
     }
 
+    private suspend fun onReceipt(receipt: ReceiptBody, peerId: String) {
+        if (!MessagePolicy.isValidUuid(receipt.messageId) ||
+            !MessagePolicy.isValidUuid(receipt.gatewayId) ||
+            receipt.deliveryState != DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name ||
+            receipt.responderName.isBlank() ||
+            receipt.acknowledgedAtMs <= 0L
+        ) {
+            Log.w(TAG, "Ignoring invalid RECEIPT from ${peerId.take(8)}")
+            return
+        }
+        val session = transports.establishedLinkFor(peerId)?.sessionId
+        mutex.withLock {
+            sessionStateLocked(peerId, session).sentReceiptIds.add(receipt.messageId)
+        }
+        val recorded = repository.recordResponderAcknowledgement(
+            messageId = receipt.messageId,
+            gatewayId = receipt.gatewayId,
+            responderName = receipt.responderName.trim(),
+            note = receipt.note?.trim()?.takeIf { it.isNotEmpty() },
+            acknowledgedAtMs = receipt.acknowledgedAtMs,
+            fromPeerId = peerId,
+        )
+        if (recorded) {
+            Log.i(TAG, "RECEIPT confirmed ${receipt.messageId} by ${receipt.responderName} via ${peerId.take(8)}")
+            onResponderReceiptAvailable(excludePeerId = peerId)
+        }
+    }
+
     private suspend fun onNack(nack: NackBody, peerId: String) {
         var retryAfterMs: Long? = null
         mutex.withLock {
@@ -622,5 +705,7 @@ class OutgoingDelivery(
         affectedPeople = affectedPeople,
         hopsRemaining = budget.copyHops,
         replicationRemaining = budget.copyReplication,
+        senderPublicKey = senderPublicKey,
+        signature = signature,
     )
 }

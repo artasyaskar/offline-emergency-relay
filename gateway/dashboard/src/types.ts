@@ -30,6 +30,8 @@ export interface Incident {
   hopsRemaining: number;
   immutableDigest: string;
   deliveryState: "RECEIVED_BY_GATEWAY" | "ACKNOWLEDGED_BY_RESPONDER" | string;
+  signatureVerified?: boolean;
+  senderKeyFingerprint?: string | null;
   responderAckBy?: string | null;
   responderAckNote?: string | null;
   responderAckAtMs?: number | null;
@@ -39,9 +41,14 @@ export interface Incident {
 export interface GatewayHealth {
   status: string;
   gatewayId: string;
+  stationName?: string;
   protocolVersion: number;
   incidentCount: number;
   criticalHighCount: number;
   acknowledgedCount: number;
+  unacknowledgedCriticalCount?: number;
+  totalAffectedPeople?: number;
+  activeCarrierCount?: number;
+  avgDeliveryLatencyMs?: number | null;
   serverTimeMs: number;
 }

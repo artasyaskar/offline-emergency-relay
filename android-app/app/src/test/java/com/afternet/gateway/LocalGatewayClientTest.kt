@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.afternet.protocol.AfternetProtocol
 import com.afternet.protocol.DeliveryState
 import com.afternet.protocol.EmergencyBody
+import com.afternet.protocol.MessageCrypto
 import com.afternet.storage.AfternettDatabase
 import com.afternet.storage.RelayEventType
 import com.afternet.storage.ReportRepository
@@ -27,9 +28,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
+import java.net.DatagramPacket
+import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
@@ -50,6 +54,8 @@ class LocalGatewayClientTest {
     private val originId = "aaaaaaaa-0000-4000-8000-000000000001"
     private val gatewayId = "99999999-0000-4000-8000-000000000099"
     private val receivedOnGateway = ConcurrentHashMap<String, String>()
+    private val receiptsOnGateway = ConcurrentHashMap<String, String>()
+    private val recordedCallbackIds = CopyOnWriteArrayList<String>()
 
     @Volatile
     private var rejectAllWith500 = false
@@ -61,8 +67,15 @@ class LocalGatewayClientTest {
             .allowMainThreadQueries()
             .build()
         repository = ReportRepository(db, phoneId, clock = { nowMs })
-        client = LocalGatewayClient(repository, phoneId, clock = { nowMs })
+        client = LocalGatewayClient(
+            repository = repository,
+            localDeviceId = phoneId,
+            clock = { nowMs },
+            onResponderReceiptRecorded = { recordedCallbackIds.add(it) },
+        )
         receivedOnGateway.clear()
+        receiptsOnGateway.clear()
+        recordedCallbackIds.clear()
         rejectAllWith500 = false
 
         serverSocket = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
@@ -75,7 +88,9 @@ class LocalGatewayClientTest {
                         val input = BufferedInputStream(s.getInputStream())
                         val headerText = readHeaders(input)
                         val requestLine = headerText.lineSequence().firstOrNull().orEmpty()
-                        val path = requestLine.split(" ").getOrNull(1).orEmpty()
+                        val rawPath = requestLine.split(" ").getOrNull(1).orEmpty()
+                        val path = rawPath.substringBefore("?")
+                        val query = rawPath.substringAfter("?", "")
                         val contentLength = headerText.lineSequence()
                             .firstOrNull { it.startsWith("Content-Length:", ignoreCase = true) }
                             ?.substringAfter(":")
@@ -93,7 +108,7 @@ class LocalGatewayClientTest {
 
                         val (statusLine, responseJson) = when {
                             path == "/api/v1/health" -> {
-                                "200 OK" to """{"status":"ok","gatewayId":"$gatewayId","protocolVersion":1,"incidentCount":${receivedOnGateway.size},"criticalHighCount":0,"acknowledgedCount":0,"serverTimeMs":$nowMs}"""
+                                "200 OK" to """{"status":"ok","gatewayId":"$gatewayId","stationName":"Test Command Station","protocolVersion":1,"incidentCount":${receivedOnGateway.size},"criticalHighCount":0,"acknowledgedCount":${receiptsOnGateway.size},"serverTimeMs":$nowMs}"""
                             }
                             path == "/api/v1/incidents" && rejectAllWith500 -> {
                                 "500 Internal Server Error" to """{"detail":"Simulated storage error"}"""
@@ -104,6 +119,11 @@ class LocalGatewayClientTest {
                                 val existed = receivedOnGateway.putIfAbsent(msgId, reqBody) != null
                                 val status = if (existed) "DUPLICATE_STORED" else "STORED"
                                 "200 OK" to """{"status":"$status","messageId":"$msgId","deliveryState":"RECEIVED_BY_GATEWAY","gatewayId":"$gatewayId","receivedAtMs":$nowMs}"""
+                            }
+                            path == "/api/v1/receipts" -> {
+                                val ids = query.substringAfter("messageIds=", "").split(",").filter { it.isNotBlank() }
+                                val matched = ids.mapNotNull { receiptsOnGateway[it] }
+                                "200 OK" to "[${matched.joinToString(",")}]"
                             }
                             else -> "404 Not Found" to """{"detail":"Not found"}"""
                         }
@@ -222,5 +242,77 @@ class LocalGatewayClientTest {
         assertEquals(0, summary.stored)
         assertEquals(1, summary.failed)
         assertEquals(DeliveryState.SAVED_LOCALLY.name, repository.getReport(id)!!.deliveryState)
+    }
+
+    @Test
+    fun signedPayloadSyncsPullsResponderReceiptsAndDiscoversGatewayOverUdp() = runTest {
+        val kp = MessageCrypto.generateKeyPair()
+        val pub = MessageCrypto.encodePublicKey(kp.public)
+        val signedRepo = ReportRepository(
+            database = db,
+            localDeviceId = phoneId,
+            clock = { nowMs },
+            signer = { digest -> pub to MessageCrypto.signDigest(kp.private, digest) },
+        )
+        val signedClient = LocalGatewayClient(
+            repository = signedRepo,
+            localDeviceId = phoneId,
+            clock = { nowMs },
+            onResponderReceiptRecorded = { recordedCallbackIds.add(it) },
+        )
+
+        val saved = signedRepo.createReport(
+            SosDraft(SosCategory.RESCUE, 1, "Signed SOS for gateway receipt test", null),
+        ) as ReportRepository.CreateResult.Saved
+
+        val uploadSummary = signedClient.syncPendingReports(baseUrl())
+        assertEquals(1, uploadSummary.stored)
+        val uploadedObj = Json.parseToJsonElement(receivedOnGateway[saved.messageId]!!).jsonObject
+        assertEquals(pub, uploadedObj["senderPublicKey"]?.jsonPrimitive?.content)
+        assertNotNull(uploadedObj["signature"]?.jsonPrimitive?.content)
+
+        // Responder acknowledges the incident at the gateway; phone pulls receipt on next sync.
+        receiptsOnGateway[saved.messageId] =
+            """{"messageId":"${saved.messageId}","deliveryState":"ACKNOWLEDGED_BY_RESPONDER","gatewayId":"$gatewayId","responderAckBy":"Rescue Unit 9","responderAckNote":"Helicopter landing cleared","responderAckAtMs":${nowMs + 5_000L}}"""
+
+        val pullSummary = signedClient.syncPendingReports(baseUrl())
+        assertEquals(1, pullSummary.responderAcksPulled)
+        assertTrue(saved.messageId in recordedCallbackIds)
+
+        val ackedRow = signedRepo.getReport(saved.messageId)!!
+        assertEquals(DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name, ackedRow.deliveryState)
+        assertEquals("Rescue Unit 9", ackedRow.responderAckBy)
+        assertEquals("Helicopter landing cleared", ackedRow.responderAckNote)
+
+        // UDP local LAN auto-discovery responder probe/reply
+        val udpServer = DatagramSocket(0, InetAddress.getByName("127.0.0.1")).apply { soTimeout = 2_000 }
+        val responderThread = thread(isDaemon = true, name = "test-udp-discovery") {
+            runCatching {
+                val buf = ByteArray(256)
+                val pkt = DatagramPacket(buf, buf.size)
+                udpServer.receive(pkt)
+                val reqText = String(pkt.data, 0, pkt.length, Charsets.UTF_8)
+                if (reqText.startsWith("AFTERNET_DISCOVER_V1")) {
+                    val reply =
+                        """{"type":"AFTERNET_GATEWAY","gatewayId":"$gatewayId","port":8765,"stationName":"Mobile EOC Alpha","protocolVersion":1}"""
+                            .toByteArray(Charsets.UTF_8)
+                    udpServer.send(DatagramPacket(reply, reply.size, pkt.address, pkt.port))
+                }
+            }
+        }
+        try {
+            val found = signedClient.discoverLocalGateways(
+                udpPort = udpServer.localPort,
+                timeoutMs = 800L,
+                probeAddresses = listOf("127.0.0.1"),
+            )
+            assertEquals(1, found.size)
+            assertEquals(gatewayId, found[0].gatewayId)
+            assertEquals("Mobile EOC Alpha", found[0].stationName)
+            assertEquals("http://127.0.0.1:8765", found[0].url)
+        } finally {
+            udpServer.close()
+            responderThread.join(500L)
+        }
     }
 }

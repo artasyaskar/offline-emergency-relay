@@ -1,10 +1,18 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { acknowledgeIncident } from "../api";
 import type { Incident } from "../types";
 import { CoordinatePanel } from "./CoordinatePanel";
 
 function formatTime(ms: number): string {
   return new Date(ms).toLocaleString();
+}
+
+function formatLatency(createdAtMs: number, receivedAtMs: number): string {
+  const deltaSec = Math.max(0, Math.round((receivedAtMs - createdAtMs) / 1000));
+  if (deltaSec < 60) return `${deltaSec}s`;
+  const mins = Math.floor(deltaSec / 60);
+  const secs = deltaSec % 60;
+  return mins < 60 ? `${mins}m ${secs}s` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
 }
 
 function priorityLabel(p: number): string {
@@ -25,17 +33,29 @@ function priorityLabel(p: number): string {
 export function IncidentDetail({
   incident,
   loading,
+  defaultResponderName = "",
+  defaultResponderToken = "",
   onUpdated,
 }: {
   incident: Incident | null;
   loading: boolean;
+  defaultResponderName?: string;
+  defaultResponderToken?: string;
   onUpdated: (updated: Incident) => void;
 }) {
-  const [responderName, setResponderName] = useState("");
+  const [responderName, setResponderName] = useState(defaultResponderName);
   const [note, setNote] = useState("");
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState(defaultResponderToken);
   const [submitting, setSubmitting] = useState(false);
   const [ackError, setAckError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (defaultResponderName) setResponderName(defaultResponderName);
+  }, [defaultResponderName]);
+
+  useEffect(() => {
+    setToken(defaultResponderToken);
+  }, [defaultResponderToken]);
 
   if (loading) {
     return (
@@ -65,7 +85,7 @@ export function IncidentDetail({
     setAckError(null);
     try {
       const updated = await acknowledgeIncident(incident.messageId, responderName, note, token);
-      setResponderName("");
+      if (!defaultResponderName) setResponderName("");
       setNote("");
       onUpdated(updated);
     } catch (err) {
@@ -91,6 +111,12 @@ export function IncidentDetail({
             <span className="pill-dot" />
             {priorityLabel(incident.priority)}
           </span>
+          <span className={`pill ${incident.signatureVerified ? "pill-success" : "pill-neutral"}`}>
+            <span className="pill-dot" />
+            {incident.signatureVerified
+              ? `ECDSA Verified · ${incident.senderKeyFingerprint || "Key"}`
+              : "Unsigned v1"}
+          </span>
           <span className={`pill ${isResponderAcked ? "pill-success" : "pill-info"}`}>
             <span className="pill-dot" />
             {isResponderAcked ? "Acknowledged by Responder" : "Received by Gateway (Pending Response)"}
@@ -110,6 +136,10 @@ export function IncidentDetail({
         <div>
           <div className="meta-label">Gateway Received</div>
           <div className="meta-value mono">{formatTime(incident.receivedAtMs)}</div>
+        </div>
+        <div>
+          <div className="meta-label">Delivery Latency</div>
+          <div className="meta-value mono">{formatLatency(incident.createdAtMs, incident.receivedAtMs)}</div>
         </div>
         <div>
           <div className="meta-label">Origin Device</div>

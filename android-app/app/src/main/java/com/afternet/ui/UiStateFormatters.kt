@@ -68,7 +68,14 @@ fun classifyReportStatus(row: ReportRow, nowMs: Long): ReportStatusSummary = whe
     )
     row.deliveryState == DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name -> ReportStatusSummary(
         chipLabel = "Responder confirmed",
-        detailExplanation = "Confirmed by an authorized responder.",
+        detailExplanation = if (!row.responderAckBy.isNullOrBlank()) {
+            buildString {
+                append("Confirmed by authorized responder ").append(row.responderAckBy).append(".")
+                row.responderAckNote?.takeIf { it.isNotBlank() }?.let { append(" Note: ").append(it) }
+            }
+        } else {
+            "Confirmed by an authorized responder."
+        },
         tone = ReportVisualTone.SUCCESS,
         isPendingTransfer = false,
         isStoredByPeer = true,
@@ -161,6 +168,8 @@ fun relayEventLabel(eventType: String): String = when (eventType) {
     "MESSAGE_EXPIRED" -> "Expired"
     "FORWARDING_FAILED" -> "Transfer attempt failed"
     "GATEWAY_RECEIVED" -> "Stored by local gateway"
+    "RESPONDER_ACKNOWLEDGED" -> "Confirmed by authorized responder"
+    "RECEIPT_PROPAGATED" -> "Responder confirmation received via peer"
     else -> eventType
 }
 

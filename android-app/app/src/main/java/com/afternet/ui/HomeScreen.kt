@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BluetoothConnected
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -73,6 +74,8 @@ fun HomeScreen(
     onOpenAllReports: () -> Unit,
     onOpenNearby: () -> Unit,
     modifier: Modifier = Modifier,
+    onToggleRelay: (() -> Unit)? = null,
+    backgroundRelayRunning: Boolean = false,
 ) {
     val colors = AfternetTheme.colors
     val metrics = remember(rows, bleLinks, nowMs) {
@@ -156,7 +159,14 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        StatusPill(label = headline.badge, tone = heroBadgeTone)
+                        StatusPill(
+                            label = if (backgroundRelayRunning && bleStatus.available) {
+                                "Background relay active"
+                            } else {
+                                headline.badge
+                            },
+                            tone = heroBadgeTone,
+                        )
                         Icon(
                             imageVector = Icons.Outlined.BluetoothConnected,
                             contentDescription = null,
@@ -174,26 +184,55 @@ fun HomeScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.heroSecondary,
                     )
-                    OutlinedButton(
-                        onClick = onOpenNearby,
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = colors.heroAccent,
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            colors.heroAccent.copy(alpha = 0.45f),
-                        ),
+                    val btReadyForToggle = onToggleRelay != null &&
+                        capabilities.permissionsGranted &&
+                        (bleStatus.bluetoothEnabled ?: capabilities.bluetoothEnabled)
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text(
-                            text = if (bleStatus.available) {
-                                stringResource(R.string.home_manage_nearby)
-                            } else {
-                                stringResource(R.string.home_open_nearby)
-                            },
-                            style = MaterialTheme.typography.labelLarge,
-                        )
+                        if (btReadyForToggle) {
+                            Button(
+                                onClick = onToggleRelay!!,
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (bleStatus.available) {
+                                        AfternetPalette.DeepNavyHigh
+                                    } else {
+                                        AfternetPalette.DeepTeal
+                                    },
+                                    contentColor = Color.White,
+                                ),
+                            ) {
+                                Text(
+                                    text = if (bleStatus.available) "Pause Relay" else "Start Relay",
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = onOpenNearby,
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = colors.heroAccent,
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                colors.heroAccent.copy(alpha = 0.45f),
+                            ),
+                        ) {
+                            Text(
+                                text = if (bleStatus.available) {
+                                    stringResource(R.string.home_manage_nearby)
+                                } else {
+                                    stringResource(R.string.home_open_nearby)
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
                     }
                 }
             }

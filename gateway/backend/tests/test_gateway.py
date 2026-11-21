@@ -180,3 +180,167 @@ def test_blank_responder_name_rejected_and_offline_dashboard_served(tmp_path: Pa
         index_res = client.get("/")
         assert index_res.status_code == 200
         assert "AFTERNET" in index_res.text
+
+
+def test_ecdsa_p256_cross_language_verification_and_tamper_rejection(tmp_path: Path) -> None:
+    """Verifies Python pure-stdlib ECDSA P-256 against a genuine JDK 17 SHA256withECDSA signature."""
+    db = tmp_path / "gw-sig.db"
+    client = TestClient(create_app(db_path=db, clock_ms=lambda: BASE_NOW_MS))
+
+    jdk_pub = (
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEKocZbomQubIpD2TaGMAjd3RzkWD6vyHRvHwnBTaX7PE9lARLrrq/u4Ip8rSK1/Gw0PO/QYr/ccRPwfn8b6osuA=="
+    )
+    jdk_sig = "MEUCIHBDzTO71s7NyNN1AR+G0ZfspSFbJy/pyXDeBE7VO/BBAiEAkhKNMsQgJVmwa5/EXwU7YlMTXMT0ByDcAfKJFQX6v+I="
+    expected_fp = "7fbb694f7a014c05"
+
+    signed = sample_payload()
+    signed["senderPublicKey"] = jdk_pub
+    signed["signature"] = jdk_sig
+
+    # Tampered immutable content must fail signature verification cleanly.
+    tampered = dict(signed, content="Tampered medical instructions")
+    bad_tamper = client.post("/api/v1/incidents", json=tampered)
+    assert bad_tamper.status_code == 422
+    assert bad_tamper.json()["detail"]["reason"] == "INVALID_SIGNATURE"
+
+    # Half-present signature fields must fail cleanly.
+    only_pub = dict(signed)
+    del only_pub["signature"]
+    assert client.post("/api/v1/incidents", json=only_pub).status_code == 422
+
+    # Valid JDK 17 ECDSA P-256 signature must store cleanly with signatureVerified=True & fingerprint.
+    ok_res = client.post("/api/v1/incidents", json=signed)
+    assert ok_res.status_code == 200
+    assert ok_res.json()["status"] == "STORED"
+
+    detail = client.get(f"/api/v1/incidents/{MSG_ID_1}").json()
+    assert detail["signatureVerified"] is True
+    assert detail["senderKeyFingerprint"] == expected_fp
+
+
+def test_receipts_export_search_sort_migration_and_sse(tmp_path: Path) -> None:
+    import sqlite3
+
+    db = tmp_path / "gw-v03.db"
+    # Create legacy v0.3.0-beta table WITHOUT signature columns and seed 1 pre-existing incident.
+    conn = sqlite3.connect(str(db))
+    conn.executescript(
+        """
+        CREATE TABLE gateway_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        INSERT INTO gateway_meta(key, value) VALUES ('gateway_id', '99999999-0000-4000-8000-000000000099');
+        CREATE TABLE gateway_incidents (
+            message_id TEXT PRIMARY KEY,
+            origin_device_id TEXT NOT NULL,
+            submitted_by_device_id TEXT,
+            created_at_ms INTEGER NOT NULL,
+            expires_at_ms INTEGER NOT NULL,
+            received_at_ms INTEGER NOT NULL,
+            category TEXT NOT NULL,
+            priority INTEGER NOT NULL,
+            content TEXT NOT NULL,
+            latitude REAL,
+            longitude REAL,
+            location_accuracy_m REAL,
+            location_captured_at_ms INTEGER,
+            affected_people INTEGER,
+            protocol_version INTEGER NOT NULL,
+            hops_remaining INTEGER NOT NULL,
+            immutable_digest TEXT NOT NULL,
+            delivery_state TEXT NOT NULL,
+            responder_ack_by TEXT,
+            responder_ack_note TEXT,
+            responder_ack_at_ms INTEGER
+        );
+        CREATE TABLE gateway_relay_events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            message_id TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            actor TEXT,
+            detail TEXT,
+            created_at_ms INTEGER NOT NULL
+        );
+        """
+    )
+    legacy_req = IncidentIngestRequest(**sample_payload(message_id=MSG_ID_2, category="FLOOD", priority=3, content="Legacy flood report", affected_people=15))
+    conn.execute(
+        """
+        INSERT INTO gateway_incidents VALUES (
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL
+        )
+        """,
+        (
+            MSG_ID_2,
+            ORIGIN_ID,
+            CARRIER_ID,
+            legacy_req.createdAtMs,
+            legacy_req.expiresAtMs,
+            BASE_NOW_MS - 1_000,
+            "FLOOD",
+            3,
+            "Legacy flood report",
+            None,
+            None,
+            None,
+            None,
+            15,
+            1,
+            4,
+            immutable_digest(legacy_req),
+            "RECEIVED_BY_GATEWAY",
+        ),
+    )
+    conn.commit()
+    conn.close()
+
+    client = TestClient(
+        create_app(
+            db_path=db,
+            clock_ms=lambda: BASE_NOW_MS,
+            station_name="Lahore Mobile Command",
+        )
+    )
+    assert client.post("/api/v1/incidents", json=sample_payload(message_id=MSG_ID_1, priority=1, affected_people=2)).status_code == 200
+
+    health = client.get("/api/v1/health").json()
+    assert health["stationName"] == "Lahore Mobile Command"
+    assert health["incidentCount"] == 2
+    assert health["totalAffectedPeople"] == 17
+    assert health["unacknowledgedCriticalCount"] == 1
+    assert health["activeCarrierCount"] == 1
+    assert health["avgDeliveryLatencyMs"] is not None
+
+    # Search and sort by affected_people descending puts MSG_ID_2 (15) ahead of MSG_ID_1 (2).
+    sorted_affected = client.get("/api/v1/incidents?sort=affected").json()
+    assert [i["messageId"] for i in sorted_affected] == [MSG_ID_2, MSG_ID_1]
+    searched = client.get("/api/v1/incidents?q=Legacy").json()
+    assert [i["messageId"] for i in searched] == [MSG_ID_2]
+
+    # Receipts endpoint returns only acknowledged incidents.
+    assert client.get(f"/api/v1/receipts?messageIds={MSG_ID_1},{MSG_ID_2}").json() == []
+    assert (
+        client.post(
+            f"/api/v1/incidents/{MSG_ID_1}/acknowledge",
+            json={"responderName": "Rescue Unit 7", "note": "Team dispatched"},
+        ).status_code
+        == 200
+    )
+    receipts = client.get(f"/api/v1/receipts?messageIds={MSG_ID_1},{MSG_ID_2}").json()
+    assert len(receipts) == 1
+    assert receipts[0]["messageId"] == MSG_ID_1
+    assert receipts[0]["responderAckBy"] == "Rescue Unit 7"
+
+    # CSV and JSON offline exports
+    csv_res = client.get("/api/v1/incidents/export?format=csv")
+    assert csv_res.status_code == 200
+    assert "text/csv" in csv_res.headers["content-type"]
+    assert "Legacy flood report" in csv_res.text
+
+    json_res = client.get("/api/v1/incidents/export?format=json")
+    assert json_res.status_code == 200
+    assert json_res.json()["stationName"] == "Lahore Mobile Command"
+    assert json_res.json()["incidentCount"] == 2
+
+    # SSE event stream emits connected frame cleanly
+    sse_res = client.get("/api/v1/events?once=1")
+    assert sse_res.status_code == 200
+    assert "event: connected" in sse_res.text
