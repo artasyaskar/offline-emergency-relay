@@ -25,14 +25,17 @@ class TransportManager(private val transports: List<PeerTransport>) {
     /** Every link from every transport, right now. */
     fun allLinks(): List<PeerLink> = transports.flatMap { it.links.value }
 
-    /** The established link to [peerId] from whichever transport holds it, or null. */
+    /** The strongest-signal established link to [peerId] from whichever transport holds it, or null. */
     fun establishedLinkFor(peerId: String): PeerLink? = transports.asSequence()
         .flatMap { it.links.value.asSequence() }
-        .firstOrNull { it.remoteDeviceId == peerId && it.state == LinkState.ESTABLISHED }
+        .filter { it.remoteDeviceId == peerId && it.state == LinkState.ESTABLISHED }
+        .maxByOrNull { it.rssi ?: Int.MIN_VALUE }
 
     fun start() = transports.forEach { it.start() }
 
     fun stop() = transports.forEach { it.stop() }
+
+    fun boostDiscovery(durationMs: Long = 25_000L) = transports.forEach { it.boostDiscovery(durationMs) }
 
     /** The first transport holding an established link to [peerId], or null when no link exists. */
     fun transportFor(peerId: String): PeerTransport? = transports.firstOrNull { transport ->

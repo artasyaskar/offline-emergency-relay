@@ -13,8 +13,10 @@ import asyncio
 import csv
 import hmac
 import io
+import ipaddress
 import json
 import os
+import socket
 import threading
 import time
 from contextlib import asynccontextmanager
@@ -78,6 +80,33 @@ class _EventHub:
                 continue
 
 
+def _detect_lan_urls(port: int) -> list[str]:
+    ips: set[str] = set()
+    try:
+        for family, _, _, _, sockaddr in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            if family != socket.AF_INET:
+                continue
+            ip = sockaddr[0]
+            try:
+                addr = ipaddress.ip_address(ip)
+                if addr.is_private and not addr.is_loopback and not addr.is_link_local:
+                    ips.add(ip)
+            except ValueError:
+                continue
+    except OSError:
+        pass
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 80))
+            ip = s.getsockname()[0]
+            addr = ipaddress.ip_address(ip)
+            if addr.is_private and not addr.is_loopback and not addr.is_link_local:
+                ips.add(ip)
+    except (OSError, ValueError):
+        pass
+    return [f"http://{ip}:{port}" for ip in sorted(ips)]
+
+
 def create_app(
     db_path: Optional[Path] = None,
     clock_ms: Optional[Callable[[], int]] = None,
@@ -96,6 +125,7 @@ def create_app(
         or os.environ.get("AFTERNET_STATION_NAME")
         or "AFTERNET Local Station"
     ).strip() or "AFTERNET Local Station"
+    listen_port = int(os.environ.get("AFTERNET_PORT", "8765"))
     now_fn = clock_ms or (lambda: int(time.time() * 1000))
 
     store = GatewayStore(resolved_db)
@@ -103,7 +133,7 @@ def create_app(
     discovery = (
         GatewayDiscoveryResponder(
             gateway_id=store.gateway_id,
-            http_port=int(os.environ.get("AFTERNET_PORT", "8765")),
+            http_port=listen_port,
             station_name=resolved_station,
         )
         if enable_discovery
@@ -122,7 +152,7 @@ def create_app(
 
     app = FastAPI(
         title="AFTERNET Local Emergency Gateway",
-        version="0.4.0-rc",
+        version="0.5.0-rc",
         description="Internet-independent local LAN emergency report ingestion and responder gateway.",
         lifespan=lifespan,
     )
@@ -153,6 +183,10 @@ def create_app(
             totalAffectedPeople=s.total_affected_people,
             activeCarrierCount=s.active_carrier_count,
             avgDeliveryLatencyMs=s.avg_delivery_latency_ms,
+            relayedCount=s.relayed_count,
+            directCount=s.direct_count,
+            categoryCounts=s.category_counts,
+            lanUrls=_detect_lan_urls(listen_port),
             serverTimeMs=now_fn(),
         )
 

@@ -344,3 +344,36 @@ def test_receipts_export_search_sort_migration_and_sse(tmp_path: Path) -> None:
     sse_res = client.get("/api/v1/events?once=1")
     assert sse_res.status_code == 200
     assert "event: connected" in sse_res.text
+
+
+def test_cross_platform_golden_vectors_parity(tmp_path: Path) -> None:
+    import json
+    from app.crypto import key_fingerprint, verify_ecdsa_p256
+
+    vectors_path = Path(__file__).resolve().parents[3] / "docs" / "protocol-test-vectors-v1.json"
+    vectors = json.loads(vectors_path.read_text(encoding="utf-8"))
+    sig_vec = vectors["signedEmergencyVector"]
+    msg = sig_vec["message"]
+
+    req = IncidentIngestRequest(**msg)
+    digest = immutable_digest(req)
+    assert digest == sig_vec["expectedImmutableDigest"]
+    assert verify_ecdsa_p256(msg["senderPublicKey"], digest, msg["signature"])
+    assert key_fingerprint(msg["senderPublicKey"]) == sig_vec["expectedKeyFingerprint"]
+
+    db = tmp_path / "gw-golden.db"
+    client = TestClient(create_app(db_path=db, clock_ms=lambda: sig_vec["evalNowMs"]))
+    res = client.post("/api/v1/incidents", json=msg)
+    assert res.status_code == 200
+    assert res.json()["status"] == "STORED"
+
+    detail = client.get(f"/api/v1/incidents/{msg['messageId']}").json()
+    assert detail["signatureVerified"] is True
+    assert detail["senderKeyFingerprint"] == sig_vec["expectedKeyFingerprint"]
+
+    health = client.get("/api/v1/health").json()
+    assert health["incidentCount"] == 1
+    assert health["relayedCount"] == 1
+    assert health["directCount"] == 0
+    assert health["categoryCounts"] == {"MEDICAL": 1}
+    assert isinstance(health["lanUrls"], list)

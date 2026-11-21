@@ -1,4 +1,10 @@
-import type { GatewayHealth, Incident } from "./types";
+import type {
+  CitizenGatewayAck,
+  CitizenReceipt,
+  CitizenSosPayload,
+  GatewayHealth,
+  Incident,
+} from "./types";
 
 const BASE = "";
 
@@ -101,4 +107,19 @@ export function acknowledgeIncident(
       }),
     }
   );
+}
+
+export function submitCitizenIncident(payload: CitizenSosPayload): Promise<CitizenGatewayAck> {
+  return requestJson<CitizenGatewayAck>("/api/v1/incidents", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchReceipts(messageIds?: string[]): Promise<CitizenReceipt[]> {
+  const qs =
+    messageIds && messageIds.length > 0
+      ? `?messageIds=${encodeURIComponent(messageIds.join(","))}`
+      : "";
+  return requestJson<CitizenReceipt[]>(`/api/v1/receipts${qs}`);
 }

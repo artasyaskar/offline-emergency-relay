@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "protocolVersion": 1,
+  "uuids": {
+    "serviceUuid": "a1f70e00-7a0b-4c6e-9b00-000000000001",
+    "deviceInfoUuid": "a1f70e01-7a0b-4c6e-9b00-000000000001",
+    "messageRxUuid": "a1f70e02-7a0b-4c6e-9b00-000000000001",
+    "messageTxUuid": "a1f70e03-7a0b-4c6e-9b00-000000000001",
+    "controlUuid": "a1f70e04-7a0b-4c6e-9b00-000000000001",
+    "cccdUuid": "00002902-0000-1000-8000-00805f9b34fb"
+  },
+  "envelopeVector": {
+    "utf8Payload": "{\"type\":\"ACK\",\"messageId\":\"3f2b8c1e-5d7a-4b9e-8c21-0a6f4d9e7b53\",\"status\":\"STORED\"}",
+    "sha256Hex": "31b3d555eafa9d8bbe4bd1c8e9ca53d13097a116ad5d3d06c9f1add7c96730d6",
+    "sealedHex": "31b3d555eafa9d8bbe4bd1c8e9ca53d13097a116ad5d3d06c9f1add7c96730d67b2274797065223a2241434b222c226d6573736167654964223a2233663262386331652d356437612d346239652d386332312d306136663464396537623533222c22737461747573223a2253544f524544227d"
+  },
+  "frameVectors": {
+    "mtu23": {
+      "frameKindCode": 3,
+      "attMtu": 23,
+      "transferId": 7,
+      "payloadCapacity": 14,
+      "framesHex": [
+        "03070000000931b3d555eafa9d8bbe4bd1c8e9ca",
+        "03070001000953d13097a116ad5d3d06c9f1add7",
+        "030700020009c96730d67b2274797065223a2241",
+        "030700030009434b222c226d6573736167654964",
+        "030700040009223a2233663262386331652d3564",
+        "03070005000937612d346239652d386332312d30",
+        "0307000600096136663464396537623533222c22",
+        "030700070009737461747573223a2253544f5245",
+        "03070008000944227d"
+      ]
+    },
+    "mtu185": {
+      "frameKindCode": 3,
+      "attMtu": 185,
+      "transferId": 9,
+      "payloadCapacity": 176,
+      "framesHex": [
+        "03090000000131b3d555eafa9d8bbe4bd1c8e9ca53d13097a116ad5d3d06c9f1add7c96730d67b2274797065223a2241434b222c226d6573736167654964223a2233663262386331652d356437612d346239652d386332312d306136663464396537623533222c22737461747573223a2253544f524544227d"
+      ]
+    }
+  },
+  "signedEmergencyVector": {
+    "evalNowMs": 1800000000000,
+    "expectedImmutableDigest": "c6450e53326b2c22dcd18695183a1f8e1d300dde2c48ec5f0dabb6abda9c0f82",
+    "expectedKeyFingerprint": "7fbb694f7a014c05",
+    "message": {
+      "type": "MESSAGE",
+      "protocolVersion": 1,
+      "messageId": "3f2b8c1e-5d7a-4b9e-8c21-0a6f4d9e7b53",
+      "originDeviceId": "aaaaaaaa-0000-4000-8000-000000000001",
+      "createdAtMs": 1799999990000,
+      "expiresAtMs": 1800086400000,
+      "category": "MEDICAL",
+      "priority": 1,
+      "content": "Two injured near the northern footbridge, road blocked.",
+      "location": {
+        "lat": 31.5497,
+        "lon": 74.3436,
+        "accuracyM": 12.5,
+        "capturedAtMs": 1799999988000
+      },
+      "affectedPeople": 2,
+      "hopsRemaining": 6,
+      "replicationRemaining": 8,
+      "senderPublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEKocZbomQubIpD2TaGMAjd3RzkWD6vyHRvHwnBTaX7PE9lARLrrq/u4Ip8rSK1/Gw0PO/QYr/ccRPwfn8b6osuA==",
+      "signature": "MEUCIHBDzTO71s7NyNN1AR+G0ZfspSFbJy/pyXDeBE7VO/BBAiEAkhKNMsQgJVmwa5/EXwU7YlMTXMT0ByDcAfKJFQX6v+I="
+    }
+  },
+  "controlVectors": {
+    "helloJson": "{\"type\":\"HELLO\",\"protocolVersions\":[1],\"deviceId\":\"aaaaaaaa-0000-4000-8000-000000000001\",\"roles\":{\"scan\":true,\"advertise\":true,\"gattClient\":true,\"gattServer\":true},\"backgroundRelay\":\"NONE\",\"gateway\":false,\"maxBodyBytes\":16384,\"linkNonce\":\"0123456789abcdef0123456789abcdef\",\"heartbeat\":true}",
+    "ackJson": "{\"type\":\"ACK\",\"messageId\":\"3f2b8c1e-5d7a-4b9e-8c21-0a6f4d9e7b53\",\"status\":\"STORED\"}",
+    "nackJson": "{\"type\":\"NACK\",\"messageId\":\"3f2b8c1e-5d7a-4b9e-8c21-0a6f4d9e7b53\",\"reason\":\"INVALID_SIGNATURE\"}",
+    "inventoryJson": "{\"type\":\"INVENTORY\",\"messageIds\":[\"3f2b8c1e-5d7a-4b9e-8c21-0a6f4d9e7b53\"],\"chunkIndex\":0,\"chunkCount\":1,\"digests\":{\"3f2b8c1e-5d7a-4b9e-8c21-0a6f4d9e7b53\":\"c6450e53326b2c22\"}}",
+    "inventoryRequestJson": "{\"type\":\"INVENTORY_REQUEST\",\"messageIds\":[\"3f2b8c1e-5d7a-4b9e-8c21-0a6f4d9e7b53\"]}",
+    "receiptJson": "{\"type\":\"RECEIPT\",\"messageId\":\"3f2b8c1e-5d7a-4b9e-8c21-0a6f4d9e7b53\",\"deliveryState\":\"ACKNOWLEDGED_BY_RESPONDER\",\"gatewayId\":\"99999999-0000-4000-8000-000000000099\",\"responderName\":\"Rescue Unit 4\",\"note\":\"Ambulance dispatched\",\"acknowledgedAtMs\":1800000060000}"
+  },
+  "routingVectors": {
+    "peerCopy": {
+      "hops": 8,
+      "replication": 16,
+      "expiresAtMs": 1800086400000,
+      "nowMs": 1800000000000,
+      "expected": {
+        "copyHops": 7,
+        "copyReplication": 8,
+        "keptReplication": 8
+      }
+    },
+    "gatewayCopy": {
+      "hops": 8,
+      "replication": 16,
+      "expiresAtMs": 1800086400000,
+      "nowMs": 1800000000000,
+      "expected": {
+        "copyHops": 7,
+        "copyReplication": 0,
+        "keptReplication": 16
+      }
+    }
+  }
+}

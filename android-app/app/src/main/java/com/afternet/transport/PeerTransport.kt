@@ -40,6 +40,8 @@ data class PeerLink(
     val protocolVersion: Int? = null,
     /** Same value on both endpoints of one physical connection, once both HELLOs were received. */
     val sessionId: String? = null,
+    /** Last measured BLE RSSI in dBm from discovery scans, when known. */
+    val rssi: Int? = null,
     /** Milliseconds on this phone's clock. Null when the event has not happened. */
     val createdAtMs: Long? = null,
     val connectedAtMs: Long? = null,
@@ -76,6 +78,9 @@ interface PeerTransport {
 
     fun start()
     fun stop()
+
+    /** Temporarily elevates scan/advertise cadence when the user triggers or relays an SOS. */
+    fun boostDiscovery(durationMs: Long = 25_000L) {}
 
     /**
      * Sends one body to an established peer.

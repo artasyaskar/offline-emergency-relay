@@ -316,4 +316,136 @@ class ProtocolCoreTest {
         val decoded = WireCodec.decode(ReceiptBody.serializer(), wire)
         assertEquals(receipt, decoded)
     }
+
+    @Test
+    fun crossPlatformGoldenTestVectorsMatchWireImplementation() {
+        val candidates = listOf(
+            java.io.File("docs/protocol-test-vectors-v1.json"),
+            java.io.File("../docs/protocol-test-vectors-v1.json"),
+            java.io.File("../../docs/protocol-test-vectors-v1.json"),
+        )
+        val vectorFile = candidates.firstOrNull { it.isFile }
+            ?: error("Could not locate docs/protocol-test-vectors-v1.json from ${java.io.File(".").absolutePath}")
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(vectorFile.readText(Charsets.UTF_8))
+            .let { kotlinx.serialization.json.JsonObject((it as kotlinx.serialization.json.JsonObject).toMap()) }
+
+        fun kotlinx.serialization.json.JsonObject.str(key: String): String =
+            (this[key] as kotlinx.serialization.json.JsonPrimitive).content
+
+        fun kotlinx.serialization.json.JsonObject.obj(key: String): kotlinx.serialization.json.JsonObject =
+            this[key] as kotlinx.serialization.json.JsonObject
+
+        fun kotlinx.serialization.json.JsonObject.numLong(key: String): Long =
+            (this[key] as kotlinx.serialization.json.JsonPrimitive).content.toLong()
+
+        fun kotlinx.serialization.json.JsonObject.numInt(key: String): Int =
+            (this[key] as kotlinx.serialization.json.JsonPrimitive).content.toInt()
+
+        fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
+
+        assertEquals(AfternetProtocol.VERSION, root.numInt("protocolVersion"))
+        val uuids = root.obj("uuids")
+        assertEquals(AfternetProtocol.SERVICE_UUID, uuids.str("serviceUuid"))
+        assertEquals(AfternetProtocol.CHARACTERISTIC_DEVICE_INFO, uuids.str("deviceInfoUuid"))
+        assertEquals(AfternetProtocol.CHARACTERISTIC_MESSAGE_RX, uuids.str("messageRxUuid"))
+        assertEquals(AfternetProtocol.CHARACTERISTIC_MESSAGE_TX, uuids.str("messageTxUuid"))
+        assertEquals(AfternetProtocol.CHARACTERISTIC_CONTROL, uuids.str("controlUuid"))
+        assertEquals(AfternetProtocol.CLIENT_CONFIG_DESCRIPTOR, uuids.str("cccdUuid"))
+
+        val envVec = root.obj("envelopeVector")
+        val payloadBytes = envVec.str("utf8Payload").toByteArray(Charsets.UTF_8)
+        assertEquals(envVec.str("sha256Hex"), Envelope.digest(payloadBytes).toHex())
+        val sealed = Envelope.seal(payloadBytes)
+        assertEquals(envVec.str("sealedHex"), sealed.toHex())
+        assertContentEquals(payloadBytes, Envelope.open(sealed))
+
+        val frameVectors = root.obj("frameVectors")
+        for (vecKey in listOf("mtu23", "mtu185")) {
+            val fv = frameVectors.obj(vecKey)
+            val attMtu = fv.numInt("attMtu")
+            val transferId = fv.numInt("transferId")
+            val expectedCap = fv.numInt("payloadCapacity")
+            assertEquals(expectedCap, Fragmenter.payloadCapacity(attMtu))
+            val splitFrames = Fragmenter.split(FrameKind.ACK_NACK, transferId, sealed, attMtu)
+            val expectedFrames = (fv["framesHex"] as kotlinx.serialization.json.JsonArray).map {
+                (it as kotlinx.serialization.json.JsonPrimitive).content
+            }
+            assertEquals(expectedFrames, splitFrames.map { it.encode().toHex() })
+
+            val reassembler = Reassembler(clockMs = { 1_000L })
+            var rebuilt: ByteArray? = null
+            for (hex in expectedFrames) {
+                val frameBytes = hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+                val decoded = Frame.decode(frameBytes)
+                val out = reassembler.accept(decoded)
+                if (out != null) rebuilt = out
+            }
+            assertContentEquals(sealed, rebuilt)
+        }
+
+        val sigVec = root.obj("signedEmergencyVector")
+        val msgBytes = sigVec.obj("message").toString().toByteArray(Charsets.UTF_8)
+        val emergency = WireCodec.decode(EmergencyBody.serializer(), msgBytes)
+        val digest = MessagePolicy.immutableDigest(emergency)
+        assertEquals(sigVec.str("expectedImmutableDigest"), digest)
+        assertTrue(MessagePolicy.isCryptographicallySigned(emergency))
+        assertTrue(
+            MessageCrypto.verifySignature(
+                emergency.senderPublicKey!!,
+                digest,
+                emergency.signature!!,
+            ),
+        )
+        assertEquals(sigVec.str("expectedKeyFingerprint"), MessageCrypto.keyFingerprint(emergency.senderPublicKey!!))
+        assertNull(MessagePolicy.validate(emergency, sigVec.numLong("evalNowMs")))
+
+        val ctrl = root.obj("controlVectors")
+        val hello = WireCodec.decode(HelloBody.serializer(), ctrl.str("helloJson").toByteArray(Charsets.UTF_8))
+        assertEquals("HELLO", hello.type)
+        val ack = WireCodec.decode(AckBody.serializer(), ctrl.str("ackJson").toByteArray(Charsets.UTF_8))
+        assertEquals("STORED", ack.status)
+        val nack = WireCodec.decode(NackBody.serializer(), ctrl.str("nackJson").toByteArray(Charsets.UTF_8))
+        assertEquals("INVALID_SIGNATURE", nack.reason)
+        val inv = WireCodec.decode(InventoryBody.serializer(), ctrl.str("inventoryJson").toByteArray(Charsets.UTF_8))
+        assertEquals(1, inv.messageIds.size)
+        val invReq = WireCodec.decode(
+            InventoryRequestBody.serializer(),
+            ctrl.str("inventoryRequestJson").toByteArray(Charsets.UTF_8),
+        )
+        assertEquals(inv.messageIds, invReq.messageIds)
+        val rcpt = WireCodec.decode(ReceiptBody.serializer(), ctrl.str("receiptJson").toByteArray(Charsets.UTF_8))
+        assertEquals("RECEIPT", rcpt.type)
+
+        val rt = root.obj("routingVectors")
+        val peerVec = rt.obj("peerCopy")
+        val peerExpected = peerVec.obj("expected")
+        assertEquals(
+            CopyBudget(
+                copyHops = peerExpected.numInt("copyHops"),
+                copyReplication = peerExpected.numInt("copyReplication"),
+                keptReplication = peerExpected.numInt("keptReplication"),
+            ),
+            Routing.planPeerCopy(
+                hops = peerVec.numInt("hops"),
+                replication = peerVec.numInt("replication"),
+                expiresAtMs = peerVec.numLong("expiresAtMs"),
+                nowMs = peerVec.numLong("nowMs"),
+            ),
+        )
+        val gwVec = rt.obj("gatewayCopy")
+        val gwExpected = gwVec.obj("expected")
+        assertEquals(
+            CopyBudget(
+                copyHops = gwExpected.numInt("copyHops"),
+                copyReplication = gwExpected.numInt("copyReplication"),
+                keptReplication = gwExpected.numInt("keptReplication"),
+            ),
+            Routing.planGatewayCopy(
+                hops = gwVec.numInt("hops"),
+                replication = gwVec.numInt("replication"),
+                expiresAtMs = gwVec.numLong("expiresAtMs"),
+                nowMs = gwVec.numLong("nowMs"),
+            ),
+        )
+    }
 }

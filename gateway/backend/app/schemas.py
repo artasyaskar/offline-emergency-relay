@@ -116,4 +116,8 @@ class HealthResponse(BaseModel):
     totalAffectedPeople: int = 0
     activeCarrierCount: int = 0
     avgDeliveryLatencyMs: Optional[int] = None
+    relayedCount: int = 0
+    directCount: int = 0
+    categoryCounts: dict[str, int] = Field(default_factory=dict)
+    lanUrls: list[str] = Field(default_factory=list)
     serverTimeMs: int

@@ -50,5 +50,48 @@ export interface GatewayHealth {
   totalAffectedPeople?: number;
   activeCarrierCount?: number;
   avgDeliveryLatencyMs?: number | null;
+  relayedCount?: number;
+  directCount?: number;
+  categoryCounts?: Record<string, number>;
+  lanUrls?: string[];
   serverTimeMs: number;
+}
+
+export interface CitizenReceipt {
+  messageId: string;
+  deliveryState: string;
+  gatewayId: string;
+  responderAckBy: string;
+  responderAckNote?: string | null;
+  responderAckAtMs: number;
+}
+
+export interface CitizenSosPayload {
+  type: "MESSAGE";
+  protocolVersion: 1;
+  messageId: string;
+  originDeviceId: string;
+  submittedByDeviceId: string;
+  createdAtMs: number;
+  expiresAtMs: number;
+  category: string;
+  priority: number;
+  content: string;
+  location?: LocationPayload | null;
+  affectedPeople?: number | null;
+  hopsRemaining: number;
+  replicationRemaining: number;
+  senderPublicKey?: string;
+  signature?: string;
+}
+
+export interface CitizenGatewayAck {
+  status: string;
+  messageId: string;
+  deliveryState: string;
+  gatewayId: string;
+  receivedAtMs: number;
+  responderAckBy?: string | null;
+  responderAckNote?: string | null;
+  responderAckAtMs?: number | null;
 }

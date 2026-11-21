@@ -62,6 +62,7 @@ if (-not $lanInterfaces) {
         $cat = if ($prof) { "$($prof.NetworkCategory)" } else { 'Unknown' }
         $conn = if ($prof) { "$($prof.IPv4Connectivity)" } else { 'Unknown' }
         Write-Host ("  [{0} | Network: {1} | Profile: {2} | Connectivity: {3}]  http://{4}:{5}" -f $iface.InterfaceAlias, $ssid, $cat, $conn, $iface.IPAddress, $Port) -ForegroundColor Yellow
+        Write-Host ("    Citizen iPhone / Android Browser SOS Portal: http://{0}:{1}/?mode=sos" -f $iface.IPAddress, $Port) -ForegroundColor Cyan
         if ($conn -match 'Internet') {
             Write-Host "    NOTICE: IPv4Connectivity reports 'Internet'. Disconnect router WAN or turn hotspot mobile data OFF for offline acceptance tests." -ForegroundColor DarkYellow
         }

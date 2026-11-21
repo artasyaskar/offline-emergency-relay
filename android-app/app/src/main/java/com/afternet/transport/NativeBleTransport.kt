@@ -12,6 +12,7 @@ import android.bluetooth.BluetoothGattServerCallback
 import android.bluetooth.BluetoothGattService
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.AdvertiseCallback
 import android.bluetooth.le.AdvertiseData
 import android.bluetooth.le.AdvertiseSettings
@@ -23,6 +24,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.Handler
 import androidx.core.content.ContextCompat
 import android.os.Looper
@@ -118,6 +120,10 @@ class NativeBleTransport(
         /** Closed links kept for display, with their reasons. */
         private const val RECENT_CLOSED_LIMIT = 6
 
+        /** Temporary balanced scan/advertise window on start or new SOS creation. */
+        private const val DISCOVERY_BOOST_MS = 25_000L
+        private const val RSSI_PUBLISH_DELTA_DBM = 4
+
         private val UUID_SERVICE: UUID = UUID.fromString(AfternetProtocol.SERVICE_UUID)
         private val UUID_DEVICE_INFO: UUID = UUID.fromString(AfternetProtocol.CHARACTERISTIC_DEVICE_INFO)
         private val UUID_RX: UUID = UUID.fromString(AfternetProtocol.CHARACTERISTIC_MESSAGE_RX)
@@ -147,6 +153,7 @@ class NativeBleTransport(
     private val recentClosed = ArrayDeque<PeerLink>()
     private var outgoingPolicy = OutgoingConnectionPolicy()
     private val lastSeenLogMs = HashMap<String, Long>()
+    private val lastRssiByAddress = HashMap<String, Int>()
     private var adapter: BluetoothAdapter? = null
     private var server: BluetoothGattServer? = null
     private var gattService: BluetoothGattService? = null
@@ -158,6 +165,8 @@ class NativeBleTransport(
     private var advertising = false
     private var advertiseRetries = 0
     private var scanning = false
+    private var highDutyUntilMs = 0L
+    private var highDutyActive = false
     private var reason: String? = "Not started"
 
     /** One logical connection. Outgoing links are GATT clients; incoming links are GATT server peers. */
@@ -205,6 +214,7 @@ class NativeBleTransport(
         val localNonce: String = newNonce()
         var remoteNonce: String? = null
         var sessionId: String? = null
+        var lastRssi: Int? = null
         private var transferCounter = 0
 
         fun nextTransferId(): Int {
@@ -221,6 +231,7 @@ class NativeBleTransport(
             remoteDeviceId = remoteDeviceId,
             protocolVersion = remoteVersion,
             sessionId = sessionId,
+            rssi = lastRssi,
             createdAtMs = createdAtMs,
             connectedAtMs = connectedAtMs,
             establishedAtMs = establishedAtMs,
@@ -287,13 +298,44 @@ class NativeBleTransport(
     override fun start() {
         synchronized(lock) {
             wantedRunning = true
+            highDutyUntilMs = maxOf(highDutyUntilMs, clock() + DISCOVERY_BOOST_MS)
             startLocked()
         }
     }
 
+    override fun boostDiscovery(durationMs: Long) {
+        synchronized(lock) {
+            val until = clock() + durationMs.coerceAtLeast(1_000L)
+            val alreadyBoosted = highDutyActive && clock() < highDutyUntilMs
+            if (until > highDutyUntilMs) highDutyUntilMs = until
+            if (wantedRunning && (server != null || scanning) && !alreadyBoosted) {
+                restartRadioModesLocked()
+            }
+        }
+    }
+
+    private fun restartRadioModesLocked() {
+        val bluetoothAdapter = adapter ?: return
+        if (advertising) {
+            advertiseCallback?.let { cb ->
+                runCatching { bluetoothAdapter.bluetoothLeAdvertiser?.stopAdvertising(cb) }
+            }
+            advertising = false
+            advertiseCallback = null
+        }
+        if (scanning) {
+            scanCallback?.let { cb ->
+                runCatching { bluetoothAdapter.bluetoothLeScanner?.stopScan(cb) }
+            }
+            scanning = false
+            scanCallback = null
+        }
+        startAdvertisingAndScanningLocked()
+    }
+
     private fun startLocked() {
         run {
-            if (server != null) return
+            if (server != null || scanning) return
             val caps = capabilities()
             Log.i(TAG, "Capabilities: $caps")
             caps.unavailableReason()?.let { message ->
@@ -311,6 +353,13 @@ class NativeBleTransport(
             adapter = bluetoothAdapter
             if (!openServerLocked()) {
                 closeServerLocked()
+                if (caps.canScan && caps.canGattClient) {
+                    Log.w(TAG, "GATT server could not be opened; continuing in Central-Only scan/client mode")
+                    reason = "Scanning & outgoing relay only (GATT server unavailable)"
+                    startAdvertisingAndScanningLocked()
+                    scheduleHeartbeatTick()
+                    return
+                }
                 reason = "Could not open the GATT server on this device"
                 Log.e(TAG, "GATT server could not be opened")
                 publishStatusLocked()
@@ -326,6 +375,8 @@ class NativeBleTransport(
     override fun stop() {
         synchronized(lock) {
             wantedRunning = false
+            highDutyUntilMs = 0L
+            highDutyActive = false
             handler.removeCallbacksAndMessages(null)
             heartbeatTickScheduled = false
             // Stop only what actually started. Stopping an advertising set whose registration is still pending
@@ -412,50 +463,75 @@ class NativeBleTransport(
 
     private fun startAdvertisingAndScanningLocked() {
         val bluetoothAdapter = adapter ?: return
+        val caps = capabilities()
+        val boosted = clock() < highDutyUntilMs
+        highDutyActive = boosted
 
-        val advertiser = bluetoothAdapter.bluetoothLeAdvertiser
-        if (advertiser == null) {
-            // Right after Bluetooth is turned on, the advertiser can be unavailable for a few seconds. Retry instead of giving up.
-            reason = "BLE advertising is not available yet; retrying"
-            Log.w(TAG, "Advertiser unavailable (attempt ${advertiseRetries + 1}); retrying")
-            if (advertiseRetries < MAX_ADVERTISE_RETRIES) {
-                advertiseRetries += 1
-                handler.postDelayed({
-                    synchronized(lock) { if (server != null && !advertising) startAdvertisingAndScanningLocked() }
-                }, ADVERTISE_RETRY_MS)
-            }
+        if (!caps.canAdvertise) {
+            advertiseRetries = 0
+            advertising = false
+            Log.i(TAG, "Device does not support BLE peripheral advertising; operating in Central-Only scan mode")
         } else {
-            val settings = AdvertiseSettings.Builder()
-                .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_POWER)
-                .setConnectable(true)
-                .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
-                .build()
-            // Only the service UUID is advertised. No device name, content or location.
-            val data = AdvertiseData.Builder()
-                .addServiceUuid(ParcelUuid(UUID_SERVICE))
-                .setIncludeDeviceName(false)
-                .setIncludeTxPowerLevel(false)
-                .build()
-            val callback = object : AdvertiseCallback() {
-                override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
-                    synchronized(lock) {
-                        advertising = true
-                        Log.i(TAG, "Advertiser initialized: started, service UUID only")
-                        publishStatusLocked()
-                    }
+            val advertiser = bluetoothAdapter.bluetoothLeAdvertiser
+            if (advertiser == null) {
+                // Right after Bluetooth is turned on, the advertiser can be unavailable for a few seconds. Retry instead of giving up.
+                reason = "BLE advertising is not available yet; retrying"
+                Log.w(TAG, "Advertiser unavailable (attempt ${advertiseRetries + 1}); retrying")
+                if (advertiseRetries < MAX_ADVERTISE_RETRIES) {
+                    advertiseRetries += 1
+                    handler.postDelayed({
+                        synchronized(lock) {
+                            if ((server != null || scanning) && !advertising) startAdvertisingAndScanningLocked()
+                        }
+                    }, ADVERTISE_RETRY_MS)
                 }
+            } else {
+                val advMode = if (boosted) {
+                    AdvertiseSettings.ADVERTISE_MODE_BALANCED
+                } else {
+                    AdvertiseSettings.ADVERTISE_MODE_LOW_POWER
+                }
+                val settings = AdvertiseSettings.Builder()
+                    .setAdvertiseMode(advMode)
+                    .setConnectable(true)
+                    .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
+                    .build()
+                // Only the service UUID is advertised. No device name, content or location.
+                val data = AdvertiseData.Builder()
+                    .addServiceUuid(ParcelUuid(UUID_SERVICE))
+                    .setIncludeDeviceName(false)
+                    .setIncludeTxPowerLevel(false)
+                    .build()
+                val callback = object : AdvertiseCallback() {
+                    override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
+                        synchronized(lock) {
+                            advertising = true
+                            Log.i(TAG, "Advertiser initialized: started (boosted=$boosted), service UUID only")
+                            publishStatusLocked()
+                        }
+                    }
 
-                override fun onStartFailure(errorCode: Int) {
-                    synchronized(lock) {
-                        advertising = false
-                        reason = "Advertising failed (platform error $errorCode)"
-                        Log.e(TAG, "Advertising failed: $errorCode")
-                        publishStatusLocked()
+                    override fun onStartFailure(errorCode: Int) {
+                        synchronized(lock) {
+                            if (errorCode == ADVERTISE_FAILED_ALREADY_STARTED) {
+                                advertising = true
+                                publishStatusLocked()
+                                return
+                            }
+                            advertising = false
+                            reason = if (scanning) {
+                                "Scanning active (advertising unavailable: code $errorCode)"
+                            } else {
+                                "Advertising failed (platform error $errorCode)"
+                            }
+                            Log.e(TAG, "Advertising failed: $errorCode")
+                            publishStatusLocked()
+                        }
                     }
                 }
+                advertiseCallback = callback
+                advertiser.startAdvertising(settings, data, callback)
             }
-            advertiseCallback = callback
-            advertiser.startAdvertising(settings, data, callback)
         }
 
         val scanner = bluetoothAdapter.bluetoothLeScanner
@@ -464,7 +540,8 @@ class NativeBleTransport(
         } else {
             // Filter by service UUID so only AFTERNET advertisements wake the scanner.
             val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid(UUID_SERVICE)).build()
-            val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_POWER).build()
+            val scanMode = if (boosted) ScanSettings.SCAN_MODE_BALANCED else ScanSettings.SCAN_MODE_LOW_POWER
+            val settings = ScanSettings.Builder().setScanMode(scanMode).build()
             val callback = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult) {
                     synchronized(lock) { onDiscoveredLocked(result.device, result.rssi) }
@@ -485,9 +562,13 @@ class NativeBleTransport(
             scanner.startScan(scanFilters, settings, callback)
             lastScanActivityMs = clock()
             scanning = true
-            Log.i(TAG, "Scanner initialized: filtering on AFTERNET service UUID")
+            Log.i(TAG, "Scanner initialized (boosted=$boosted): filtering on AFTERNET service UUID")
         }
-        reason = null
+        reason = if (scanning && (!caps.canAdvertise || server == null)) {
+            "Scanning active (central-only mode)"
+        } else {
+            null
+        }
         publishStatusLocked()
     }
 
@@ -495,13 +576,26 @@ class NativeBleTransport(
         val address = device.address
         val now = clock()
         lastScanActivityMs = now
+        lastRssiByAddress[address] = rssi
         val lastSeen = lastSeenLogMs[address]
         if (lastSeen == null || now - lastSeen >= SEEN_LOG_INTERVAL_MS) {
             lastSeenLogMs[address] = now
             Log.i(TAG, "AFTERNET advertisement seen: $address rssi=$rssi")
         }
+        val matching = linkById.values.filter { it.address == address }
+        if (matching.isNotEmpty()) {
+            var changed = false
+            for (existing in matching) {
+                val prev = existing.lastRssi
+                existing.lastRssi = rssi
+                if (prev == null || kotlin.math.abs(rssi - prev) >= RSSI_PUBLISH_DELTA_DBM) {
+                    changed = true
+                }
+            }
+            if (changed) publishLinksLocked()
+            return
+        }
         if (!outgoingEnabled()) return
-        if (linkById.values.any { it.address == address }) return
         if (linkById.values.count { it.outgoing } >= MAX_OUTGOING_LINKS) {
             Log.i(TAG, "Not connecting to $address: outgoing link limit reached")
             return
@@ -511,9 +605,11 @@ class NativeBleTransport(
         if (!outgoingPolicy.allowAttempt(address, now)) return
         outgoingPolicy.recordAttempt(address, now)
 
-        val link = Link(linkId = "out:$address", address = address, outgoing = true)
+        val link = Link(linkId = "out:$address", address = address, outgoing = true).apply {
+            lastRssi = rssi
+        }
         linkById[link.linkId] = link
-        Log.i(TAG, "GATT client initialized: connecting to advertising peer")
+        Log.i(TAG, "GATT client initialized: connecting to advertising peer (rssi=$rssi)")
         link.gatt = device.connectGatt(context, false, clientCallback(link), BluetoothDevice.TRANSPORT_LE)
         scheduleHandshakeTimeout(link)
         publishLinksLocked()
@@ -549,7 +645,9 @@ class NativeBleTransport(
                             Log.w(TAG, "Duplicate incoming connection from ${device.address} ignored; a link already exists")
                             return
                         }
-                        val link = Link(linkId = id, address = device.address, outgoing = false)
+                        val link = Link(linkId = id, address = device.address, outgoing = false).apply {
+                            lastRssi = lastRssiByAddress[device.address]
+                        }
                         link.device = device
                         link.connectedAtMs = clock()
                         link.state = LinkState.CONNECTED
@@ -743,9 +841,26 @@ class NativeBleTransport(
             }
         }
 
-        // The value-less callback is still delivered on every API level through the framework default.
-        @Suppress("DEPRECATION")
+        override fun onCharacteristicChanged(
+            gatt: BluetoothGatt,
+            characteristic: BluetoothGattCharacteristic,
+            value: ByteArray,
+        ) {
+            synchronized(lock) {
+                Log.i(
+                    TAG,
+                    "Notification from peer on ${link.linkId}: characteristic=${characteristic.uuid} " +
+                        "bytes=${value.size}",
+                )
+                handleInboundFragmentLocked(link, characteristic.uuid, value)
+            }
+        }
+
+        // Legacy pre-API-33 callback retained for Android 8–12 devices.
+        @Deprecated("Deprecated in Android 13 (API 33)")
+        @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
         override fun onCharacteristicChanged(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
             val data = characteristic.value
             synchronized(lock) {
                 // Logged before any filtering, so a missing notification can be told apart from a rejected one.
@@ -978,7 +1093,7 @@ class NativeBleTransport(
         heartbeatTickScheduled = true
         handler.postDelayed({
             synchronized(lock) {
-                if (server != null) {
+                if (server != null || scanning || (wantedRunning && adapter != null)) {
                     heartbeatTickLocked()
                     heartbeatTickScheduled = false
                     scheduleHeartbeatTick()
@@ -997,6 +1112,10 @@ class NativeBleTransport(
      */
     private fun heartbeatTickLocked() {
         val now = clock()
+        if (highDutyActive && now >= highDutyUntilMs) {
+            Log.i(TAG, "Discovery boost window elapsed; stepping back to balanced low-power duty")
+            restartRadioModesLocked()
+        }
         scanWatchdogLocked(now)
         for (link in linkById.values.toList()) {
             if (link.state != LinkState.ESTABLISHED || !link.remoteHeartbeat) continue
@@ -1177,15 +1296,41 @@ class NativeBleTransport(
         }
     }
 
+    private fun writeCharacteristic(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, bytes: ByteArray): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            gatt.writeCharacteristic(
+                characteristic,
+                bytes,
+                BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT,
+            ) == BluetoothStatusCodes.SUCCESS
+        } else {
+            writeCharacteristicLegacy(gatt, characteristic, bytes)
+        }
+
     @Suppress("DEPRECATION")
-    private fun writeCharacteristic(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, bytes: ByteArray): Boolean {
+    private fun writeCharacteristicLegacy(
+        gatt: BluetoothGatt,
+        characteristic: BluetoothGattCharacteristic,
+        bytes: ByteArray,
+    ): Boolean {
         characteristic.value = bytes
         characteristic.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
         return gatt.writeCharacteristic(characteristic)
     }
 
-    @Suppress("DEPRECATION")
     private fun notifyCharacteristic(
+        opened: BluetoothGattServer,
+        device: BluetoothDevice,
+        characteristic: BluetoothGattCharacteristic,
+        bytes: ByteArray,
+    ): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        opened.notifyCharacteristicChanged(device, characteristic, false, bytes) == BluetoothStatusCodes.SUCCESS
+    } else {
+        notifyCharacteristicLegacy(opened, device, characteristic, bytes)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun notifyCharacteristicLegacy(
         opened: BluetoothGattServer,
         device: BluetoothDevice,
         characteristic: BluetoothGattCharacteristic,
@@ -1195,9 +1340,17 @@ class NativeBleTransport(
         return opened.notifyCharacteristicChanged(device, characteristic, false)
     }
 
-    @Suppress("DEPRECATION")
     private fun writeConfigDescriptor(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic): Boolean {
         val descriptor = characteristic.getDescriptor(UUID_CCC) ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            gatt.writeDescriptor(descriptor, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) == BluetoothStatusCodes.SUCCESS
+        } else {
+            writeConfigDescriptorLegacy(gatt, descriptor)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun writeConfigDescriptorLegacy(gatt: BluetoothGatt, descriptor: BluetoothGattDescriptor): Boolean {
         descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
         return gatt.writeDescriptor(descriptor)
     }
@@ -1286,7 +1439,7 @@ class NativeBleTransport(
 
     private fun publishStatusLocked() {
         _status.value = TransportStatus(
-            available = server != null,
+            available = server != null || scanning,
             advertising = advertising,
             scanning = scanning,
             reason = reason,

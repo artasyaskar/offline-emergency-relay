@@ -107,7 +107,14 @@ fun NearbyScreen(
     }
 
     val activeLinks = remember(bleLinks) {
-        bleLinks.filter { it.state != LinkState.DISCONNECTED && it.state != LinkState.CLOSING }
+        bleLinks
+            .filter { it.state != LinkState.DISCONNECTED && it.state != LinkState.CLOSING }
+            .sortedWith(
+                compareBy<PeerLink>(
+                    { if (it.state == LinkState.ESTABLISHED) 0 else 1 },
+                    { -(it.rssi ?: Int.MIN_VALUE) },
+                ),
+            )
     }
     val btOn = bleStatus.bluetoothEnabled ?: capabilities.bluetoothEnabled
 
@@ -524,6 +531,7 @@ private fun ReadinessRow(label: String, value: String, ok: Boolean) {
 private fun PeerCard(link: PeerLink) {
     val colors = AfternetTheme.colors
     val (healthLabel, toneEnum) = friendlyPeerHealth(link)
+    val rssiLabel = remember(link.rssi) { formatRssiProximity(link.rssi) }
     val tone = when (toneEnum) {
         ReportVisualTone.SUCCESS -> colors.success
         ReportVisualTone.INFO -> colors.info
@@ -549,6 +557,13 @@ private fun PeerCard(link: PeerLink) {
                     style = AfternetMonoStyles.timestamp,
                     color = colors.textSecondary,
                 )
+                rssiLabel?.let { proximity ->
+                    Text(
+                        text = proximity,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.info.accent,
+                    )
+                }
             }
             StatusPill(label = healthLabel, tone = tone)
         }

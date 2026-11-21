@@ -109,6 +109,7 @@ class OutgoingDelivery(
      * so we do not echo back to the sender whose ACK may still be in flight).
      */
     fun onLocalInventoryChanged(excludePeerId: String? = null) {
+        if (excludePeerId == null) transports.boostDiscovery()
         scope.launch {
             for (peerId in establishedPeers()) {
                 if (peerId == excludePeerId) continue
@@ -341,8 +342,14 @@ class OutgoingDelivery(
         return PeerSessionState(sessionId).also { peerSessions[peerId] = it }
     }
 
-    private fun establishedPeers(): List<String> =
-        transports.allLinks().filter { it.state == LinkState.ESTABLISHED }.mapNotNull { it.remoteDeviceId }.distinct()
+    /** Orders connected peers by strongest measured BLE RSSI first (nearest peer priority). */
+    private fun establishedPeers(): List<String> = transports.allLinks()
+        .asSequence()
+        .filter { it.state == LinkState.ESTABLISHED && it.remoteDeviceId != null }
+        .sortedByDescending { it.rssi ?: Int.MIN_VALUE }
+        .mapNotNull { it.remoteDeviceId }
+        .distinct()
+        .toList()
 
     suspend fun pumpPeer(peerId: String) = mutex.withLock {
         val link = transports.establishedLinkFor(peerId) ?: return@withLock

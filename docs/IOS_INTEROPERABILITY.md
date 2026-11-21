@@ -1,8 +1,8 @@
 # AFTERNET iOS Interoperability Design
 
-**Status: Designed for compatibility. Not implemented. Not built. Not physically validated.**
+**Status: Protocol & CoreBluetooth Swift package authored (`ios/AfternetIOS/`) + cross-platform golden wire vectors verified in Kotlin & Python. Not yet compiled with Xcode. Not built on macOS. Not physically validated on iPhone.**
 
-No iOS code exists in this repository yet. This document defines what a Swift implementation must do so it can exchange messages with the Android implementation. Building and testing it requires a Mac with Xcode and a physical iPhone.
+Protocol wire vectors (`docs/protocol-test-vectors-v1.json`) are automated-tested byte-for-byte in `:protocol:test` and gateway `pytest`. Native iOS Swift sources and XCTests live in [`ios/AfternetIOS/`](../ios/AfternetIOS/) (`Package.swift`, `AfternetProtocol.swift`, `CoreBluetoothTransport.swift`, `AfternetProtocolTests.swift`). Compiling and testing them natively on iOS still requires a Mac with Xcode and a physical iPhone; in the meantime, any iPhone on a gateway's local Wi-Fi hotspot can submit SOS reports and track responder confirmations directly via Safari in the gateway's **Citizen SOS Web Portal** (`http://<lan-ip>:8765/?mode=sos`).
 
 Wire format, GATT UUIDs, handshake, envelope and routing rules come from [AFTERNET_PROTOCOL.md](AFTERNET_PROTOCOL.md). This document covers only the iOS-specific parts.
 
@@ -83,11 +83,14 @@ Do not add background modes unless the feature that needs them is implemented an
 
 | Step | Requirement | Status |
 |---|---|---|
-| Swift code compiles | macOS with Xcode | Not done |
+| Cross-platform golden wire vectors (`docs/protocol-test-vectors-v1.json`) | Kotlin + Python + Swift parity vectors | Automated-tested in Kotlin (`:protocol:test`) & Python (`pytest`) |
+| Swift Protocol + CoreBluetooth package (`ios/AfternetIOS/`) | Native Swift sources & XCTests | Authored (`Package.swift`, `AfternetProtocol.swift`, `CoreBluetoothTransport.swift`, `AfternetProtocolTests.swift`) |
+| Swift code compiles (`swift test` / Xcode build) | macOS with Xcode | Not done (requires macOS + Xcode) |
 | Runs on a physical iPhone | Physical iPhone, developer signing | Not done |
 | iPhone to iPhone exchange | Two iPhones | Not done |
 | Android to iPhone exchange (foreground) | One Android phone from the matrix plus an iPhone | Not done |
 | Background discovery across platforms | Tested on hardware | Not done. Expected to be limited (section 3). |
+| Universal Browser Citizen SOS Portal (`?mode=sos`) | iPhone Safari / Android Chrome on gateway LAN | Implemented in offline React bundle (`v0.5.0`); hotspot test pending |
 
 Until those rows are completed with real device evidence, no iOS interoperability claim is valid.
 

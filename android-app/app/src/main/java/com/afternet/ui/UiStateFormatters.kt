@@ -288,6 +288,13 @@ fun summarizeTransport(
     }
 }
 
+fun formatRssiProximity(rssi: Int?): String? = when {
+    rssi == null -> null
+    rssi >= -65 -> "Nearest · Strong ($rssi dBm)"
+    rssi >= -80 -> "Nearby · Medium ($rssi dBm)"
+    else -> "Weak signal ($rssi dBm)"
+}
+
 fun friendlyPeerHealth(link: PeerLink): Pair<String, ReportVisualTone> = when (link.state) {
     LinkState.ESTABLISHED -> if (link.missedProbes > 0) {
         "Checking connection" to ReportVisualTone.WARNING

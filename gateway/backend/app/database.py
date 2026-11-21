@@ -41,6 +41,9 @@ class GatewayStats:
     total_affected_people: int
     active_carrier_count: int
     avg_delivery_latency_ms: Optional[int]
+    relayed_count: int
+    direct_count: int
+    category_counts: dict[str, int]
 
 
 _SORT_CLAUSES = {
@@ -398,18 +401,27 @@ class GatewayStore:
                     SUM(CASE WHEN priority <= 2 AND delivery_state != 'ACKNOWLEDGED_BY_RESPONDER' THEN 1 ELSE 0 END) AS unacked_crit,
                     COALESCE(SUM(CASE WHEN affected_people IS NOT NULL THEN affected_people ELSE 0 END), 0) AS total_affected,
                     COUNT(DISTINCT COALESCE(submitted_by_device_id, origin_device_id)) AS active_carriers,
-                    CAST(AVG(CASE WHEN received_at_ms >= created_at_ms THEN received_at_ms - created_at_ms ELSE 0 END) AS INTEGER) AS avg_latency
+                    CAST(AVG(CASE WHEN received_at_ms >= created_at_ms THEN received_at_ms - created_at_ms ELSE 0 END) AS INTEGER) AS avg_latency,
+                    SUM(CASE WHEN (submitted_by_device_id IS NOT NULL AND submitted_by_device_id != origin_device_id) OR hops_remaining < 8 THEN 1 ELSE 0 END) AS relayed_count
                 FROM gateway_incidents
                 """
             ).fetchone()
+            cat_rows = conn.execute(
+                "SELECT category, COUNT(*) AS cnt FROM gateway_incidents GROUP BY category"
+            ).fetchall()
+            total = int(row["total"] or 0)
+            relayed = int(row["relayed_count"] or 0)
             return GatewayStats(
-                total=int(row["total"] or 0),
+                total=total,
                 crit_high=int(row["crit_high"] or 0),
                 acked=int(row["acked"] or 0),
                 unacked_crit=int(row["unacked_crit"] or 0),
                 total_affected_people=int(row["total_affected"] or 0),
                 active_carrier_count=int(row["active_carriers"] or 0),
                 avg_delivery_latency_ms=int(row["avg_latency"]) if row["avg_latency"] is not None else None,
+                relayed_count=relayed,
+                direct_count=max(0, total - relayed),
+                category_counts={str(r["category"]): int(r["cnt"]) for r in cat_rows},
             )
 
     def _row_to_incident(
