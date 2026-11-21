@@ -211,6 +211,24 @@ class GatewayStore:
                     received_at_ms=int(existing["received_at_ms"]),
                 )
 
+            pinned = conn.execute(
+                """
+                SELECT sender_public_key FROM gateway_incidents
+                WHERE origin_device_id = ? AND signature_verified = 1 AND sender_public_key IS NOT NULL
+                ORDER BY created_at_ms ASC LIMIT 1
+                """,
+                (req.originDeviceId,),
+            ).fetchone()
+            if pinned is not None:
+                pinned_key = str(pinned["sender_public_key"]).strip()
+                incoming_key = req.senderPublicKey.strip() if req.senderPublicKey else ""
+                if not incoming_key or incoming_key != pinned_key or not sig_verified:
+                    return IngestOutcome(
+                        status="INVALID_SIGNATURE",
+                        delivery_state="REJECTED",
+                        received_at_ms=ts,
+                    )
+
             conn.execute(
                 """
                 INSERT INTO gateway_incidents (
@@ -402,7 +420,7 @@ class GatewayStore:
                     COALESCE(SUM(CASE WHEN affected_people IS NOT NULL THEN affected_people ELSE 0 END), 0) AS total_affected,
                     COUNT(DISTINCT COALESCE(submitted_by_device_id, origin_device_id)) AS active_carriers,
                     CAST(AVG(CASE WHEN received_at_ms >= created_at_ms THEN received_at_ms - created_at_ms ELSE 0 END) AS INTEGER) AS avg_latency,
-                    SUM(CASE WHEN (submitted_by_device_id IS NOT NULL AND submitted_by_device_id != origin_device_id) OR hops_remaining < 8 THEN 1 ELSE 0 END) AS relayed_count
+                    SUM(CASE WHEN submitted_by_device_id IS NOT NULL AND submitted_by_device_id != origin_device_id THEN 1 ELSE 0 END) AS relayed_count
                 FROM gateway_incidents
                 """
             ).fetchone()

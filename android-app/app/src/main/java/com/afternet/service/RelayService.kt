@@ -114,16 +114,14 @@ class RelayService : Service() {
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "AFTERNET Nearby Relay",
-                NotificationManager.IMPORTANCE_LOW,
-            ).apply {
-                description = "Persistent status while scanning and relaying emergency SOS reports over BLE"
-            }
-            getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "AFTERNET Nearby Relay",
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = "Persistent status while scanning and relaying emergency SOS reports over BLE"
         }
+        getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
     }
 
     private fun buildNotification(statusText: String): Notification {

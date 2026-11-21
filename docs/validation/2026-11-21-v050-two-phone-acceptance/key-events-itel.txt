@@ -1,0 +1,55 @@
+# === Phase A: BLE session init, API 34 MTU=517, incoming report storage + ACK_NACK ===
+11-21 20:31:57.074 I/ActivityManager(  969): Background started FGS: Allowed [callingPackage: com.afternet; callingUid: 10219; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.afternet.service.ACTION_START_RELAY cmp=com.afternet/.service.RelayService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+11-21 20:32:39.375 W/AfternetBle(13347): Frame 1/1 PING on out:<REDACTED_MAC_7>: no callback; closing link
+11-21 20:32:39.376 I/AfternetBle(13347): Closing out:<REDACTED_MAC_7> state=CLOSING closeGatt=true reason="closed"
+11-21 20:32:39.376 W/AfternetBle(13347): Heartbeat PING on out:<REDACTED_MAC_7> could not be written
+11-21 20:32:42.952 W/AfternetBle(13347): Bluetooth turned off: closing 0 link(s) and the GATT server
+11-21 20:32:43.359 W/AfternetBle(13347): Bluetooth turned off: closing 0 link(s) and the GATT server
+
+# === Phase B: Spontaneous OEM Bluetooth drop & automatic recovery on adapter enable ===
+BluetoothShellCommand: Exec enable
+=== UI (itel-bt-recovered) ===
+
+# === Phase C: Signed 55907b75 incoming BLE storage (609B) & ACK_NACK (121B) ===
+11-21 21:08:47.153 13347 14046 I AfternetBle: Frame 2/3 INVENTORY on in:<REDACTED_MAC_8>: bytes=244 started=true
+11-21 21:08:47.154 13347 14046 I AfternetBle: Notification callback in:<REDACTED_MAC_8> status=0
+11-21 21:08:47.157 13347 14046 I AfternetBle: Frame 3/3 INVENTORY on in:<REDACTED_MAC_8>: bytes=27 started=true
+11-21 21:08:47.157 13347 14046 I AfternetBle: Notification callback in:<REDACTED_MAC_8> status=0
+11-21 21:08:47.350 13347 14046 I AfternetBle: Received INVENTORY (562 bytes) on in:<REDACTED_MAC_8>
+11-21 21:08:47.374 13347 13409 I AfternetBle: Queued 1 frame(s) for INVENTORY on in:<REDACTED_MAC_8>: envelope=114B negotiatedMtu=517 frameMtu=247
+11-21 21:08:47.377 13347 13409 I AfternetBle: Frame 1/1 INVENTORY on in:<REDACTED_MAC_8>: bytes=120 started=true
+11-21 21:08:47.378 13347 14046 I AfternetBle: Notification callback in:<REDACTED_MAC_8> status=0
+11-21 21:08:47.620 13347 14046 I AfternetBle: Received MESSAGE (609 bytes) on in:<REDACTED_MAC_8>
+11-21 21:08:47.698 13347 13409 I AfternetBle: Queued 1 frame(s) for ACK_NACK on in:<REDACTED_MAC_8>: envelope=115B negotiatedMtu=517 frameMtu=247
+11-21 21:08:47.701 13347 13409 I AfternetBle: Frame 1/1 ACK_NACK on in:<REDACTED_MAC_8>: bytes=121 started=true
+11-21 21:08:47.701 13347 14046 I AfternetBle: Notification callback in:<REDACTED_MAC_8> status=0
+
+# === Phase D: Heartbeat PONG (128ms RTT), RSSI=-50, & rotating-MAC duplicate link dedup (2c624cab) ===
+11-21 21:42:22.658 I/AfternetBle(20457): Heartbeat PING on in:<REDACTED_MAC_9> nonce=fe163fe6d3903c07
+11-21 21:42:22.659 I/AfternetBle(20457): Queued 1 frame(s) for PING on in:<REDACTED_MAC_9>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 21:42:22.662 I/AfternetBle(20457): Frame 1/1 PING on in:<REDACTED_MAC_9>: bytes=80 started=true
+11-21 21:42:22.663 I/AfternetBle(20457): Notification callback in:<REDACTED_MAC_9> status=0
+11-21 21:42:22.784 I/AfternetBle(20457): Received PONG (42 bytes) on in:<REDACTED_MAC_9>
+11-21 21:42:22.787 I/AfternetBle(20457): Heartbeat PONG from in:<REDACTED_MAC_9> rtt=128 ms
+11-21 21:42:30.971 I/AfternetBle(20457): AFTERNET advertisement seen: <REDACTED_MAC_10> rssi=-50
+11-21 21:42:30.974 I/AfternetBle(20457): GATT client initialized: connecting to advertising peer (rssi=-50)
+11-21 21:42:32.362 I/AfternetBle(20457): GATT server peer in:<REDACTED_MAC_10>: connected reason=0 SUCCESS
+11-21 21:42:32.363 W/AfternetBle(20457): Duplicate incoming connection from <REDACTED_MAC_10> ignored; a link already exists
+11-21 21:42:32.370 I/AfternetBle(20457): GATT client out:<REDACTED_MAC_10>: connected reason=0 SUCCESS
+11-21 21:42:32.376 I/AfternetBle(20457): GATT client out:<REDACTED_MAC_10>: requestMtu(517) returned true
+11-21 21:42:33.296 I/AfternetBle(20457): GATT client out:<REDACTED_MAC_10>: MTU callback mtu=517 status=0 pending=true
+11-21 21:42:33.296 I/AfternetBle(20457): GATT client out:<REDACTED_MAC_10>: MTU step done ok=true mtu=517; discovering services
+11-21 21:42:33.303 I/AfternetBle(20457): GATT client out:<REDACTED_MAC_10>: services discovered status=0 afternetService=true tx=true control=true rx=true
+11-21 21:42:33.309 I/AfternetBle(20457): Sending HELLO on out:<REDACTED_MAC_10>
+11-21 21:42:33.314 I/AfternetBle(20457): Queued 2 frame(s) for HELLO on out:<REDACTED_MAC_10>: envelope=322B negotiatedMtu=517 frameMtu=247
+11-21 21:42:33.325 I/AfternetBle(20457): GATT client out:<REDACTED_MAC_10>: CCC write on a1f70e03-7a0b-4c6e-9b00-000000000001 status=0
+11-21 21:42:33.350 I/AfternetBle(20457): Notification from peer on out:<REDACTED_MAC_10>: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=244
+11-21 21:42:33.355 I/AfternetBle(20457): GATT client out:<REDACTED_MAC_10>: CCC write on a1f70e04-7a0b-4c6e-9b00-000000000001 status=0
+11-21 21:42:33.358 I/AfternetBle(20457): Frame 1/2 HELLO on out:<REDACTED_MAC_10>: bytes=244 started=true
+11-21 21:42:33.359 I/AfternetBle(20457): Notification from peer on out:<REDACTED_MAC_10>: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=90
+11-21 21:42:33.360 I/AfternetBle(20457): Received HELLO (290 bytes) on out:<REDACTED_MAC_10>
+11-21 21:42:33.367 W/AfternetBle(20457): Duplicate link to 2c624cab: keeping in:<REDACTED_MAC_9>, closing out:<REDACTED_MAC_10>
+11-21 21:42:33.368 I/AfternetBle(20457): Closing out:<REDACTED_MAC_10> state=CLOSING closeGatt=true reason="duplicate link to the same device; not preferred"
+11-21 21:42:33.368 I/AfternetBle(20457): HELLO send on out:<REDACTED_MAC_10> finished ok=false
+11-21 21:42:34.527 I/AfternetBle(20457): GATT server peer in:<REDACTED_MAC_10>: disconnected reason=0 SUCCESS
+11-21 21:42:43.018 I/AfternetBle(20457): AFTERNET advertisement seen: <REDACTED_MAC_10> rssi=-50

@@ -147,6 +147,14 @@ interface ReportDao {
     @Query("SELECT * FROM emergency_messages WHERE messageId = :messageId")
     suspend fun getMessage(messageId: String): EmergencyMessageEntity?
 
+    /** First verified public key pinned (TOFU) for a given originating device ID, if any. */
+    @Query(
+        "SELECT senderPublicKey FROM emergency_messages " +
+            "WHERE originDeviceId = :originDeviceId AND signatureVerified = 1 AND senderPublicKey IS NOT NULL " +
+            "ORDER BY createdAtMs ASC LIMIT 1",
+    )
+    suspend fun getPinnedPublicKeyForOrigin(originDeviceId: String): String?
+
     @Query("SELECT * FROM copy_state WHERE messageId = :messageId")
     suspend fun getCopyState(messageId: String): CopyStateEntity?
 

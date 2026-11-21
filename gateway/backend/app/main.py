@@ -204,6 +204,11 @@ def create_app(
                 status_code=409,
                 detail={"status": "REJECTED", "reason": "CONFLICTING_DUPLICATE"},
             )
+        if outcome.status == "INVALID_SIGNATURE":
+            raise HTTPException(
+                status_code=422,
+                detail={"status": "REJECTED", "reason": "INVALID_SIGNATURE"},
+            )
 
         if outcome.status == "STORED":
             hub.publish(

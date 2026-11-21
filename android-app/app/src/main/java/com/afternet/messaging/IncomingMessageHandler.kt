@@ -86,6 +86,10 @@ class IncomingMessageHandler(
                 Log.w(TAG, "CONFLICT ${body.messageId} from ${peerId.take(8)}: same ID, different content; not merged")
                 sendNack(peerId, body.messageId, NackReason.CONFLICTING_DUPLICATE)
             }
+            is ReportRepository.PersistOutcome.KeyMismatch -> {
+                Log.w(TAG, "KEY_MISMATCH ${body.messageId} from ${peerId.take(8)}: TOFU pinned key mismatch or stripped signature")
+                sendNack(peerId, body.messageId, NackReason.INVALID_SIGNATURE)
+            }
         }
     }
 

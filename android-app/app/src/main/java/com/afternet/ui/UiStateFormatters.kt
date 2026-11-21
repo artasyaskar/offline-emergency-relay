@@ -290,8 +290,8 @@ fun summarizeTransport(
 
 fun formatRssiProximity(rssi: Int?): String? = when {
     rssi == null -> null
-    rssi >= -65 -> "Nearest · Strong ($rssi dBm)"
-    rssi >= -80 -> "Nearby · Medium ($rssi dBm)"
+    rssi >= -65 -> "Strong signal ($rssi dBm)"
+    rssi >= -80 -> "Moderate signal ($rssi dBm)"
     else -> "Weak signal ($rssi dBm)"
 }
 

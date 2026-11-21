@@ -351,6 +351,13 @@ class NativeBleTransport(
                 return
             }
             adapter = bluetoothAdapter
+            if (!caps.canAdvertise && caps.canScan && caps.canGattClient) {
+                Log.w(TAG, "Device does not support BLE advertising; entering Central-Only scan/client mode")
+                reason = "Scanning & outgoing relay only (peripheral advertising unavailable)"
+                startAdvertisingAndScanningLocked()
+                scheduleHeartbeatTick()
+                return
+            }
             if (!openServerLocked()) {
                 closeServerLocked()
                 if (caps.canScan && caps.canGattClient) {
@@ -537,7 +544,7 @@ class NativeBleTransport(
         val scanner = bluetoothAdapter.bluetoothLeScanner
         if (scanner == null) {
             reason = "BLE scanning is not available (Bluetooth off?)"
-        } else {
+        } else if (!scanning) {
             // Filter by service UUID so only AFTERNET advertisements wake the scanner.
             val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid(UUID_SERVICE)).build()
             val scanMode = if (boosted) ScanSettings.SCAN_MODE_BALANCED else ScanSettings.SCAN_MODE_LOW_POWER
@@ -945,9 +952,9 @@ class NativeBleTransport(
             deviceId = localDeviceId,
             roles = Roles(
                 scan = caps.canScan,
-                advertise = caps.canAdvertise,
+                advertise = advertising,
                 gattClient = caps.canGattClient,
-                gattServer = caps.canGattServer,
+                gattServer = server != null,
             ),
             backgroundRelay = BACKGROUND_RELAY_NONE,
             linkNonce = linkNonce,

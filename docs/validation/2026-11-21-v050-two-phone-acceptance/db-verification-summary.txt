@@ -1,0 +1,803 @@
+{
+  "validationVersion": "0.5.0-rc (versionCode=5)",
+  "date": "2026-11-21",
+  "trackedMessageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+  "preUpgradeVersion4": {
+    "realme": {
+      "user_version": 4,
+      "counts": {
+        "emergency_messages": 25,
+        "copy_state": 25,
+        "peer_delivery": 21,
+        "relay_events": 35
+      },
+      "emergency_messages_columns": [
+        "messageId",
+        "originDeviceId",
+        "createdAtMs",
+        "expiresAtMs",
+        "category",
+        "priority",
+        "content",
+        "latitude",
+        "longitude",
+        "locationAccuracyM",
+        "protocolVersion",
+        "isLocalOrigin",
+        "immutableDigest",
+        "receivedFromPeerId",
+        "receivedSessionId",
+        "receivedAtMs",
+        "locationCapturedAtMs",
+        "affectedPeople"
+      ],
+      "copy_state_columns": [
+        "messageId",
+        "hopsRemaining",
+        "replicationRemaining",
+        "deliveryState",
+        "cancelled",
+        "updatedAtMs"
+      ]
+    },
+    "itel": {
+      "user_version": 4,
+      "counts": {
+        "emergency_messages": 11,
+        "copy_state": 11,
+        "peer_delivery": 2,
+        "relay_events": 22
+      },
+      "emergency_messages_columns": [
+        "messageId",
+        "originDeviceId",
+        "createdAtMs",
+        "expiresAtMs",
+        "category",
+        "priority",
+        "content",
+        "latitude",
+        "longitude",
+        "locationAccuracyM",
+        "protocolVersion",
+        "isLocalOrigin",
+        "immutableDigest",
+        "receivedFromPeerId",
+        "receivedSessionId",
+        "receivedAtMs",
+        "locationCapturedAtMs",
+        "affectedPeople"
+      ],
+      "copy_state_columns": [
+        "messageId",
+        "hopsRemaining",
+        "replicationRemaining",
+        "deliveryState",
+        "cancelled",
+        "updatedAtMs"
+      ]
+    }
+  },
+  "postUpgradeMigrationVersion5": {
+    "realme": {
+      "user_version": 5,
+      "counts": {
+        "emergency_messages": 25,
+        "copy_state": 25,
+        "peer_delivery": 21,
+        "relay_events": 35
+      },
+      "emergency_messages_columns": [
+        "messageId",
+        "originDeviceId",
+        "createdAtMs",
+        "expiresAtMs",
+        "category",
+        "priority",
+        "content",
+        "latitude",
+        "longitude",
+        "locationAccuracyM",
+        "protocolVersion",
+        "isLocalOrigin",
+        "immutableDigest",
+        "receivedFromPeerId",
+        "receivedSessionId",
+        "receivedAtMs",
+        "locationCapturedAtMs",
+        "affectedPeople",
+        "senderPublicKey",
+        "signature",
+        "signatureVerified"
+      ],
+      "copy_state_columns": [
+        "messageId",
+        "hopsRemaining",
+        "replicationRemaining",
+        "deliveryState",
+        "cancelled",
+        "updatedAtMs",
+        "responderAckBy",
+        "responderAckNote",
+        "responderAckAtMs",
+        "gatewayId"
+      ]
+    },
+    "itel": {
+      "user_version": 5,
+      "counts": {
+        "emergency_messages": 12,
+        "copy_state": 12,
+        "peer_delivery": 2,
+        "relay_events": 24
+      },
+      "emergency_messages_columns": [
+        "messageId",
+        "originDeviceId",
+        "createdAtMs",
+        "expiresAtMs",
+        "category",
+        "priority",
+        "content",
+        "latitude",
+        "longitude",
+        "locationAccuracyM",
+        "protocolVersion",
+        "isLocalOrigin",
+        "immutableDigest",
+        "receivedFromPeerId",
+        "receivedSessionId",
+        "receivedAtMs",
+        "locationCapturedAtMs",
+        "affectedPeople",
+        "senderPublicKey",
+        "signature",
+        "signatureVerified"
+      ],
+      "copy_state_columns": [
+        "messageId",
+        "hopsRemaining",
+        "replicationRemaining",
+        "deliveryState",
+        "cancelled",
+        "updatedAtMs",
+        "responderAckBy",
+        "responderAckNote",
+        "responderAckAtMs",
+        "gatewayId"
+      ]
+    },
+    "realme_prefs": {
+      "has_device_id": true,
+      "has_device_sign_pub_b64": true,
+      "has_device_sign_priv_b64": false,
+      "device_sign_hw_keystore": "true",
+      "senderKeyFingerprint": "e4cb5106a1c284bf"
+    },
+    "itel_prefs": {
+      "has_device_id": true,
+      "has_device_sign_pub_b64": true,
+      "has_device_sign_priv_b64": false,
+      "device_sign_hw_keystore": "true",
+      "senderKeyFingerprint": "5cfddae38d581d12"
+    }
+  },
+  "postBleSignedTransfer": {
+    "realme": {
+      "user_version": 5,
+      "counts": {
+        "emergency_messages": 26,
+        "copy_state": 26,
+        "peer_delivery": 23,
+        "relay_events": 54
+      },
+      "emergency_messages_columns": [
+        "messageId",
+        "originDeviceId",
+        "createdAtMs",
+        "expiresAtMs",
+        "category",
+        "priority",
+        "content",
+        "latitude",
+        "longitude",
+        "locationAccuracyM",
+        "protocolVersion",
+        "isLocalOrigin",
+        "immutableDigest",
+        "receivedFromPeerId",
+        "receivedSessionId",
+        "receivedAtMs",
+        "locationCapturedAtMs",
+        "affectedPeople",
+        "senderPublicKey",
+        "signature",
+        "signatureVerified"
+      ],
+      "copy_state_columns": [
+        "messageId",
+        "hopsRemaining",
+        "replicationRemaining",
+        "deliveryState",
+        "cancelled",
+        "updatedAtMs",
+        "responderAckBy",
+        "responderAckNote",
+        "responderAckAtMs",
+        "gatewayId"
+      ],
+      "tracked_message": {
+        "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+        "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "createdAtMs": 1795276983672,
+        "expiresAtMs": 1795536183672,
+        "category": "MEDICAL",
+        "priority": 2,
+        "content": "Injured person needs urgent medical aid \u2014 Children / elderly",
+        "latitude": null,
+        "longitude": null,
+        "locationAccuracyM": null,
+        "protocolVersion": 1,
+        "isLocalOrigin": 1,
+        "immutableDigest": "bbfb0f0768e5c1378a55360ef985767f998e02cb20c950cb6c76eeccff7f0255",
+        "receivedFromPeerId": null,
+        "receivedSessionId": null,
+        "receivedAtMs": null,
+        "locationCapturedAtMs": null,
+        "affectedPeople": null,
+        "signatureVerified": 1,
+        "senderKeyFingerprint": "e4cb5106a1c284bf",
+        "signaturePresent": true
+      },
+      "tracked_copy_state": {
+        "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+        "hopsRemaining": 8,
+        "replicationRemaining": 8,
+        "deliveryState": "RECEIVED_BY_PEER",
+        "cancelled": 0,
+        "updatedAtMs": 1795277351541,
+        "responderAckBy": null,
+        "responderAckNote": null,
+        "responderAckAtMs": null,
+        "gatewayId": null
+      },
+      "tracked_peer_delivery": [
+        {
+          "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "state": "STORED_BY_PEER",
+          "attempts": 1,
+          "lastSessionId": "b3368412298b",
+          "lastError": null,
+          "updatedAtMs": 1795277351541
+        }
+      ],
+      "tracked_relay_events": [
+        {
+          "eventType": "MESSAGE_PERSISTED",
+          "peerId": null,
+          "sessionId": null,
+          "detail": "Created, signed (ECDSA P-256), and saved on this device",
+          "createdAtMs": 1795276983672
+        },
+        {
+          "eventType": "QUEUED_FOR_FORWARDING",
+          "peerId": null,
+          "sessionId": null,
+          "detail": "hops=8, copies=16",
+          "createdAtMs": 1795276983672
+        },
+        {
+          "eventType": "INVENTORY_EXCHANGED",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "b3368412298b",
+          "detail": "Peer 37f85c7a advertised 4 live report(s)",
+          "createdAtMs": 1795277351038
+        },
+        {
+          "eventType": "FORWARDING_STARTED",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "b3368412298b",
+          "detail": "attempt=1 \u00b7 copyHops=7 \u00b7 copyCopies=8",
+          "createdAtMs": 1795277351053
+        },
+        {
+          "eventType": "PEER_STORED_COPY",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "b3368412298b",
+          "detail": "STORED \u00b7 keptCopies=8",
+          "createdAtMs": 1795277351541
+        }
+      ]
+    },
+    "itel": {
+      "user_version": 5,
+      "counts": {
+        "emergency_messages": 14,
+        "copy_state": 14,
+        "peer_delivery": 2,
+        "relay_events": 42
+      },
+      "emergency_messages_columns": [
+        "messageId",
+        "originDeviceId",
+        "createdAtMs",
+        "expiresAtMs",
+        "category",
+        "priority",
+        "content",
+        "latitude",
+        "longitude",
+        "locationAccuracyM",
+        "protocolVersion",
+        "isLocalOrigin",
+        "immutableDigest",
+        "receivedFromPeerId",
+        "receivedSessionId",
+        "receivedAtMs",
+        "locationCapturedAtMs",
+        "affectedPeople",
+        "senderPublicKey",
+        "signature",
+        "signatureVerified"
+      ],
+      "copy_state_columns": [
+        "messageId",
+        "hopsRemaining",
+        "replicationRemaining",
+        "deliveryState",
+        "cancelled",
+        "updatedAtMs",
+        "responderAckBy",
+        "responderAckNote",
+        "responderAckAtMs",
+        "gatewayId"
+      ],
+      "tracked_message": {
+        "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+        "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "createdAtMs": 1795276983672,
+        "expiresAtMs": 1795536183672,
+        "category": "MEDICAL",
+        "priority": 2,
+        "content": "Injured person needs urgent medical aid \u2014 Children / elderly",
+        "latitude": null,
+        "longitude": null,
+        "locationAccuracyM": null,
+        "protocolVersion": 1,
+        "isLocalOrigin": 0,
+        "immutableDigest": "bbfb0f0768e5c1378a55360ef985767f998e02cb20c950cb6c76eeccff7f0255",
+        "receivedFromPeerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "receivedSessionId": "b3368412298b",
+        "receivedAtMs": 1795277327678,
+        "locationCapturedAtMs": null,
+        "affectedPeople": null,
+        "signatureVerified": 1,
+        "senderKeyFingerprint": "e4cb5106a1c284bf",
+        "signaturePresent": true
+      },
+      "tracked_copy_state": {
+        "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+        "hopsRemaining": 7,
+        "replicationRemaining": 8,
+        "deliveryState": "SAVED_LOCALLY",
+        "cancelled": 0,
+        "updatedAtMs": 1795277327678,
+        "responderAckBy": null,
+        "responderAckNote": null,
+        "responderAckAtMs": null,
+        "gatewayId": null
+      },
+      "tracked_peer_delivery": [],
+      "tracked_relay_events": [
+        {
+          "eventType": "MESSAGE_RECEIVED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "b3368412298b",
+          "detail": "Received from peer 2c624cab",
+          "createdAtMs": 1795277327678
+        },
+        {
+          "eventType": "MESSAGE_PERSISTED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "b3368412298b",
+          "detail": "Committed locally before ACK",
+          "createdAtMs": 1795277327678
+        },
+        {
+          "eventType": "QUEUED_FOR_FORWARDING",
+          "peerId": null,
+          "sessionId": null,
+          "detail": "hops=7, copies=8",
+          "createdAtMs": 1795277327678
+        }
+      ]
+    }
+  },
+  "postItelForceStopRestart": {
+    "itel": {
+      "user_version": 5,
+      "counts": {
+        "emergency_messages": 14,
+        "copy_state": 14,
+        "peer_delivery": 2,
+        "relay_events": 42
+      },
+      "emergency_messages_columns": [
+        "messageId",
+        "originDeviceId",
+        "createdAtMs",
+        "expiresAtMs",
+        "category",
+        "priority",
+        "content",
+        "latitude",
+        "longitude",
+        "locationAccuracyM",
+        "protocolVersion",
+        "isLocalOrigin",
+        "immutableDigest",
+        "receivedFromPeerId",
+        "receivedSessionId",
+        "receivedAtMs",
+        "locationCapturedAtMs",
+        "affectedPeople",
+        "senderPublicKey",
+        "signature",
+        "signatureVerified"
+      ],
+      "copy_state_columns": [
+        "messageId",
+        "hopsRemaining",
+        "replicationRemaining",
+        "deliveryState",
+        "cancelled",
+        "updatedAtMs",
+        "responderAckBy",
+        "responderAckNote",
+        "responderAckAtMs",
+        "gatewayId"
+      ],
+      "tracked_message": {
+        "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+        "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "createdAtMs": 1795276983672,
+        "expiresAtMs": 1795536183672,
+        "category": "MEDICAL",
+        "priority": 2,
+        "content": "Injured person needs urgent medical aid \u2014 Children / elderly",
+        "latitude": null,
+        "longitude": null,
+        "locationAccuracyM": null,
+        "protocolVersion": 1,
+        "isLocalOrigin": 0,
+        "immutableDigest": "bbfb0f0768e5c1378a55360ef985767f998e02cb20c950cb6c76eeccff7f0255",
+        "receivedFromPeerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "receivedSessionId": "b3368412298b",
+        "receivedAtMs": 1795277327678,
+        "locationCapturedAtMs": null,
+        "affectedPeople": null,
+        "signatureVerified": 1,
+        "senderKeyFingerprint": "e4cb5106a1c284bf",
+        "signaturePresent": true
+      },
+      "tracked_copy_state": {
+        "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+        "hopsRemaining": 7,
+        "replicationRemaining": 8,
+        "deliveryState": "SAVED_LOCALLY",
+        "cancelled": 0,
+        "updatedAtMs": 1795277327678,
+        "responderAckBy": null,
+        "responderAckNote": null,
+        "responderAckAtMs": null,
+        "gatewayId": null
+      },
+      "tracked_peer_delivery": [],
+      "tracked_relay_events": [
+        {
+          "eventType": "MESSAGE_RECEIVED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "b3368412298b",
+          "detail": "Received from peer 2c624cab",
+          "createdAtMs": 1795277327678
+        },
+        {
+          "eventType": "MESSAGE_PERSISTED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "b3368412298b",
+          "detail": "Committed locally before ACK",
+          "createdAtMs": 1795277327678
+        },
+        {
+          "eventType": "QUEUED_FOR_FORWARDING",
+          "peerId": null,
+          "sessionId": null,
+          "detail": "hops=7, copies=8",
+          "createdAtMs": 1795277327678
+        }
+      ]
+    }
+  },
+  "postGatewaySyncAckAndBleReceiptReturn": {
+    "realme": {
+      "user_version": 5,
+      "counts": {
+        "emergency_messages": 26,
+        "copy_state": 26,
+        "peer_delivery": 23,
+        "relay_events": 65
+      },
+      "emergency_messages_columns": [
+        "messageId",
+        "originDeviceId",
+        "createdAtMs",
+        "expiresAtMs",
+        "category",
+        "priority",
+        "content",
+        "latitude",
+        "longitude",
+        "locationAccuracyM",
+        "protocolVersion",
+        "isLocalOrigin",
+        "immutableDigest",
+        "receivedFromPeerId",
+        "receivedSessionId",
+        "receivedAtMs",
+        "locationCapturedAtMs",
+        "affectedPeople",
+        "senderPublicKey",
+        "signature",
+        "signatureVerified"
+      ],
+      "copy_state_columns": [
+        "messageId",
+        "hopsRemaining",
+        "replicationRemaining",
+        "deliveryState",
+        "cancelled",
+        "updatedAtMs",
+        "responderAckBy",
+        "responderAckNote",
+        "responderAckAtMs",
+        "gatewayId"
+      ],
+      "tracked_message": {
+        "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+        "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "createdAtMs": 1795276983672,
+        "expiresAtMs": 1795536183672,
+        "category": "MEDICAL",
+        "priority": 2,
+        "content": "Injured person needs urgent medical aid \u2014 Children / elderly",
+        "latitude": null,
+        "longitude": null,
+        "locationAccuracyM": null,
+        "protocolVersion": 1,
+        "isLocalOrigin": 1,
+        "immutableDigest": "bbfb0f0768e5c1378a55360ef985767f998e02cb20c950cb6c76eeccff7f0255",
+        "receivedFromPeerId": null,
+        "receivedSessionId": null,
+        "receivedAtMs": null,
+        "locationCapturedAtMs": null,
+        "affectedPeople": null,
+        "signatureVerified": 1,
+        "senderKeyFingerprint": "e4cb5106a1c284bf",
+        "signaturePresent": true
+      },
+      "tracked_copy_state": {
+        "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+        "hopsRemaining": 8,
+        "replicationRemaining": 8,
+        "deliveryState": "ACKNOWLEDGED_BY_RESPONDER",
+        "cancelled": 0,
+        "updatedAtMs": 1795279336431,
+        "responderAckBy": "Rescue Unit 4",
+        "responderAckNote": "Confirmed during v0.5.0-rc USB-bridged acceptance",
+        "responderAckAtMs": 1795278504708,
+        "gatewayId": "336fd8ee-0fa4-4c3d-9273-b8e248d1a7cf"
+      },
+      "tracked_peer_delivery": [
+        {
+          "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "state": "STORED_BY_PEER",
+          "attempts": 1,
+          "lastSessionId": "b3368412298b",
+          "lastError": null,
+          "updatedAtMs": 1795277351541
+        }
+      ],
+      "tracked_relay_events": [
+        {
+          "eventType": "MESSAGE_PERSISTED",
+          "peerId": null,
+          "sessionId": null,
+          "detail": "Created, signed (ECDSA P-256), and saved on this device",
+          "createdAtMs": 1795276983672
+        },
+        {
+          "eventType": "QUEUED_FOR_FORWARDING",
+          "peerId": null,
+          "sessionId": null,
+          "detail": "hops=8, copies=16",
+          "createdAtMs": 1795276983672
+        },
+        {
+          "eventType": "INVENTORY_EXCHANGED",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "b3368412298b",
+          "detail": "Peer 37f85c7a advertised 4 live report(s)",
+          "createdAtMs": 1795277351038
+        },
+        {
+          "eventType": "FORWARDING_STARTED",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "b3368412298b",
+          "detail": "attempt=1 \u00b7 copyHops=7 \u00b7 copyCopies=8",
+          "createdAtMs": 1795277351053
+        },
+        {
+          "eventType": "PEER_STORED_COPY",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "b3368412298b",
+          "detail": "STORED \u00b7 keptCopies=8",
+          "createdAtMs": 1795277351541
+        },
+        {
+          "eventType": "INVENTORY_EXCHANGED",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "a7ddc2f85892",
+          "detail": "Peer 37f85c7a advertised 5 live report(s)",
+          "createdAtMs": 1795278284916
+        },
+        {
+          "eventType": "INVENTORY_EXCHANGED",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "2ecc58cb92c8",
+          "detail": "Peer 37f85c7a advertised 5 live report(s)",
+          "createdAtMs": 1795279336230
+        },
+        {
+          "eventType": "RECEIPT_PROPAGATED",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": null,
+          "detail": "Confirmed by responder Rescue Unit 4 (Confirmed during v0.5.0-rc USB-bridged acceptance) via peer 37f85c7a",
+          "createdAtMs": 1795279336431
+        }
+      ]
+    },
+    "itel": {
+      "user_version": 5,
+      "counts": {
+        "emergency_messages": 14,
+        "copy_state": 14,
+        "peer_delivery": 2,
+        "relay_events": 57
+      },
+      "emergency_messages_columns": [
+        "messageId",
+        "originDeviceId",
+        "createdAtMs",
+        "expiresAtMs",
+        "category",
+        "priority",
+        "content",
+        "latitude",
+        "longitude",
+        "locationAccuracyM",
+        "protocolVersion",
+        "isLocalOrigin",
+        "immutableDigest",
+        "receivedFromPeerId",
+        "receivedSessionId",
+        "receivedAtMs",
+        "locationCapturedAtMs",
+        "affectedPeople",
+        "senderPublicKey",
+        "signature",
+        "signatureVerified"
+      ],
+      "copy_state_columns": [
+        "messageId",
+        "hopsRemaining",
+        "replicationRemaining",
+        "deliveryState",
+        "cancelled",
+        "updatedAtMs",
+        "responderAckBy",
+        "responderAckNote",
+        "responderAckAtMs",
+        "gatewayId"
+      ],
+      "tracked_message": {
+        "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+        "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "createdAtMs": 1795276983672,
+        "expiresAtMs": 1795536183672,
+        "category": "MEDICAL",
+        "priority": 2,
+        "content": "Injured person needs urgent medical aid \u2014 Children / elderly",
+        "latitude": null,
+        "longitude": null,
+        "locationAccuracyM": null,
+        "protocolVersion": 1,
+        "isLocalOrigin": 0,
+        "immutableDigest": "bbfb0f0768e5c1378a55360ef985767f998e02cb20c950cb6c76eeccff7f0255",
+        "receivedFromPeerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "receivedSessionId": "b3368412298b",
+        "receivedAtMs": 1795277327678,
+        "locationCapturedAtMs": null,
+        "affectedPeople": null,
+        "signatureVerified": 1,
+        "senderKeyFingerprint": "e4cb5106a1c284bf",
+        "signaturePresent": true
+      },
+      "tracked_copy_state": {
+        "messageId": "55907b75-d75b-4ff4-acb1-4cd0f4fe9936",
+        "hopsRemaining": 7,
+        "replicationRemaining": 8,
+        "deliveryState": "ACKNOWLEDGED_BY_RESPONDER",
+        "cancelled": 0,
+        "updatedAtMs": 1795278486804,
+        "responderAckBy": "Rescue Unit 4",
+        "responderAckNote": "Confirmed during v0.5.0-rc USB-bridged acceptance",
+        "responderAckAtMs": 1795278504708,
+        "gatewayId": "336fd8ee-0fa4-4c3d-9273-b8e248d1a7cf"
+      },
+      "tracked_peer_delivery": [],
+      "tracked_relay_events": [
+        {
+          "eventType": "MESSAGE_RECEIVED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "b3368412298b",
+          "detail": "Received from peer 2c624cab",
+          "createdAtMs": 1795277327678
+        },
+        {
+          "eventType": "MESSAGE_PERSISTED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "b3368412298b",
+          "detail": "Committed locally before ACK",
+          "createdAtMs": 1795277327678
+        },
+        {
+          "eventType": "QUEUED_FOR_FORWARDING",
+          "peerId": null,
+          "sessionId": null,
+          "detail": "hops=7, copies=8",
+          "createdAtMs": 1795277327678
+        },
+        {
+          "eventType": "INVENTORY_EXCHANGED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "a7ddc2f85892",
+          "detail": "Peer 2c624cab advertised 5 live report(s)",
+          "createdAtMs": 1795278260960
+        },
+        {
+          "eventType": "GATEWAY_RECEIVED",
+          "peerId": "336fd8ee-0fa4-4c3d-9273-b8e248d1a7cf",
+          "sessionId": null,
+          "detail": "Gateway 336fd8ee returned STORED",
+          "createdAtMs": 1795278473702
+        },
+        {
+          "eventType": "RESPONDER_ACKNOWLEDGED",
+          "peerId": "336fd8ee-0fa4-4c3d-9273-b8e248d1a7cf",
+          "sessionId": null,
+          "detail": "Confirmed by responder Rescue Unit 4 (Confirmed during v0.5.0-rc USB-bridged acceptance) via gateway 336fd8ee",
+          "createdAtMs": 1795278486804
+        },
+        {
+          "eventType": "INVENTORY_EXCHANGED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "2ecc58cb92c8",
+          "detail": "Peer 2c624cab advertised 5 live report(s)",
+          "createdAtMs": 1795279312500
+        }
+      ]
+    }
+  }
+}

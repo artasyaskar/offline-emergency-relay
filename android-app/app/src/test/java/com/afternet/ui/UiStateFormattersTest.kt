@@ -123,8 +123,8 @@ class UiStateFormattersTest {
     @Test
     fun rssiProximityFormatsStrongMediumWeakAndNullCleanly() {
         assertEquals(null, formatRssiProximity(null))
-        assertEquals("Nearest · Strong (-58 dBm)", formatRssiProximity(-58))
-        assertEquals("Nearby · Medium (-74 dBm)", formatRssiProximity(-74))
+        assertEquals("Strong signal (-58 dBm)", formatRssiProximity(-58))
+        assertEquals("Moderate signal (-74 dBm)", formatRssiProximity(-74))
         assertEquals("Weak signal (-91 dBm)", formatRssiProximity(-91))
     }
 }

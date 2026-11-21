@@ -126,51 +126,57 @@ export function IncidentDetail({
 
       <p style={{ margin: 0, fontSize: "1rem", whiteSpace: "pre-wrap" }}>{incident.content}</p>
 
-      <div className="chain-box" aria-label="End-to-end delivery path">
+      <div className="chain-box" aria-label="Observed delivery path">
         <div className="meta-label" style={{ marginBottom: 8 }}>
-          End-to-End Offline Delivery Path
+          Observed Delivery Path (Recorded Endpoints Only)
         </div>
-        <div className="chain-steps">
-          <div className="chain-node">
-            <span className="chain-kicker">Origin Device</span>
-            <strong className="mono">{incident.originDeviceId.slice(0, 8)}…</strong>
-            <span className="chain-sub">
-              {incident.signatureVerified ? "ECDSA P-256" : "SHA-256 Digest"}
-            </span>
-          </div>
-          <span className="chain-arrow" aria-hidden="true">→</span>
-          <div className="chain-node">
-            <span className="chain-kicker">
-              {incident.submittedByDeviceId && incident.submittedByDeviceId !== incident.originDeviceId
-                ? "Carrier Peer"
-                : "Direct Sync"}
-            </span>
-            <strong className="mono">
-              {incident.submittedByDeviceId
-                ? `${incident.submittedByDeviceId.slice(0, 8)}…`
-                : `${incident.originDeviceId.slice(0, 8)}…`}
-            </strong>
-            <span className="chain-sub">
-              {incident.hopsRemaining < 8
-                ? `${8 - incident.hopsRemaining} BLE hop${8 - incident.hopsRemaining === 1 ? "" : "s"}`
-                : "LAN direct"}
-            </span>
-          </div>
-          <span className="chain-arrow" aria-hidden="true">→</span>
-          <div className="chain-node chain-node-active">
-            <span className="chain-kicker">Local Gateway</span>
-            <strong>Stored (SQLite)</strong>
-            <span className="chain-sub">{formatLatency(incident.createdAtMs, incident.receivedAtMs)}</span>
-          </div>
-          <span className="chain-arrow" aria-hidden="true">→</span>
-          <div className={`chain-node ${isResponderAcked ? "chain-node-done" : ""}`}>
-            <span className="chain-kicker">Responder</span>
-            <strong>{isResponderAcked ? incident.responderAckBy || "Confirmed" : "Pending review"}</strong>
-            <span className="chain-sub">
-              {isResponderAcked ? "ACKNOWLEDGED_BY_RESPONDER" : "RECEIVED_BY_GATEWAY"}
-            </span>
-          </div>
-        </div>
+        {(() => {
+          const isCarrierRelayed = Boolean(
+            incident.submittedByDeviceId && incident.submittedByDeviceId !== incident.originDeviceId
+          );
+          const estHops = Math.max(0, 8 - incident.hopsRemaining);
+          return (
+            <div className="chain-steps">
+              <div className="chain-node">
+                <span className="chain-kicker">
+                  {isCarrierRelayed ? "Origin Device" : "Origin & Direct Uploader"}
+                </span>
+                <strong className="mono">{incident.originDeviceId.slice(0, 8)}…</strong>
+                <span className="chain-sub">
+                  {incident.signatureVerified ? "ECDSA P-256 (TOFU)" : "SHA-256 Digest Only"}
+                </span>
+              </div>
+              {isCarrierRelayed && (
+                <>
+                  <span className="chain-arrow" aria-hidden="true">→</span>
+                  <div className="chain-node">
+                    <span className="chain-kicker">Last-Hop Carrier</span>
+                    <strong className="mono">{incident.submittedByDeviceId!.slice(0, 8)}…</strong>
+                    <span className="chain-sub">
+                      {estHops > 0
+                        ? `Est. ${estHops} BLE hop(s) · intermediates not stored`
+                        : "Uploaded from carrier device"}
+                    </span>
+                  </div>
+                </>
+              )}
+              <span className="chain-arrow" aria-hidden="true">→</span>
+              <div className="chain-node chain-node-active">
+                <span className="chain-kicker">Local Gateway</span>
+                <strong>Stored (SQLite)</strong>
+                <span className="chain-sub">{formatLatency(incident.createdAtMs, incident.receivedAtMs)}</span>
+              </div>
+              <span className="chain-arrow" aria-hidden="true">→</span>
+              <div className={`chain-node ${isResponderAcked ? "chain-node-done" : ""}`}>
+                <span className="chain-kicker">Responder</span>
+                <strong>{isResponderAcked ? incident.responderAckBy || "Confirmed" : "Pending review"}</strong>
+                <span className="chain-sub">
+                  {isResponderAcked ? "ACKNOWLEDGED_BY_RESPONDER" : "RECEIVED_BY_GATEWAY"}
+                </span>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       <CoordinatePanel location={incident.location} />

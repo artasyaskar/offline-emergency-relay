@@ -389,8 +389,16 @@ export function CitizenSosPortal({
           </div>
           <span className={`pill ${webCryptoAvailable ? "pill-success" : "pill-neutral"}`}>
             <span className="pill-dot" />
-            {webCryptoAvailable ? "WebCrypto ECDSA P-256 Ready" : "HTTP LAN Mode · SHA-256 Integrity"}
+            {webCryptoAvailable ? "WebCrypto ECDSA P-256 Ready" : "HTTP LAN Mode · Unsigned v1"}
           </span>
+        </div>
+
+        <div className="notice-banner">
+          <strong>Local Gateway Wi-Fi Portal (Not BLE Mesh):</strong> Submissions travel over local Wi-Fi HTTP
+          directly to this gateway laptop and do <strong>not</strong> relay over Bluetooth between phones. Over
+          cleartext <code>http://&lt;private-lan-ip&gt;:8765</code>, mobile browsers restrict WebCrypto signing
+          and GPS APIs, so LAN submissions automatically use the <strong>Unsigned Protocol v1 (SHA-256
+          integrity)</strong> fallback and accept manual coordinates.
         </div>
 
         <div>

@@ -98,6 +98,9 @@ class ReportRepository(
 
         /** The same messageId exists with different immutable fields. Nothing was written. */
         data class Conflict(val messageId: String) : PersistOutcome
+
+        /** TOFU pinning violation: originDeviceId has a prior verified key that mismatches or was stripped. */
+        data class KeyMismatch(val messageId: String) : PersistOutcome
     }
 
     /**
@@ -210,6 +213,10 @@ class ReportRepository(
                     PersistOutcome.Conflict(body.messageId)
                 }
             } else {
+                val pinnedKey = dao.getPinnedPublicKeyForOrigin(body.originDeviceId)?.trim()
+                if (pinnedKey != null && body.senderPublicKey?.trim() != pinnedKey) {
+                    return@withTransaction PersistOutcome.KeyMismatch(body.messageId)
+                }
                 dao.insertMessage(
                     EmergencyMessageEntity(
                         messageId = body.messageId,

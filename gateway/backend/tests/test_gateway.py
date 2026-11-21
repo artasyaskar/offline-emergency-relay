@@ -373,7 +373,24 @@ def test_cross_platform_golden_vectors_parity(tmp_path: Path) -> None:
 
     health = client.get("/api/v1/health").json()
     assert health["incidentCount"] == 1
-    assert health["relayedCount"] == 1
-    assert health["directCount"] == 0
+    assert health["relayedCount"] == 0
+    assert health["directCount"] == 1
     assert health["categoryCounts"] == {"MEDICAL": 1}
     assert isinstance(health["lanUrls"], list)
+
+    # TOFU key pinning on the gateway: same originDeviceId claiming unsigned or different key fails 422.
+    stripped = dict(msg, messageId=MSG_ID_2, content="Signature stripped downgrade")
+    del stripped["senderPublicKey"]
+    del stripped["signature"]
+    res_stripped = client.post("/api/v1/incidents", json=stripped)
+    assert res_stripped.status_code == 422
+    assert res_stripped.json()["detail"]["reason"] == "INVALID_SIGNATURE"
+
+    # Separate unsigned carrier-relayed submission updates relayedCount strictly when submittedBy != origin.
+    relayed = sample_payload(message_id=MSG_ID_2, category="RESCUE", priority=1, content="Carried relay report")
+    relayed["originDeviceId"] = "bbbbbbbb-0000-4000-8000-000000000002"
+    relayed["submittedByDeviceId"] = CARRIER_ID
+    assert client.post("/api/v1/incidents", json=relayed).status_code == 200
+    health2 = client.get("/api/v1/health").json()
+    assert health2["relayedCount"] == 1
+    assert health2["directCount"] == 1

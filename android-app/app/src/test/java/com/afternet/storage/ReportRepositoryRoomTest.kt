@@ -454,4 +454,61 @@ class ReportRepositoryRoomTest {
         assertEquals(gwId, updated.gatewayId)
         assertEquals(1, signedRepo.getRelayEvents(saved.messageId).count { it.eventType == RelayEventType.RESPONDER_ACKNOWLEDGED.name })
     }
+
+    @Test
+    fun tofuKeyPinningRejectsMismatchedOrStrippedKeyWhilePreservingLegacyUnsignedOrigins() = runTest {
+        val kp1 = MessageCrypto.generateKeyPair()
+        val kp2 = MessageCrypto.generateKeyPair()
+        val pub1 = MessageCrypto.encodePublicKey(kp1.public)
+        val pub2 = MessageCrypto.encodePublicKey(kp2.public)
+
+        val originSigned = "77777777-7777-4777-8777-777777777777"
+        val originLegacy = "88888888-8888-4888-8888-888888888888"
+
+        val baseFirst = EmergencyBody(
+            protocolVersion = AfternetProtocol.VERSION,
+            messageId = "10000000-0000-4000-8000-000000000001",
+            originDeviceId = originSigned,
+            createdAtMs = nowMs - 2_000L,
+            expiresAtMs = nowMs + AfternetProtocol.DEFAULT_TTL_MS,
+            category = "MEDICAL",
+            priority = 1,
+            content = "First authentic signed report pins origin key",
+            hopsRemaining = 8,
+            replicationRemaining = 16,
+        )
+        val firstSigned = baseFirst.copy(
+            senderPublicKey = pub1,
+            signature = MessageCrypto.signDigest(kp1.private, com.afternet.protocol.MessagePolicy.immutableDigest(baseFirst)),
+        )
+        assertTrue(repository.persistIncoming(firstSigned, peerDeviceId, "s1") is ReportRepository.PersistOutcome.Stored)
+
+        // Same origin claiming a different valid key -> TOFU KeyMismatch.
+        val impostorBase = baseFirst.copy(
+            messageId = "10000000-0000-4000-8000-000000000002",
+            content = "Impostor signed with different key",
+        )
+        val impostorSigned = impostorBase.copy(
+            senderPublicKey = pub2,
+            signature = MessageCrypto.signDigest(kp2.private, com.afternet.protocol.MessagePolicy.immutableDigest(impostorBase)),
+        )
+        assertTrue(repository.persistIncoming(impostorSigned, peerDeviceId, "s2") is ReportRepository.PersistOutcome.KeyMismatch)
+        assertNull(repository.getReport(impostorSigned.messageId))
+
+        // Signature-stripping downgrade for known signing origin -> TOFU KeyMismatch.
+        val stripped = baseFirst.copy(
+            messageId = "10000000-0000-4000-8000-000000000003",
+            content = "Stripped signature attempt",
+        )
+        assertTrue(repository.persistIncoming(stripped, peerDeviceId, "s3") is ReportRepository.PersistOutcome.KeyMismatch)
+        assertNull(repository.getReport(stripped.messageId))
+
+        // Separate unsigned v1 legacy origin (with no prior verified key) continues to work cleanly.
+        val legacyMsg = baseFirst.copy(
+            messageId = "10000000-0000-4000-8000-000000000004",
+            originDeviceId = originLegacy,
+            content = "Legacy v1 unsigned report accepted",
+        )
+        assertTrue(repository.persistIncoming(legacyMsg, peerDeviceId, "s4") is ReportRepository.PersistOutcome.Stored)
+    }
 }
