@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Turnkey pre-flight, data-preserving APK installer, and sanitized evidence collector for
 AFTERNET Phase 1-7 Physical Two-Phone-to-Laptop Offline Gateway Acceptance Testing.
@@ -131,7 +131,7 @@ foreach ($line in $rawAdbLines) {
             Sdk          = $sdkInt
         }
     } elseif ($line -match '^(\S+)\s+(unauthorized|offline)\b') {
-        Write-Host ("WARNING: ADB device detected in state '{0}' — unlock phone and accept USB debugging RSA prompt." -f $matches[2]) -ForegroundColor Yellow
+        Write-Host ("WARNING: ADB device detected in state '{0}' - unlock phone and accept USB debugging RSA prompt." -f $matches[2]) -ForegroundColor Yellow
     }
 }
 

@@ -1,0 +1,70 @@
+{
+  "beforeResponderAck": {
+    "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+    "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+    "submittedByDeviceId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+    "createdAtMs": 1795250670540,
+    "expiresAtMs": 1795337070540,
+    "receivedAtMs": 1795251375482,
+    "category": "MEDICAL",
+    "priority": 1,
+    "content": "SYNTHETIC DEMO - Physical BLE to Gateway acceptance test - two injured near Canal Bridge",
+    "location": null,
+    "affectedPeople": null,
+    "protocolVersion": 1,
+    "hopsRemaining": 7,
+    "immutableDigest": "807cbef844f6f45101b571785bc5c70b696ae76d4f2fadc5479b6e3798a1450f",
+    "deliveryState": "RECEIVED_BY_GATEWAY",
+    "responderAckBy": null,
+    "responderAckNote": null,
+    "responderAckAtMs": null,
+    "relayEvents": [
+      {
+        "id": 1,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "GATEWAY_RECEIVED",
+        "actor": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+        "detail": "Validated and stored at local gateway (submitted by 37f85c7a); awaiting responder review",
+        "createdAtMs": 1795251375482
+      }
+    ]
+  },
+  "afterResponderAck": {
+    "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+    "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+    "submittedByDeviceId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+    "createdAtMs": 1795250670540,
+    "expiresAtMs": 1795337070540,
+    "receivedAtMs": 1795251375482,
+    "category": "MEDICAL",
+    "priority": 1,
+    "content": "SYNTHETIC DEMO - Physical BLE to Gateway acceptance test - two injured near Canal Bridge",
+    "location": null,
+    "affectedPeople": null,
+    "protocolVersion": 1,
+    "hopsRemaining": 7,
+    "immutableDigest": "807cbef844f6f45101b571785bc5c70b696ae76d4f2fadc5479b6e3798a1450f",
+    "deliveryState": "ACKNOWLEDGED_BY_RESPONDER",
+    "responderAckBy": "Local Station Operator (Synthetic Test)",
+    "responderAckNote": "[SYNTHETIC DEMO] Verified after physical Realme->Itel->Gateway transfer",
+    "responderAckAtMs": 1795251406396,
+    "relayEvents": [
+      {
+        "id": 1,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "GATEWAY_RECEIVED",
+        "actor": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+        "detail": "Validated and stored at local gateway (submitted by 37f85c7a); awaiting responder review",
+        "createdAtMs": 1795251375482
+      },
+      {
+        "id": 2,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "RESPONDER_ACKNOWLEDGED",
+        "actor": "Local Station Operator (Synthetic Test)",
+        "detail": "Acknowledged by responder Local Station Operator (Synthetic Test): [SYNTHETIC DEMO] Verified after physical Realme->Itel->Gateway transfer",
+        "createdAtMs": 1795251406396
+      }
+    ]
+  }
+}

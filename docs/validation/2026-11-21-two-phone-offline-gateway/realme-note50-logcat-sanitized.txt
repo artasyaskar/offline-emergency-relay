@@ -1,0 +1,109 @@
+11-21 13:40:52.908 D/WindowManager( 1101): setFocusedApp mFocusedApp = ActivityRecord{47fcd9d u0 com.afternet/.ui.MainActivity t1898 d0}displayId = 0Callers = com.android.server.wm.ActivityTaskManagerService.setLastResumedActivityUncheckLocked:5162 com.android.server.wm.ActivityTaskSupervisor.updateTopResumedActivityIfNeeded:2367 com.android.server.wm.TaskDisplayArea.positionChildTaskAt:425 com.android.server.wm.TaskDisplayArea.positionChildAt:368 com.android.server.wm.Task.moveToFront:4975 com.android.server.wm.Task.moveToFront:4949 
+11-21 13:40:52.912 I/ActivityTaskManager( 1101): START u0 {flg=0x10000000 cmp=com.afternet/.ui.MainActivity} with LAUNCH_MULTIPLE from uid 2000 pid 6714 (BAL_ALLOW_PERMISSION) result code=START_DELIVERED_TO_TOP
+11-21 13:43:51.540 I/ActivityTaskManager( 1101): START u0 {flg=0x10000000 cmp=com.afternet/.ui.MainActivity} with LAUNCH_MULTIPLE from uid 2000 pid 7473 (BAL_ALLOW_PERMISSION) result code=START_DELIVERED_TO_TOP
+11-21 13:44:20.988 D/WindowManager( 1101): setFocusedApp mFocusedApp = ActivityRecord{47fcd9d u0 com.afternet/.ui.MainActivity t1898 d0}displayId = 0Callers = com.android.server.wm.ActivityTaskManagerService.setLastResumedActivityUncheckLocked:5162 com.android.server.wm.ActivityTaskSupervisor.updateTopResumedActivityIfNeeded:2367 com.android.server.wm.TaskDisplayArea.positionChildTaskAt:425 com.android.server.wm.TaskDisplayArea.positionChildAt:368 com.android.server.wm.WindowOrganizerController.sanitizeAndApplyHierarchyOp:1895 com.android.server.wm.WindowOrganizerController.applyHierarchyOp:1173 
+11-21 13:45:06.354 W/AfternetBle( 3111): No scan results for 300 s: restarting the BLE scan
+11-21 13:47:26.331 I/ActivityTaskManager( 1101): START u0 {flg=0x10000000 cmp=com.afternet/.ui.MainActivity} with LAUNCH_MULTIPLE from uid 2000 pid 8885 (BAL_ALLOW_PERMISSION) result code=START_DELIVERED_TO_TOP
+11-21 13:47:39.054 D/BluetoothGattServer(31719): onServerConnectionState() - status=0 serverIf=6 connected=true device=<BLE_MAC_REDACTED>
+11-21 13:47:39.054 D/BluetoothGattServer( 3111): onServerConnectionState() - status=0 serverIf=7 connected=true device=<BLE_MAC_REDACTED>
+11-21 13:47:39.054 I/AfternetBle( 3111): GATT server peer in:<BLE_MAC_REDACTED>: connected reason=0 SUCCESS
+11-21 13:47:39.550 D/BluetoothGattServer(31719): onConnectionUpdated() - Device=<BLE_MAC_REDACTED> interval=6 latency=0 timeout=500 status=0
+11-21 13:47:39.550 D/BluetoothGattServer( 3111): onConnectionUpdated() - Device=<BLE_MAC_REDACTED> interval=6 latency=0 timeout=500 status=0
+11-21 13:47:39.945 D/BluetoothGattServer(31719): onMtuChanged() - device=<BLE_MAC_REDACTED>, mtu=517
+11-21 13:47:39.945 D/BluetoothGattServer( 3111): onMtuChanged() - device=<BLE_MAC_REDACTED>, mtu=517
+11-21 13:47:39.945 I/AfternetBle( 3111): GATT server in:<BLE_MAC_REDACTED>: MTU changed to 517
+11-21 13:47:39.973 I/AfternetBle( 3111): CCC write from in:<BLE_MAC_REDACTED> on a1f70e03-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:<BLE_MAC_REDACTED>
+11-21 13:47:39.996 I/AfternetBle( 3111): CCC write from in:<BLE_MAC_REDACTED> on a1f70e04-7a0b-4c6e-9b00-000000000001 enables=true disables=false link=in:<BLE_MAC_REDACTED>
+11-21 13:47:39.996 I/AfternetBle( 3111): Peer in:<BLE_MAC_REDACTED> subscribed to CONTROL notifications
+11-21 13:47:39.997 I/AfternetBle( 3111): Sending HELLO on in:<BLE_MAC_REDACTED>
+11-21 13:47:39.999 I/AfternetBle( 3111): Queued 2 frame(s) for HELLO on in:<BLE_MAC_REDACTED>: envelope=322B negotiatedMtu=517 frameMtu=247
+11-21 13:47:40.001 I/AfternetBle( 3111): Frame 1/2 HELLO on in:<BLE_MAC_REDACTED>: bytes=244 started=true
+11-21 13:47:40.003 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:47:40.004 I/AfternetBle( 3111): Frame 2/2 HELLO on in:<BLE_MAC_REDACTED>: bytes=90 started=true
+11-21 13:47:40.004 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:47:40.005 I/AfternetBle( 3111): HELLO send on in:<BLE_MAC_REDACTED> finished ok=true
+11-21 13:47:40.041 D/BluetoothGattServer(31719): onConnectionUpdated() - Device=<BLE_MAC_REDACTED> interval=36 latency=0 timeout=500 status=0
+11-21 13:47:40.041 D/BluetoothGattServer( 3111): onConnectionUpdated() - Device=<BLE_MAC_REDACTED> interval=36 latency=0 timeout=500 status=0
+11-21 13:47:40.184 I/AfternetBle( 3111): Received HELLO (290 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:47:40.188 I/AfternetBle( 3111): Link ESTABLISHED: in:<BLE_MAC_REDACTED>, protocol v1, peer 37f85c7a, session=78b2de99c10b, heartbeat=true
+11-21 13:47:40.197 I/AfternetBle( 3111): Queued 1 frame(s) for INVENTORY on in:<BLE_MAC_REDACTED>: envelope=206B negotiatedMtu=517 frameMtu=247
+11-21 13:47:40.199 I/AfternetBle( 3111): Frame 1/1 INVENTORY on in:<BLE_MAC_REDACTED>: bytes=212 started=true
+11-21 13:47:40.199 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:47:40.200 I/AfternetRouting( 3111): INVENTORY chunk 1/1 (1 IDs) to 37f85c7a ok=true
+11-21 13:47:40.365 I/AfternetBle( 3111): Received INVENTORY (66 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:47:40.391 I/AfternetBle( 3111): Queued 2 frame(s) for MESSAGE on in:<BLE_MAC_REDACTED>: envelope=411B negotiatedMtu=517 frameMtu=247
+11-21 13:47:40.393 I/AfternetBle( 3111): Frame 1/2 MESSAGE on in:<BLE_MAC_REDACTED>: bytes=244 started=true
+11-21 13:47:40.394 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:47:40.395 I/AfternetBle( 3111): Frame 2/2 MESSAGE on in:<BLE_MAC_REDACTED>: bytes=179 started=true
+11-21 13:47:40.396 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:47:40.398 I/AfternetRouting( 3111): SENT 15daaa06-2d82-4c55-a1e0-f3d16b00d3ac to 37f85c7a session=78b2de99c10b attempt=1; awaiting ACK
+11-21 13:47:40.459 I/AfternetBle( 3111): Received INVENTORY (82 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:47:40.546 I/AfternetBle( 3111): Received ACK_NACK (83 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:47:40.558 I/AfternetRouting( 3111): STORED_BY_PEER 15daaa06-2d82-4c55-a1e0-f3d16b00d3ac by 37f85c7a (STORED) session=78b2de99c10b
+11-21 13:48:11.513 I/AfternetBle( 3111): Heartbeat PING on in:<BLE_MAC_REDACTED> nonce=b1e10f6bb607fa23
+11-21 13:48:11.514 I/AfternetBle( 3111): Queued 1 frame(s) for PING on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:48:11.516 I/AfternetBle( 3111): Frame 1/1 PING on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:48:11.516 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:48:11.595 I/AfternetBle( 3111): Received PONG (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:48:11.596 I/AfternetBle( 3111): Heartbeat PONG from in:<BLE_MAC_REDACTED> rtt=83 ms
+11-21 13:48:45.524 I/AfternetBle( 3111): Received PING (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:48:45.525 I/AfternetBle( 3111): Queued 1 frame(s) for PONG on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:48:45.527 I/AfternetBle( 3111): Frame 1/1 PONG on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:48:45.529 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:49:16.566 I/AfternetBle( 3111): Heartbeat PING on in:<BLE_MAC_REDACTED> nonce=685da1acf615c038
+11-21 13:49:16.567 I/AfternetBle( 3111): Queued 1 frame(s) for PING on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:49:16.569 I/AfternetBle( 3111): Frame 1/1 PING on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:49:16.569 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:49:17.068 I/AfternetBle( 3111): Received PONG (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:49:17.070 I/AfternetBle( 3111): Heartbeat PONG from in:<BLE_MAC_REDACTED> rtt=503 ms
+11-21 13:49:50.592 I/AfternetBle( 3111): Received PING (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:49:50.593 I/AfternetBle( 3111): Queued 1 frame(s) for PONG on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:49:50.595 I/AfternetBle( 3111): Frame 1/1 PONG on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:49:50.598 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:50:06.610 W/AfternetBle( 3111): No scan results for 300 s: restarting the BLE scan
+11-21 13:50:21.635 I/AfternetBle( 3111): Heartbeat PING on in:<BLE_MAC_REDACTED> nonce=143214657045abf6
+11-21 13:50:21.635 I/AfternetBle( 3111): Queued 1 frame(s) for PING on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:50:21.637 I/AfternetBle( 3111): Frame 1/1 PING on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:50:21.638 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:50:21.777 I/AfternetBle( 3111): Received PONG (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:50:21.779 I/AfternetBle( 3111): Heartbeat PONG from in:<BLE_MAC_REDACTED> rtt=143 ms
+11-21 13:50:55.660 I/AfternetBle( 3111): Received PING (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:50:55.662 I/AfternetBle( 3111): Queued 1 frame(s) for PONG on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:50:55.664 I/AfternetBle( 3111): Frame 1/1 PONG on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:50:55.665 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:51:26.691 I/AfternetBle( 3111): Heartbeat PING on in:<BLE_MAC_REDACTED> nonce=39847a0e85a70760
+11-21 13:51:26.691 I/AfternetBle( 3111): Queued 1 frame(s) for PING on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:51:26.693 I/AfternetBle( 3111): Frame 1/1 PING on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:51:26.693 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:51:26.800 I/AfternetBle( 3111): Received PONG (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:51:26.802 I/AfternetBle( 3111): Heartbeat PONG from in:<BLE_MAC_REDACTED> rtt=110 ms
+11-21 13:52:00.774 I/AfternetBle( 3111): Received PING (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:52:00.775 I/AfternetBle( 3111): Queued 1 frame(s) for PONG on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:52:00.777 I/AfternetBle( 3111): Frame 1/1 PONG on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:52:00.778 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:52:31.745 I/AfternetBle( 3111): Heartbeat PING on in:<BLE_MAC_REDACTED> nonce=e083219bc27ca72e
+11-21 13:52:31.746 I/AfternetBle( 3111): Queued 1 frame(s) for PING on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:52:31.748 I/AfternetBle( 3111): Frame 1/1 PING on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:52:31.748 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:52:31.824 I/AfternetBle( 3111): Received PONG (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:52:31.826 I/AfternetBle( 3111): Heartbeat PONG from in:<BLE_MAC_REDACTED> rtt=80 ms
+11-21 13:53:05.798 I/AfternetBle( 3111): Received PING (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:53:05.799 I/AfternetBle( 3111): Queued 1 frame(s) for PONG on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:53:05.801 I/AfternetBle( 3111): Frame 1/1 PONG on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:53:05.803 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:53:36.794 I/AfternetBle( 3111): Heartbeat PING on in:<BLE_MAC_REDACTED> nonce=8ce3136c4cd30866
+11-21 13:53:36.795 I/AfternetBle( 3111): Queued 1 frame(s) for PING on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:53:36.797 I/AfternetBle( 3111): Frame 1/1 PING on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:53:36.797 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:53:36.892 I/AfternetBle( 3111): Received PONG (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:53:36.893 I/AfternetBle( 3111): Heartbeat PONG from in:<BLE_MAC_REDACTED> rtt=99 ms
+11-21 13:54:10.820 I/AfternetBle( 3111): Received PING (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:54:10.822 I/AfternetBle( 3111): Queued 1 frame(s) for PONG on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:54:10.823 I/AfternetBle( 3111): Frame 1/1 PONG on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:54:10.825 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:54:41.847 I/AfternetBle( 3111): Heartbeat PING on in:<BLE_MAC_REDACTED> nonce=20f51c2250393b88
+11-21 13:54:41.847 I/AfternetBle( 3111): Queued 1 frame(s) for PING on in:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:54:41.849 I/AfternetBle( 3111): Frame 1/1 PING on in:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:54:41.850 I/AfternetBle( 3111): Notification callback in:<BLE_MAC_REDACTED> status=0
+11-21 13:54:41.914 I/AfternetBle( 3111): Received PONG (42 bytes) on in:<BLE_MAC_REDACTED>
+11-21 13:54:41.916 I/AfternetBle( 3111): Heartbeat PONG from in:<BLE_MAC_REDACTED> rtt=69 ms

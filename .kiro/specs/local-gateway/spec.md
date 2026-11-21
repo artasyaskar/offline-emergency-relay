@@ -1,7 +1,7 @@
 # Feature Specification: Local Emergency Gateway & Dashboard (Milestone 5)
 
 **Domain:** `.kiro/specs/local-gateway/`  
-**Status:** `AUTOMATED_TESTED` (FastAPI/SQLite backend, offline React/TypeScript dashboard, Android local-LAN sync client, and automated acceptance tests verified; physical phone-to-laptop LAN test pending)
+**Status:** `PHYSICALLY_VALIDATED` *(USB ADB TCP bridge `adb reverse tcp:8765`, `2026-11-21`)* & `AUTOMATED_TESTED` (live Itel A50C `LocalGatewayClient` upload to FastAPI/SQLite + responder `403`/`200` + restart persistence verified on hardware; standalone wireless offline Wi-Fi/hotspot upload still pending off shared campus `eduroam`)
 
 ## Architecture Constraints
 
@@ -17,7 +17,7 @@
 
 | ID | Task | Status |
 |---|---|---|
-| GW-1 | FastAPI + SQLite ingestion & validation service with local LAN contract (`gateway/backend/`, 6/6 `pytest` passing, live private-LAN bind + firewall diagnostics in `run_gateway.ps1`) | `AUTOMATED_TESTED` |
-| GW-2 | Android local-LAN gateway sync client (`LocalGatewayClient.kt` + `NearbyScreen.kt`, 3/3 Robolectric loopback tests passing) | `AUTOMATED_TESTED` |
-| GW-3 | React + TypeScript responder incident monitoring dashboard with offline coordinate fallback (`gateway/dashboard/`, `tsc -b && vite build` clean) | `IMPLEMENTED` |
-| GW-4 | End-to-end automated verification (physical phone-to-laptop Wi-Fi/hotspot validation pending) | `AUTOMATED_TESTED` |
+| GW-1 | FastAPI + SQLite ingestion & validation service with local LAN contract (`gateway/backend/`, 6/6 `pytest` passing, live private-LAN bind + firewall diagnostics in `run_gateway.ps1`) | `AUTOMATED_TESTED` / `PHYSICALLY_VALIDATED` |
+| GW-2 | Android local-LAN gateway sync client (`LocalGatewayClient.kt` + `NearbyScreen.kt`, 3/3 Robolectric loopback tests passing + live Itel A50C hardware upload verified via `adb reverse tcp:8765`) | `PHYSICALLY_VALIDATED` *(USB ADB bridge; wireless hotspot pending)* |
+| GW-3 | React + TypeScript responder incident monitoring dashboard with offline coordinate fallback (`gateway/dashboard/`, `tsc -b && vite build` clean, static `/` verified HTTP 200) | `IMPLEMENTED` *(browser capture pending)* |
+| GW-4 | End-to-end automated & two-phone physical verification (`docs/validation/2026-11-21-two-phone-offline-gateway/`; isolated wireless Wi-Fi/hotspot LAN upload pending) | `PHYSICALLY_VALIDATED` *(USB bridge)* / `AUTOMATED_TESTED` |

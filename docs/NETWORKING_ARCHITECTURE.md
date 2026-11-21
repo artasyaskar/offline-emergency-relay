@@ -29,9 +29,9 @@ Layer 0  Platform              Android BLE APIs, iOS CoreBluetooth, OS backgroun
 
 | Transport | Role | Platform | Status |
 |---|---|---|---|
-| Native BLE GATT | Primary. Cross-platform. | Android (Kotlin), iOS (Swift, planned) | Android: direct pair-level physically validated (`docs/validation/`); multi-hop routing `AUTOMATED_TESTED` via 3-node **SOFTWARE SIMULATION**. iOS: design only. |
+| Native BLE GATT | Primary. Cross-platform. | Android (Kotlin), iOS (Swift, planned) | Android: `v0.3.0-beta` two-phone BLE + Room v4 + 5-min watchdog trigger physically validated (`docs/validation/2026-11-21-two-phone-offline-gateway/`); 3-phone multi-hop routing `AUTOMATED_TESTED` via **SOFTWARE SIMULATION**. iOS: design only. |
 | Google Nearby Connections | Optional on Android when Google Play services are present. High throughput. | Android only | Not implemented in the new app. The old PoC is kept at `android-poc/` for reference. It is not part of the cross-platform path. |
-| Local Wi-Fi/LAN | Opt-in local gateway sync for phones and a laptop gateway on the same internet-independent Wi-Fi/hotspot. | Android (`LocalGatewayClient`), Laptop (`gateway/backend/` FastAPI + SQLite) | `AUTOMATED_TESTED` (`5/5` FastAPI + `3/3` Android loopback tests); physical phone-to-laptop LAN test pending. Public cleartext HTTP URLs are rejected. |
+| Local Wi-Fi/LAN | Opt-in local gateway sync for phones and a laptop gateway on the same internet-independent Wi-Fi/hotspot. | Android (`LocalGatewayClient`), Laptop (`gateway/backend/` FastAPI + SQLite) | `AUTOMATED_TESTED` (`6/6` FastAPI + `3/3` Android loopback) & `PHYSICALLY_VALIDATED` via USB ADB TCP bridge (`adb reverse tcp:8765`) on `2026-11-21`; standalone wireless Wi-Fi/hotspot LAN upload pending off shared `eduroam`. Public cleartext HTTP URLs are rejected. |
 | Wi-Fi Direct, Wi-Fi Aware | Future. Hardware and manufacturer support vary. | Android | Not implemented. Not planned for version 1. |
 
 **Rules:**
@@ -69,12 +69,12 @@ Three statuses are tracked separately. A feature is not promoted from one to the
 
 | Claim | Designed for compatibility | Implemented | Physically validated |
 |---|---|---|---|
-| Android to Android over native BLE GATT (direct) | Yes | Yes (code compiles, APK builds, JVM/Room/UI tests) | **Pair-level only:** realme Note 50 ↔ itel A50C/A669L, realme Note 50 ↔ SEGO Note 70, realme Note 50 ↔ Samsung Galaxy A21s (`docs/validation/`). Latest `OutgoingConnectionPolicy` and scanner watchdog mitigations pending physical re-validation. |
+| Android to Android over native BLE GATT (direct) | Yes | Yes (code compiles, APK builds, JVM/Room/UI tests) | **Pair-level validated (`v0.3.0-beta` on `2026-11-21` + `v0.1.0-alpha` pairs):** realme Note 50 ↔ itel A50C/A669L, realme Note 50 ↔ SEGO Note 70, realme Note 50 ↔ Samsung Galaxy A21s (`docs/validation/`). |
 | Android to iPhone over native BLE GATT | Yes | No | No |
 | iPhone to iPhone over native BLE GATT | Yes | No | No |
 | Store-carry-forward across three or more phones | Yes | Yes (production routing engine + paginated INVENTORY/INVENTORY_REQUEST + binary spray-and-wait + Room v4 `relay_events`, verified by 20-scenario 3-node **SOFTWARE SIMULATION**) | **No** (physical 3-phone test pending) |
 | Background relay | Partly (design only) | No (foreground-only today) | No |
-| Local Wi-Fi/LAN (phone to laptop gateway) | Yes (opt-in local LAN) | Yes (`LocalGatewayClient`, FastAPI/SQLite `gateway/backend/`, offline React dashboard `gateway/dashboard/`, `8` automated tests passing) | **No** (physical phone-to-laptop LAN test pending) |
+| Local Wi-Fi/LAN (phone to laptop gateway) | Yes (opt-in local LAN) | Yes (`LocalGatewayClient`, FastAPI/SQLite `gateway/backend/`, offline React dashboard `gateway/dashboard/`, `9` gateway automated tests passing) | **USB ADB TCP bridge (`2026-11-21`):** live Itel `LocalGatewayClient` upload to FastAPI/SQLite + responder `403`/`200` validated (`docs/validation/2026-11-21-two-phone-offline-gateway/`); standalone offline Wi-Fi/hotspot LAN upload pending. |
 
 No row claims universal compatibility. Compatibility depends on each pair of devices, their Bluetooth hardware, OS version and permission state.
 

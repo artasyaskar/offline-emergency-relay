@@ -1,0 +1,91 @@
+11-21 13:47:02.527 I/ActivityTaskManager(  969): START u0 {flg=0x10000000 cmp=com.afternet/.ui.MainActivity} with LAUNCH_MULTIPLE from uid 2000 pid 26868 (BAL_ALLOW_PERMISSION) result code=START_DELIVERED_TO_TOP
+11-21 13:50:43.442 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-54
+11-21 13:50:45.762 I/com.afternet(23666): Background young concurrent mark compact GC freed 6736KB AllocSpace bytes, 0(0B) LOS objects, 48% free, 7091KB/13MB, paused 73us,7.775ms total 36.074ms
+11-21 13:50:54.481 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-54
+11-21 13:51:02.389 I/com.afternet(23666): Background young concurrent mark compact GC freed 6708KB AllocSpace bytes, 0(0B) LOS objects, 48% free, 7103KB/13MB, paused 86us,8.377ms total 36.376ms
+11-21 13:51:02.598 I/AfternetBle(23666): Notification from peer on out:<BLE_MAC_REDACTED>: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=80
+11-21 13:51:02.599 I/AfternetBle(23666): Received PING (42 bytes) on out:<BLE_MAC_REDACTED>
+11-21 13:51:02.602 I/AfternetBle(23666): Queued 1 frame(s) for PONG on out:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:51:02.606 I/AfternetBle(23666): Frame 1/1 PONG on out:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:51:02.688 I/AfternetBle(23666): GATT client out:<BLE_MAC_REDACTED>: write callback ok on a1f70e04-7a0b-4c6e-9b00-000000000001
+11-21 13:51:04.572 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-61
+11-21 13:51:19.115 I/com.afternet(23666): Background young concurrent mark compact GC freed 6708KB AllocSpace bytes, 0(0B) LOS objects, 48% free, 7115KB/13MB, paused 92us,7.895ms total 35.908ms
+11-21 13:51:20.619 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-54
+11-21 13:51:35.742 I/com.afternet(23666): Background young concurrent mark compact GC freed 6676KB AllocSpace bytes, 0(0B) LOS objects, 48% free, 7127KB/13MB, paused 83us,7.697ms total 35.006ms
+11-21 13:51:36.533 I/AfternetBle(23666): Heartbeat PING on out:<BLE_MAC_REDACTED> nonce=25773bc6c237432a
+11-21 13:51:36.534 I/AfternetBle(23666): Queued 1 frame(s) for PING on out:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:51:36.537 I/AfternetBle(23666): Frame 1/1 PING on out:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:51:36.662 I/AfternetBle(23666): Notification from peer on out:<BLE_MAC_REDACTED>: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=80
+11-21 13:51:36.663 I/AfternetBle(23666): Received PONG (42 bytes) on out:<BLE_MAC_REDACTED>
+11-21 13:51:36.665 I/AfternetBle(23666): Heartbeat PONG from out:<BLE_MAC_REDACTED> rtt=132 ms
+11-21 13:51:36.707 I/AfternetBle(23666): GATT client out:<BLE_MAC_REDACTED>: write callback ok on a1f70e04-7a0b-4c6e-9b00-000000000001
+11-21 13:51:36.711 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-60
+11-21 13:51:52.119 I/com.afternet(23666): Background young concurrent mark compact GC freed 6672KB AllocSpace bytes, 0(0B) LOS objects, 48% free, 7143KB/13MB, paused 86us,7.569ms total 34.113ms
+11-21 13:51:52.776 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-60
+11-21 13:52:01.443 D/BtGatt.ScanManager(26715): getAggressiveClient dumpclient caller: com.afternet scanModeApp: 0 scanModeUsed: 0 priority: 2
+11-21 13:52:01.443 D/BtGatt.ScanManager(26715): getAggressiveClient dumpclient caller: com.afternet scanModeApp: 0 scanModeUsed: 0 priority: 2
+11-21 13:52:01.825 D/BtGatt.ScanManager(26715): getAggressiveClient dumpclient caller: com.afternet scanModeApp: 0 scanModeUsed: 0 priority: 2
+11-21 13:52:01.828 D/BtGatt.ScanManager(26715): Start gattClientScanNative with old scanMode 3 new scanMode 0 ( in MS: 1400 / 140, in scan unit: 2240 / 224 ) caller: com.afternet [ScanClient scanModeApp 0 scanModeUsed 0 [appScanStats com.afternet]]
+11-21 13:52:04.830 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-63
+11-21 13:52:07.621 I/AfternetBle(23666): Notification from peer on out:<BLE_MAC_REDACTED>: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=80
+11-21 13:52:07.623 I/AfternetBle(23666): Received PING (42 bytes) on out:<BLE_MAC_REDACTED>
+11-21 13:52:07.626 I/AfternetBle(23666): Queued 1 frame(s) for PONG on out:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:52:07.629 I/AfternetBle(23666): Frame 1/1 PONG on out:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:52:07.711 I/AfternetBle(23666): GATT client out:<BLE_MAC_REDACTED>: write callback ok on a1f70e04-7a0b-4c6e-9b00-000000000001
+11-21 13:52:08.680 I/com.afternet(23666): Background young concurrent mark compact GC freed 6644KB AllocSpace bytes, 0(0B) LOS objects, 48% free, 7155KB/13MB, paused 89us,7.903ms total 35.462ms
+11-21 13:52:22.905 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-54
+11-21 13:52:25.225 I/com.afternet(23666): Background young concurrent mark compact GC freed 6644KB AllocSpace bytes, 0(0B) LOS objects, 48% free, 7167KB/13MB, paused 86us,8.149ms total 36.192ms
+11-21 13:52:41.595 I/AfternetBle(23666): Heartbeat PING on out:<BLE_MAC_REDACTED> nonce=41805a824d75abdc
+11-21 13:52:41.596 I/AfternetBle(23666): Queued 1 frame(s) for PING on out:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:52:41.599 I/AfternetBle(23666): Frame 1/1 PING on out:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:52:41.685 I/AfternetBle(23666): Notification from peer on out:<BLE_MAC_REDACTED>: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=80
+11-21 13:52:41.686 I/AfternetBle(23666): Received PONG (42 bytes) on out:<BLE_MAC_REDACTED>
+11-21 13:52:41.688 I/AfternetBle(23666): Heartbeat PONG from out:<BLE_MAC_REDACTED> rtt=93 ms
+11-21 13:52:41.731 I/AfternetBle(23666): GATT client out:<BLE_MAC_REDACTED>: write callback ok on a1f70e04-7a0b-4c6e-9b00-000000000001
+11-21 13:52:41.740 I/com.afternet(23666): Background young concurrent mark compact GC freed 6640KB AllocSpace bytes, 0(0B) LOS objects, 47% free, 7183KB/13MB, paused 101us,7.269ms total 34.533ms
+11-21 13:52:43.988 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-54
+11-21 13:52:58.181 I/com.afternet(23666): Background young concurrent mark compact GC freed 6608KB AllocSpace bytes, 0(0B) LOS objects, 47% free, 7199KB/13MB, paused 94us,7.876ms total 35.871ms
+11-21 13:53:09.105 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-50
+11-21 13:53:12.689 I/AfternetBle(23666): Notification from peer on out:<BLE_MAC_REDACTED>: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=80
+11-21 13:53:12.690 I/AfternetBle(23666): Received PING (42 bytes) on out:<BLE_MAC_REDACTED>
+11-21 13:53:12.693 I/AfternetBle(23666): Queued 1 frame(s) for PONG on out:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:53:12.697 I/AfternetBle(23666): Frame 1/1 PONG on out:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:53:12.779 I/AfternetBle(23666): GATT client out:<BLE_MAC_REDACTED>: write callback ok on a1f70e04-7a0b-4c6e-9b00-000000000001
+11-21 13:53:14.656 I/com.afternet(23666): Background young concurrent mark compact GC freed 6616KB AllocSpace bytes, 0(0B) LOS objects, 47% free, 7207KB/13MB, paused 85us,7.975ms total 34.950ms
+11-21 13:53:30.183 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-50
+11-21 13:53:31.034 I/com.afternet(23666): Background young concurrent mark compact GC freed 6576KB AllocSpace bytes, 0(0B) LOS objects, 47% free, 7223KB/13MB, paused 83us,7.894ms total 34.719ms
+11-21 13:53:46.634 I/AfternetBle(23666): Heartbeat PING on out:<BLE_MAC_REDACTED> nonce=4861c8e54ff2c62b
+11-21 13:53:46.636 I/AfternetBle(23666): Queued 1 frame(s) for PING on out:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:53:46.639 I/AfternetBle(23666): Frame 1/1 PING on out:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:53:46.708 I/AfternetBle(23666): Notification from peer on out:<BLE_MAC_REDACTED>: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=80
+11-21 13:53:46.709 I/AfternetBle(23666): Received PONG (42 bytes) on out:<BLE_MAC_REDACTED>
+11-21 13:53:46.711 I/AfternetBle(23666): Heartbeat PONG from out:<BLE_MAC_REDACTED> rtt=76 ms
+11-21 13:53:46.798 I/AfternetBle(23666): GATT client out:<BLE_MAC_REDACTED>: write callback ok on a1f70e04-7a0b-4c6e-9b00-000000000001
+11-21 13:53:47.264 I/com.afternet(23666): Background young concurrent mark compact GC freed 6576KB AllocSpace bytes, 0(0B) LOS objects, 47% free, 7239KB/13MB, paused 69us,7.634ms total 34.741ms
+11-21 13:53:48.299 I/AfternetBle(23666): AFTERNET advertisement seen: <BLE_MAC_REDACTED> rssi=-57
+11-21 13:54:03.558 I/com.afternet(23666): Background young concurrent mark compact GC freed 6552KB AllocSpace bytes, 0(0B) LOS objects, 47% free, 7247KB/13MB, paused 83us,8.477ms total 35.553ms
+11-21 13:54:17.712 I/AfternetBle(23666): Notification from peer on out:<BLE_MAC_REDACTED>: characteristic=a1f70e04-7a0b-4c6e-9b00-000000000001 bytes=80
+11-21 13:54:17.714 I/AfternetBle(23666): Received PING (42 bytes) on out:<BLE_MAC_REDACTED>
+11-21 13:54:17.716 I/AfternetBle(23666): Queued 1 frame(s) for PONG on out:<BLE_MAC_REDACTED>: envelope=74B negotiatedMtu=517 frameMtu=247
+11-21 13:54:17.719 I/AfternetBle(23666): Frame 1/1 PONG on out:<BLE_MAC_REDACTED>: bytes=80 started=true
+11-21 13:54:17.801 I/AfternetBle(23666): GATT client out:<BLE_MAC_REDACTED>: write callback ok on a1f70e04-7a0b-4c6e-9b00-000000000001
+11-21 13:54:19.871 I/com.afternet(23666): Background young concurrent mark compact GC freed 6548KB AllocSpace bytes, 0(0B) LOS objects, 47% free, 7259KB/13MB, paused 95us,8.699ms total 37.538ms
+--- Gateway sync phase ---
+11-21 13:55:08.156 I/WindowManager(  969): Input focus has changed to Window{2210d94 u0 com.afternet/com.afternet.ui.MainActivity}, [type=1]-[Surface(name=*Title#595)/@0xe7f3523, shown=false, alpha=0.0, windowType=1] from 31c22c1 com.transsion.itel.launcher/com.android.quickstep.src.com.android.launcher3.uioverrides.QuickstepLauncher mDisplayId 0 updateInputWindows true
+11-21 13:55:08.157 D/UnisocDisplayJamMonitorImpl(  969): Switch focus to Window{2210d94 u0 com.afternet/com.afternet.ui.MainActivity}, [type=1]-[Surface(name=*Title#595)/@0xe7f3523, shown=false, alpha=0.0, windowType=1] on APP(ActivityRecord{d62809 u0 com.afternet/.ui.MainActivity t10 d0}) from null, newWindowHandle = 2210d94 com.afternet/com.afternet.ui.MainActivity, frame=[0,0,0,0], touchableRegion=SkRegion(), scaleFactor=0.0, transform=null, windowToken=null, displayId=0, isClone=false, packageName=com.afternet, ownerPid=28484, touchableRegionSurfaceControl=java.lang.ref.WeakReference@4ef184c, replaceTouchableRegionWithCrop=false, changed=true mGlobalScale=1.0 mCompatScale=1.0 mInvGlobalScale=1.0
+11-21 13:55:08.158 I/WindowManager(  969): Relayout Window{2210d94 u0 com.afternet/com.afternet.ui.MainActivity}, [type=1]-[Surface(name=*Title#595)/@0xe7f3523, shown=false, alpha=0.0, windowType=1]: oldVis=4 newVis=0 focusMayChange = true requestedWidth = 540 requestedHeight = 1208 outFrames = ClientWindowFrames{frame=[0,0][540,1208] display=[0,0][540,1208] parentFrame=[0,0][0,0]} outSurfaceControl = Surface(name=com.afternet/com.afternet.ui.MainActivity#595)/@0x9fcb095
+11-21 13:55:09.075 D/CoreBackPreview(  969): Window{e253227 u0 Splash Screen com.afternet}, [type=3]-[Surface(name=*Title#588)/@0x6dc2579, shown=false, alpha=0.0, windowType=3]: Setting back callback null
+11-21 13:55:09.110 D/PerformanceDatabaseControl(  969): querymem pkgName = com.afternet
+11-21 13:55:09.111 D/PerformanceDatabaseControl(  969): querycount pkgName = com.afternet
+11-21 13:55:09.112 D/PerformanceDatabaseControl(  969): updateDatabase pkgName = com.afternet
+11-21 13:55:09.265 W/PackageConfigPersister(  969): App-specific configuration not found for packageName: com.afternet and userId: 0
+11-21 13:55:16.005 D/ParticularFeatureManager(  969): enforcePermission, com.afternet do getFeature
+11-21 13:55:33.061 W/PackageConfigPersister(  969): App-specific configuration not found for packageName: com.afternet and userId: 0
+11-21 13:55:33.066 W/PackageConfigPersister(  969): App-specific configuration not found for packageName: com.afternet and userId: 0
+11-21 13:55:33.901 D/CoreBackPreview(  969): Window{2210d94 u0 com.afternet/com.afternet.ui.MainActivity}, [type=1]-[Surface(name=*Title#595)/@0xe7f3523, shown=false, alpha=0.0, windowType=1]: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9e4be81, mPriority=0, mIsAnimationCallback=false}
+11-21 13:55:39.143 D/CoreBackPreview(  969): Window{2210d94 u0 com.afternet/com.afternet.ui.MainActivity}, [type=1]-[Surface(name=*Title#595)/@0xe7f3523, shown=false, alpha=0.0, windowType=1]: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@54dfd62, mPriority=0, mIsAnimationCallback=false}
+11-21 13:56:12.635 I/com.afternet(28484): Background young concurrent mark compact GC freed 4292KB AllocSpace bytes, 22(952KB) LOS objects, 41% free, 7503KB/12MB, paused 307us,8.360ms total 64.227ms
+11-21 13:56:12.981 I/ImeTracker(28484): com.afternet:733ba192: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+11-21 13:56:12.981 I/ImeTracker(28484): com.afternet:733ba192: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+11-21 13:56:12.985 I/GoogleInputMethodService( 2603): GoogleInputMethodService.onStartInput():1552 onStartInput(EditorInfo{EditorInfo{packageName=com.afternet, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+11-21 13:56:12.988 W/PackageConfigPersister(  969): App-specific configuration not found for packageName: com.afternet and userId: 0

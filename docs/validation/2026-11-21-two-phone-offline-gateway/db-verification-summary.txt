@@ -1,0 +1,368 @@
+{
+  "preUpgradeVersion2": {
+    "realme": {
+      "user_version": 2,
+      "emergency_messages": 21,
+      "copy_state": 21,
+      "peer_delivery": 20
+    },
+    "itel": {
+      "user_version": 2,
+      "emergency_messages": 8,
+      "copy_state": 8,
+      "peer_delivery": 0
+    }
+  },
+  "postMigrationVersion4": {
+    "realme": {
+      "user_version": 4,
+      "tables": [
+        "android_metadata",
+        "emergency_messages",
+        "copy_state",
+        "room_master_table",
+        "peer_delivery",
+        "relay_events",
+        "sqlite_sequence"
+      ],
+      "counts": {
+        "emergency_messages": 21,
+        "copy_state": 21,
+        "peer_delivery": 20,
+        "relay_events": 0
+      }
+    },
+    "itel": {
+      "user_version": 4,
+      "tables": [
+        "android_metadata",
+        "emergency_messages",
+        "copy_state",
+        "room_master_table",
+        "peer_delivery",
+        "relay_events",
+        "sqlite_sequence"
+      ],
+      "counts": {
+        "emergency_messages": 8,
+        "copy_state": 8,
+        "peer_delivery": 0,
+        "relay_events": 0
+      }
+    }
+  },
+  "postBleTransfer": {
+    "realme": {
+      "user_version": 4,
+      "counts": {
+        "emergency_messages": 22,
+        "copy_state": 22,
+        "peer_delivery": 21,
+        "relay_events": 26
+      },
+      "msg": {
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "createdAtMs": 1795250670540,
+        "expiresAtMs": 1795337070540,
+        "category": "MEDICAL",
+        "priority": 1,
+        "content": "SYNTHETIC DEMO - Physical BLE to Gateway acceptance test - two injured near Canal Bridge",
+        "affectedPeople": null,
+        "isLocalOrigin": 1,
+        "receivedFromPeerId": null,
+        "receivedSessionId": null,
+        "receivedAtMs": null,
+        "immutableDigest": "807cbef844f6f45101b571785bc5c70b696ae76d4f2fadc5479b6e3798a1450f"
+      },
+      "copy_state": {
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "hopsRemaining": 8,
+        "replicationRemaining": 8,
+        "deliveryState": "RECEIVED_BY_PEER",
+        "cancelled": 0,
+        "updatedAtMs": 1795250860550
+      },
+      "peer_delivery": [
+        {
+          "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "state": "STORED_BY_PEER",
+          "attempts": 1,
+          "lastSessionId": "78b2de99c10b",
+          "lastError": null,
+          "updatedAtMs": 1795250860550
+        }
+      ],
+      "relay_events": [
+        {
+          "id": 22,
+          "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+          "eventType": "MESSAGE_PERSISTED",
+          "peerId": null,
+          "sessionId": null,
+          "detail": "Created and saved on this device",
+          "createdAtMs": 1795250670540
+        },
+        {
+          "id": 23,
+          "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+          "eventType": "QUEUED_FOR_FORWARDING",
+          "peerId": null,
+          "sessionId": null,
+          "detail": "hops=8, copies=16",
+          "createdAtMs": 1795250670540
+        },
+        {
+          "id": 24,
+          "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+          "eventType": "INVENTORY_EXCHANGED",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "78b2de99c10b",
+          "detail": "Peer 37f85c7a advertised 0 live report(s)",
+          "createdAtMs": 1795250860376
+        },
+        {
+          "id": 25,
+          "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+          "eventType": "FORWARDING_STARTED",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "78b2de99c10b",
+          "detail": "attempt=1 \u00b7 copyHops=7 \u00b7 copyCopies=8",
+          "createdAtMs": 1795250860387
+        },
+        {
+          "id": 26,
+          "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+          "eventType": "PEER_STORED_COPY",
+          "peerId": "37f85c7a-2202-4107-a156-ba15d20b8c21",
+          "sessionId": "78b2de99c10b",
+          "detail": "STORED \u00b7 keptCopies=8",
+          "createdAtMs": 1795250860550
+        }
+      ]
+    },
+    "itel": {
+      "user_version": 4,
+      "counts": {
+        "emergency_messages": 9,
+        "copy_state": 9,
+        "peer_delivery": 0,
+        "relay_events": 12
+      },
+      "msg": {
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "createdAtMs": 1795250670540,
+        "expiresAtMs": 1795337070540,
+        "category": "MEDICAL",
+        "priority": 1,
+        "content": "SYNTHETIC DEMO - Physical BLE to Gateway acceptance test - two injured near Canal Bridge",
+        "affectedPeople": null,
+        "isLocalOrigin": 0,
+        "receivedFromPeerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "receivedSessionId": "78b2de99c10b",
+        "receivedAtMs": 1795250836317,
+        "immutableDigest": "807cbef844f6f45101b571785bc5c70b696ae76d4f2fadc5479b6e3798a1450f"
+      },
+      "copy_state": {
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "hopsRemaining": 7,
+        "replicationRemaining": 8,
+        "deliveryState": "SAVED_LOCALLY",
+        "cancelled": 0,
+        "updatedAtMs": 1795250836317
+      },
+      "peer_delivery": [],
+      "relay_events": [
+        {
+          "id": 9,
+          "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+          "eventType": "MESSAGE_RECEIVED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "78b2de99c10b",
+          "detail": "Received from peer 2c624cab",
+          "createdAtMs": 1795250836317
+        },
+        {
+          "id": 10,
+          "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+          "eventType": "MESSAGE_PERSISTED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "78b2de99c10b",
+          "detail": "Committed locally before ACK",
+          "createdAtMs": 1795250836317
+        },
+        {
+          "id": 11,
+          "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+          "eventType": "QUEUED_FOR_FORWARDING",
+          "peerId": null,
+          "sessionId": null,
+          "detail": "hops=7, copies=8",
+          "createdAtMs": 1795250836317
+        },
+        {
+          "id": 12,
+          "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+          "eventType": "INVENTORY_EXCHANGED",
+          "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+          "sessionId": "78b2de99c10b",
+          "detail": "Peer 2c624cab advertised 1 live report(s)",
+          "createdAtMs": 1795250836360
+        }
+      ]
+    }
+  },
+  "postItelForceStopRetention": {
+    "user_version": 4,
+    "counts": {
+      "emergency_messages": 9,
+      "copy_state": 9,
+      "peer_delivery": 0,
+      "relay_events": 12
+    },
+    "msg": {
+      "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+      "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+      "createdAtMs": 1795250670540,
+      "expiresAtMs": 1795337070540,
+      "category": "MEDICAL",
+      "priority": 1,
+      "content": "SYNTHETIC DEMO - Physical BLE to Gateway acceptance test - two injured near Canal Bridge",
+      "affectedPeople": null,
+      "isLocalOrigin": 0,
+      "receivedFromPeerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+      "receivedSessionId": "78b2de99c10b",
+      "receivedAtMs": 1795250836317,
+      "immutableDigest": "807cbef844f6f45101b571785bc5c70b696ae76d4f2fadc5479b6e3798a1450f"
+    },
+    "copy_state": {
+      "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+      "hopsRemaining": 7,
+      "replicationRemaining": 8,
+      "deliveryState": "SAVED_LOCALLY",
+      "cancelled": 0,
+      "updatedAtMs": 1795250836317
+    },
+    "peer_delivery": [],
+    "relay_events": [
+      {
+        "id": 9,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "MESSAGE_RECEIVED",
+        "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "sessionId": "78b2de99c10b",
+        "detail": "Received from peer 2c624cab",
+        "createdAtMs": 1795250836317
+      },
+      {
+        "id": 10,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "MESSAGE_PERSISTED",
+        "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "sessionId": "78b2de99c10b",
+        "detail": "Committed locally before ACK",
+        "createdAtMs": 1795250836317
+      },
+      {
+        "id": 11,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "QUEUED_FOR_FORWARDING",
+        "peerId": null,
+        "sessionId": null,
+        "detail": "hops=7, copies=8",
+        "createdAtMs": 1795250836317
+      },
+      {
+        "id": 12,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "INVENTORY_EXCHANGED",
+        "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "sessionId": "78b2de99c10b",
+        "detail": "Peer 2c624cab advertised 1 live report(s)",
+        "createdAtMs": 1795250836360
+      }
+    ]
+  },
+  "postGatewaySyncItel": {
+    "user_version": 4,
+    "counts": {
+      "emergency_messages": 9,
+      "copy_state": 9,
+      "peer_delivery": 0,
+      "relay_events": 13
+    },
+    "msg": {
+      "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+      "originDeviceId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+      "createdAtMs": 1795250670540,
+      "expiresAtMs": 1795337070540,
+      "category": "MEDICAL",
+      "priority": 1,
+      "content": "SYNTHETIC DEMO - Physical BLE to Gateway acceptance test - two injured near Canal Bridge",
+      "affectedPeople": null,
+      "isLocalOrigin": 0,
+      "receivedFromPeerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+      "receivedSessionId": "78b2de99c10b",
+      "receivedAtMs": 1795250836317,
+      "immutableDigest": "807cbef844f6f45101b571785bc5c70b696ae76d4f2fadc5479b6e3798a1450f"
+    },
+    "copy_state": {
+      "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+      "hopsRemaining": 7,
+      "replicationRemaining": 8,
+      "deliveryState": "RECEIVED_BY_GATEWAY",
+      "cancelled": 0,
+      "updatedAtMs": 1795251351471
+    },
+    "peer_delivery": [],
+    "relay_events": [
+      {
+        "id": 9,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "MESSAGE_RECEIVED",
+        "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "sessionId": "78b2de99c10b",
+        "detail": "Received from peer 2c624cab",
+        "createdAtMs": 1795250836317
+      },
+      {
+        "id": 10,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "MESSAGE_PERSISTED",
+        "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "sessionId": "78b2de99c10b",
+        "detail": "Committed locally before ACK",
+        "createdAtMs": 1795250836317
+      },
+      {
+        "id": 11,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "QUEUED_FOR_FORWARDING",
+        "peerId": null,
+        "sessionId": null,
+        "detail": "hops=7, copies=8",
+        "createdAtMs": 1795250836317
+      },
+      {
+        "id": 12,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "INVENTORY_EXCHANGED",
+        "peerId": "2c624cab-c38e-4ea3-98e2-a4906fb0f718",
+        "sessionId": "78b2de99c10b",
+        "detail": "Peer 2c624cab advertised 1 live report(s)",
+        "createdAtMs": 1795250836360
+      },
+      {
+        "id": 13,
+        "messageId": "15daaa06-2d82-4c55-a1e0-f3d16b00d3ac",
+        "eventType": "GATEWAY_RECEIVED",
+        "peerId": "364a0cf1-4bcf-49a5-8f66-110de7dcb4f5",
+        "sessionId": null,
+        "detail": "Gateway 364a0cf1 returned STORED",
+        "createdAtMs": 1795251351471
+      }
+    ]
+  }
+}

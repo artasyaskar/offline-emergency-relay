@@ -1,4 +1,4 @@
-﻿# Launches the AFTERNET Local Emergency Gateway on the local LAN (no internet required).
+# Launches the AFTERNET Local Emergency Gateway on the local LAN (no internet required).
 # Usage:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File gateway\backend\run_gateway.ps1
 #   powershell -NoProfile -ExecutionPolicy Bypass -File gateway\backend\run_gateway.ps1 -PromptResponderToken
@@ -45,7 +45,7 @@ $tokenConfigured = -not [string]::IsNullOrWhiteSpace($env:AFTERNET_RESPONDER_TOK
 Write-Host ""
 Write-Host "=== AFTERNET Local Emergency Gateway ===" -ForegroundColor Cyan
 Write-Host "Bind address:            http://${BindHost}:$Port"
-Write-Host "Dashboard (this laptop): http://127.0.0.1:$Port  (laptop loopback only — never use 127.0.0.1 on a phone)" -ForegroundColor Green
+Write-Host "Dashboard (this laptop): http://127.0.0.1:$Port  (laptop loopback only - never use 127.0.0.1 on a phone)" -ForegroundColor Green
 Write-Host "Offline dashboard build: $(if (Test-Path $distIndex) { 'Present (served at /)' } else { 'Missing (run npm run build in gateway\dashboard)' })"
 Write-Host "Responder auth token:    $(if ($tokenConfigured) { 'Configured (X-Responder-Token required)' } else { 'Not set (open local station mode)' })"
 Write-Host ""

@@ -27,5 +27,6 @@ All records below are pair-level or single-device historical physical evidence. 
 | 2026-11-14 | `2026-11-14-reliability-hardening-acceptance/` | Heartbeat PING/PONG stale detection (client), commit rollback without ACK, lost-ACK retry, mid-transfer disconnect recovery, conflicting duplicate NACK, BT off/on auto-restart. |
 | 2026-11-16 | `2026-11-16-realme-note50-sego-note70-interop/` | Both GATT role configurations, small & 900-byte durable transfers, Room persistence, `ACK STORED`, force-stop restart + `DUPLICATE_STORED`. |
 | 2026-11-16 | `2026-11-16-realme-note50-samsung-a21s-interop/` | Both GATT role configurations, small & 900-byte durable transfers, Room persistence, `ACK STORED`, restart + `DUPLICATE_STORED`; rotating-address churn observed. |
+| 2026-11-21 | `2026-11-21-two-phone-offline-gateway/` | `v0.3.0-beta` (`app-debug.apk`): in-place Room `v2 -> v4` migration preserving 21 Realme + 8 Itel rows, spontaneous Itel BT-off recovery, BLE `HELLO` v1 + `INVENTORY` + `MESSAGE` + `ACK STORED` (`8+8=16` spray conservation), Itel force-stop retention, physical `LocalGatewayClient` upload to FastAPI/SQLite via USB ADB TCP bridge (`adb reverse tcp:8765`, radios off), idempotency, responder `403`/`200` auth, and gateway restart persistence. |
 
 Privacy audit of tracked images: [SCREENSHOT_REVIEW.md](SCREENSHOT_REVIEW.md).
