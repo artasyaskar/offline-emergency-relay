@@ -2,8 +2,11 @@ import type {
   CitizenGatewayAck,
   CitizenReceipt,
   CitizenSosPayload,
+  GatewayAdvisory,
   GatewayHealth,
   Incident,
+  IncidentCluster,
+  SyncImportResult,
 } from "./types";
 
 const BASE = "";
@@ -76,6 +79,8 @@ export function subscribeToGatewayEvents(
   es.addEventListener("connected", () => onStatusChange(true));
   es.addEventListener("incident_received", () => onUpdate());
   es.addEventListener("incident_acknowledged", () => onUpdate());
+  es.addEventListener("advisory_published", () => onUpdate());
+  es.addEventListener("sync_bundle_imported", () => onUpdate());
   es.onerror = () => onStatusChange(false);
   return () => {
     es.close();
@@ -122,4 +127,56 @@ export function fetchReceipts(messageIds?: string[]): Promise<CitizenReceipt[]> 
       ? `?messageIds=${encodeURIComponent(messageIds.join(","))}`
       : "";
   return requestJson<CitizenReceipt[]>(`/api/v1/receipts${qs}`);
+}
+
+export function fetchClusters(radiusM = 250): Promise<IncidentCluster[]> {
+  return requestJson<IncidentCluster[]>(`/api/v1/clusters?radiusM=${encodeURIComponent(String(radiusM))}`);
+}
+
+export function fetchAdvisories(): Promise<GatewayAdvisory[]> {
+  return requestJson<GatewayAdvisory[]>("/api/v1/advisories");
+}
+
+export function publishAdvisory(
+  payload: { severity: "INFO" | "WARNING" | "CRITICAL"; title: string; body: string; issuedBy: string; ttlHours?: number },
+  responderToken?: string
+): Promise<GatewayAdvisory> {
+  const headers: Record<string, string> = {};
+  if (responderToken && responderToken.trim()) {
+    headers["X-Responder-Token"] = responderToken.trim();
+  }
+  return requestJson<GatewayAdvisory>("/api/v1/advisories", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  });
+}
+
+export function submitRelayPacket(packet: string): Promise<CitizenGatewayAck> {
+  return requestJson<CitizenGatewayAck>("/api/v1/relay-packet", {
+    method: "POST",
+    body: JSON.stringify({ packet }),
+  });
+}
+
+export function fetchReceiptPacket(messageId: string): Promise<{ packet: string; messageId: string }> {
+  return requestJson<{ packet: string; messageId: string }>(
+    `/api/v1/incidents/${encodeURIComponent(messageId)}/receipt-packet`
+  );
+}
+
+export function exportSyncBundleUrl(): string {
+  return `${BASE}/api/v1/sync/bundle`;
+}
+
+export function importSyncBundle(bundleJson: unknown, responderToken?: string): Promise<SyncImportResult> {
+  const headers: Record<string, string> = {};
+  if (responderToken && responderToken.trim()) {
+    headers["X-Responder-Token"] = responderToken.trim();
+  }
+  return requestJson<SyncImportResult>("/api/v1/sync/bundle", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(bundleJson),
+  });
 }

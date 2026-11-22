@@ -1,15 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   exportIncidentsUrl,
+  exportSyncBundleUrl,
+  fetchAdvisories,
+  fetchClusters,
   fetchHealth,
   fetchIncidentDetail,
   fetchIncidents,
+  importSyncBundle,
+  publishAdvisory,
+  submitRelayPacket,
   subscribeToGatewayEvents,
 } from "./api";
 import { CitizenSosPortal } from "./components/CitizenSosPortal";
 import { IncidentDetail } from "./components/IncidentDetail";
+import { QrCodeSvg } from "./components/QrCodeSvg";
 import { TacticalMapPanel } from "./components/TacticalMapPanel";
-import type { GatewayHealth, Incident } from "./types";
+import type { GatewayAdvisory, GatewayHealth, Incident, IncidentCluster } from "./types";
 
 const CATEGORIES = ["ALL", "MEDICAL", "FIRE", "RESCUE", "FLOOD", "VIOLENCE", "INFRASTRUCTURE", "OTHER"];
 
@@ -61,12 +68,14 @@ export function App() {
   });
   const [health, setHealth] = useState<GatewayHealth | null>(null);
   const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [clusters, setClusters] = useState<IncidentCluster[]>([]);
+  const [advisories, setAdvisories] = useState<GatewayAdvisory[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<Incident | null>(null);
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [stateFilter, setStateFilter] = useState("ALL");
   const [priorityFilter, setPriorityFilter] = useState(0);
-  const [sortOrder, setSortOrder] = useState("urgency");
+  const [sortOrder, setSortOrder] = useState("triage");
   const [searchQuery, setSearchQuery] = useState("");
   const [loadingList, setLoadingList] = useState(true);
   const [loadingDetail, setLoadingDetail] = useState(false);
@@ -77,6 +86,14 @@ export function App() {
   const [operatorName, setOperatorName] = useState("");
   const [operatorToken, setOperatorToken] = useState("");
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+  const [qrPortalUrl, setQrPortalUrl] = useState<string | null>(null);
+  const [opsTab, setOpsTab] = useState<"packet" | "sync" | "advisory" | null>(null);
+  const [relayInput, setRelayInput] = useState("");
+  const [opsFeedback, setOpsFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [opsBusy, setOpsBusy] = useState(false);
+  const [advSeverity, setAdvSeverity] = useState<"INFO" | "WARNING" | "CRITICAL">("WARNING");
+  const [advTitle, setAdvTitle] = useState("");
+  const [advBody, setAdvBody] = useState("");
   const seenUnackedP1Ref = useRef<Set<string> | null>(null);
 
   useEffect(() => {
@@ -85,7 +102,7 @@ export function App() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [h, list] = await Promise.all([
+      const [h, list, clusterRows, advRows] = await Promise.all([
         fetchHealth(),
         fetchIncidents({
           category: categoryFilter,
@@ -94,9 +111,13 @@ export function App() {
           q: searchQuery,
           sort: sortOrder,
         }),
+        fetchClusters(250).catch(() => [] as IncidentCluster[]),
+        fetchAdvisories().catch(() => [] as GatewayAdvisory[]),
       ]);
       setHealth(h);
       setIncidents(list);
+      setClusters(clusterRows);
+      setAdvisories(advRows);
       setError(null);
 
       // Alert audio only when an unfamiliar unacknowledged P1 report arrives after initial snapshot.
@@ -167,6 +188,76 @@ export function App() {
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedUrl(url);
     window.setTimeout(() => setCopiedUrl((cur) => (cur === url ? null : cur)), 2500);
+  }
+
+  async function handleRelayPacketImport(e: FormEvent) {
+    e.preventDefault();
+    const cleaned = relayInput.trim();
+    if (!cleaned) return;
+    setOpsBusy(true);
+    setOpsFeedback(null);
+    try {
+      const ack = await submitRelayPacket(cleaned);
+      setRelayInput("");
+      setOpsFeedback({
+        ok: true,
+        text: `Imported ${ack.messageId.slice(0, 8)}… (${ack.status} -> ${ack.deliveryState}).`,
+      });
+      await loadAll();
+      setSelectedId(ack.messageId);
+    } catch (err) {
+      setOpsFeedback({ ok: false, text: err instanceof Error ? err.message : "Failed to decode packet" });
+    } finally {
+      setOpsBusy(false);
+    }
+  }
+
+  async function handleBundleUpload(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setOpsBusy(true);
+    setOpsFeedback(null);
+    try {
+      const parsed = JSON.parse(await file.text()) as unknown;
+      const res = await importSyncBundle(parsed, operatorToken);
+      setOpsFeedback({
+        ok: true,
+        text: `Station sync merged: ${res.stored} stored, ${res.duplicates} dup, ${res.acksMerged} acks merged, ${res.advisoriesMerged} advisories merged, ${res.rejected} rejected.`,
+      });
+      await loadAll();
+    } catch (err) {
+      setOpsFeedback({ ok: false, text: err instanceof Error ? err.message : "Failed to import station bundle" });
+    } finally {
+      setOpsBusy(false);
+    }
+  }
+
+  async function handleAdvisorySubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!advTitle.trim() || !advBody.trim()) return;
+    setOpsBusy(true);
+    setOpsFeedback(null);
+    try {
+      const created = await publishAdvisory(
+        {
+          severity: advSeverity,
+          title: advTitle.trim(),
+          body: advBody.trim(),
+          issuedBy: operatorName.trim() || "Command Station",
+          ttlHours: 24,
+        },
+        operatorToken
+      );
+      setAdvTitle("");
+      setAdvBody("");
+      setOpsFeedback({ ok: true, text: `Published [${created.severity}] "${created.title}" cleanly.` });
+      await loadAll();
+    } catch (err) {
+      setOpsFeedback({ ok: false, text: err instanceof Error ? err.message : "Failed to publish advisory" });
+    } finally {
+      setOpsBusy(false);
+    }
   }
 
   return (
@@ -243,6 +334,7 @@ export function App() {
         {portalMode === "sos" ? (
           <CitizenSosPortal
             stationName={health?.stationName}
+            advisories={advisories}
             onSubmitted={() => {
               void loadAll();
             }}
@@ -345,16 +437,168 @@ export function App() {
                   {health.lanUrls.slice(0, 2).map((baseUrl) => {
                     const sosUrl = `${baseUrl}/?mode=sos`;
                     return (
-                      <button
-                        key={sosUrl}
-                        type="button"
-                        className="btn btn-outline btn-sm mono"
-                        onClick={() => copyCitizenUrl(sosUrl)}
-                      >
-                        {copiedUrl === sosUrl ? `Copied ${sosUrl}` : sosUrl}
-                      </button>
+                      <div key={sosUrl} style={{ display: "inline-flex", gap: 4 }}>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm mono"
+                          onClick={() => copyCitizenUrl(sosUrl)}
+                        >
+                          {copiedUrl === sosUrl ? `Copied ${sosUrl}` : sosUrl}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => setQrPortalUrl((cur) => (cur === sosUrl ? null : sosUrl))}
+                        >
+                          {qrPortalUrl === sosUrl ? "Hide QR" : "QR"}
+                        </button>
+                      </div>
                     );
                   })}
+                </div>
+              )}
+            </section>
+
+            {qrPortalUrl && (
+              <section className="card no-print" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
+                <div style={{ maxWidth: 460 }}>
+                  <strong style={{ fontFamily: "var(--font-display)" }}>Zero-Install Mobile Onboarding QR</strong>
+                  <p style={{ margin: "4px 0 0", fontSize: "0.86rem", color: "var(--text-secondary)" }}>
+                    Point any iPhone or Android camera on the same local Wi-Fi at this QR code to open the
+                    offline Citizen SOS Portal (<span className="mono">{qrPortalUrl}</span>) without installing an app.
+                  </p>
+                </div>
+                <QrCodeSvg value={qrPortalUrl} label="Citizen SOS LAN Portal QR" sizePx={148} />
+              </section>
+            )}
+
+            <section className="card ops-panel no-print" aria-label="Field command operations">
+              <div className="row-between">
+                <strong style={{ fontSize: "0.94rem" }}>Air-Gap Relay, Federation &amp; Advisories</strong>
+                <div className="ops-tabs">
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${opsTab === "packet" ? "btn-primary" : "btn-outline"}`}
+                    onClick={() => setOpsTab((t) => (t === "packet" ? null : "packet"))}
+                  >
+                    Import Air-Gap Packet (AFTERNET:V1:)
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${opsTab === "sync" ? "btn-primary" : "btn-outline"}`}
+                    onClick={() => setOpsTab((t) => (t === "sync" ? null : "sync"))}
+                  >
+                    Station Federation Sync
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${opsTab === "advisory" ? "btn-primary" : "btn-outline"}`}
+                    onClick={() => setOpsTab((t) => (t === "advisory" ? null : "advisory"))}
+                  >
+                    Publish Advisory ({advisories.length})
+                  </button>
+                </div>
+              </div>
+
+              {opsFeedback && (
+                <div className={opsFeedback.ok ? "notice-banner" : "error-banner"}>
+                  {opsFeedback.text}
+                </div>
+              )}
+
+              {opsTab === "packet" && (
+                <form onSubmit={handleRelayPacketImport} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <textarea
+                    className="textarea"
+                    placeholder="Paste AFTERNET:V1:... air-gap QR / SMS relay string from an isolated phone"
+                    value={relayInput}
+                    onChange={(e) => setRelayInput(e.target.value)}
+                  />
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button className="btn btn-primary btn-sm" type="submit" disabled={opsBusy || !relayInput.trim()}>
+                      {opsBusy ? "Importing…" : "Verify ECDSA & Store in Gateway"}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {opsTab === "sync" && (
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+                  <a className="btn btn-primary btn-sm" href={exportSyncBundleUrl()} download>
+                    Export Station Bundle (.json)
+                  </a>
+                  <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
+                    {opsBusy ? "Merging…" : "Import Bundle from Peer Station"}
+                    <input
+                      type="file"
+                      accept=".json,application/json"
+                      onChange={handleBundleUpload}
+                      style={{ display: "none" }}
+                    />
+                  </label>
+                  <span style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
+                    Replicates signed reports, responder ACKs &amp; advisories across air-gapped gateways via USB/LAN.
+                  </span>
+                </div>
+              )}
+
+              {opsTab === "advisory" && (
+                <form onSubmit={handleAdvisorySubmit} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <select
+                      className="select"
+                      value={advSeverity}
+                      onChange={(e) => setAdvSeverity(e.target.value as "INFO" | "WARNING" | "CRITICAL")}
+                    >
+                      <option value="INFO">INFO</option>
+                      <option value="WARNING">WARNING</option>
+                      <option value="CRITICAL">CRITICAL</option>
+                    </select>
+                    <input
+                      className="input"
+                      type="text"
+                      placeholder="Advisory title (e.g., Main Bridge Closed)"
+                      value={advTitle}
+                      onChange={(e) => setAdvTitle(e.target.value)}
+                      style={{ flex: "1 1 240px" }}
+                    />
+                  </div>
+                  <textarea
+                    className="textarea"
+                    placeholder="Actionable guidance for citizens and carrier phones…"
+                    value={advBody}
+                    onChange={(e) => setAdvBody(e.target.value)}
+                  />
+                  <button className="btn btn-primary btn-sm" type="submit" disabled={opsBusy || !advTitle.trim() || !advBody.trim()}>
+                    {opsBusy ? "Publishing…" : "Broadcast Advisory (Uses Shift Token)"}
+                  </button>
+                </form>
+              )}
+
+              {advisories.length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {advisories.map((adv) => (
+                    <div
+                      key={adv.advisoryId}
+                      className={`advisory-banner ${
+                        adv.severity === "CRITICAL"
+                          ? "advisory-critical"
+                          : adv.severity === "WARNING"
+                          ? "advisory-warning"
+                          : "advisory-info"
+                      }`}
+                    >
+                      <div className="row-between">
+                        <strong>
+                          [{adv.severity}] {adv.title}
+                        </strong>
+                        <span className="mono" style={{ fontSize: "0.74rem" }}>
+                          {adv.issuedBy}
+                        </span>
+                      </div>
+                      <div>{adv.body}</div>
+                    </div>
+                  ))}
                 </div>
               )}
             </section>
@@ -369,6 +613,7 @@ export function App() {
 
             <TacticalMapPanel
               incidents={incidents}
+              clusters={clusters}
               selectedId={selectedId}
               onSelect={(id) => setSelectedId(id)}
             />
@@ -430,6 +675,7 @@ export function App() {
                       value={sortOrder}
                       onChange={(e) => setSortOrder(e.target.value)}
                     >
+                      <option value="triage">Sort: Smart Triage Score</option>
                       <option value="urgency">Sort: Urgency</option>
                       <option value="newest">Sort: Newest</option>
                       <option value="expiring">Sort: Expiring soon</option>
@@ -466,6 +712,9 @@ export function App() {
                               {item.affectedPeople ? ` · ${item.affectedPeople} affected` : ""}
                             </strong>
                             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                              {typeof item.triageScore === "number" && (
+                                <span className="pill pill-neutral">Triage {item.triageScore}</span>
+                              )}
                               {item.signatureVerified && (
                                 <span className="pill pill-neutral">ECDSA</span>
                               )}

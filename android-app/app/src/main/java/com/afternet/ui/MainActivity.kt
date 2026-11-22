@@ -63,8 +63,10 @@ import com.afternet.service.RelayService
 import com.afternet.storage.ThemePreference
 import com.afternet.transport.BleCapabilityDetector
 import com.afternet.transport.TransportKind
+import com.afternet.ui.components.RescueBeaconDialog
 import com.afternet.ui.theme.AFTERNETTheme
 import com.afternet.ui.theme.AfternetTheme
+import com.afternet.util.PowerHealth
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -120,6 +122,8 @@ private fun AfternetAppShell(app: AfternetApplication) {
     val themePref by app.preferences.themePreference.collectAsStateWithLifecycle()
     val retentionHours by app.preferences.retentionHours.collectAsStateWithLifecycle()
     val gatewayUrl by app.preferences.gatewayUrl.collectAsStateWithLifecycle()
+    val medicalProfile by app.preferences.medicalProfile.collectAsStateWithLifecycle()
+    val cachedAdvisories by app.preferences.cachedAdvisories.collectAsStateWithLifecycle()
     val rows by app.reports.reports.collectAsStateWithLifecycle(initialValue = emptyList())
     val bleStatus by app.transports.statuses.getValue(TransportKind.BLE_GATT).collectAsStateWithLifecycle()
     val bleLinks by app.transports.linkStates.getValue(TransportKind.BLE_GATT).collectAsStateWithLifecycle()
@@ -127,6 +131,8 @@ private fun AfternetAppShell(app: AfternetApplication) {
     val nowMs = rememberNowMs()
 
     var capabilities by remember { mutableStateOf(BleCapabilityDetector.detect(context)) }
+    var powerHealth by remember { mutableStateOf(PowerHealth.read(context)) }
+    var showBeaconDialog by remember { mutableStateOf(false) }
     val notificationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) {
@@ -158,6 +164,7 @@ private fun AfternetAppShell(app: AfternetApplication) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 capabilities = BleCapabilityDetector.detect(context)
+                powerHealth = PowerHealth.read(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -202,6 +209,7 @@ private fun AfternetAppShell(app: AfternetApplication) {
                     app.delivery.onLocalInventoryChanged()
                 },
                 defaultTtlHours = retentionHours,
+                medicalSummary = medicalProfile.toSosAttachment(),
                 freshLocationReader = { LastKnownLocation.readFreshOrLastKnown(context) },
             )
             return
@@ -258,6 +266,9 @@ private fun AfternetAppShell(app: AfternetApplication) {
                         onOpenNearby = { activeTab = TopTab.NEARBY },
                         onToggleRelay = { if (bleStatus.available) stopRelay() else startRelay() },
                         backgroundRelayRunning = backgroundRelayRunning,
+                        onOpenBeacon = { showBeaconDialog = true },
+                        advisories = cachedAdvisories,
+                        powerHealth = powerHealth,
                     )
                     TopTab.REPORTS -> ReportsScreen(
                         rows = rows,
@@ -274,6 +285,7 @@ private fun AfternetAppShell(app: AfternetApplication) {
                         onStopDiscovery = stopRelay,
                         onRefreshCapabilities = {
                             capabilities = BleCapabilityDetector.detect(context)
+                            powerHealth = PowerHealth.read(context)
                         },
                         gatewayUrl = gatewayUrl,
                         onGatewayUrlChange = { app.preferences.setGatewayUrl(it) },
@@ -281,6 +293,9 @@ private fun AfternetAppShell(app: AfternetApplication) {
                         onSyncGateway = { url -> app.gatewayClient.syncPendingReports(url) },
                         backgroundRelayRunning = backgroundRelayRunning,
                         onDiscoverGateways = { app.gatewayClient.discoverLocalGateways() },
+                        powerHealth = powerHealth,
+                        advisories = cachedAdvisories,
+                        onImportAirGapPacket = { raw -> app.airGapImporter.importPacket(raw) },
                     )
                     TopTab.SETTINGS -> SettingsScreen(
                         localDeviceId = app.localDeviceId,
@@ -297,9 +312,15 @@ private fun AfternetAppShell(app: AfternetApplication) {
                             null
                         },
                         signingKeyFingerprint = app.signingKey.keyFingerprint,
+                        medicalProfile = medicalProfile,
+                        onSaveMedicalProfile = { app.preferences.setMedicalProfile(it) },
                     )
                 }
             }
+        }
+
+        if (showBeaconDialog) {
+            RescueBeaconDialog(onDismiss = { showBeaconDialog = false })
         }
 
         if (useRail) {

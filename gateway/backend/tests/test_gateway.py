@@ -394,3 +394,176 @@ def test_cross_platform_golden_vectors_parity(tmp_path: Path) -> None:
     health2 = client.get("/api/v1/health").json()
     assert health2["relayedCount"] == 1
     assert health2["directCount"] == 1
+
+
+def test_triage_scoring_explainability_and_spatial_clustering(tmp_path: Path) -> None:
+    clock = BASE_NOW_MS + 30 * 60 * 1000  # 30 minutes after BASE_NOW_MS
+    db = tmp_path / "gw-triage.db"
+    client = TestClient(create_app(db_path=db, clock_ms=lambda: clock))
+
+    msg_near_a = sample_payload(
+        message_id=MSG_ID_1,
+        category="MEDICAL",
+        priority=2,
+        content="Multiple injuries at bridge east end",
+        affected_people=18,
+    )
+    msg_near_a["createdAtMs"] = BASE_NOW_MS
+    msg_near_a["location"] = {"lat": 31.5204, "lon": 74.3587, "accuracyM": 10.0}
+
+    msg_near_b = sample_payload(
+        message_id=MSG_ID_2,
+        category="RESCUE",
+        priority=1,
+        content="Trapped family 90m away",
+        affected_people=4,
+    )
+    msg_near_b["originDeviceId"] = "bbbbbbbb-0000-4000-8000-000000000002"
+    msg_near_b["createdAtMs"] = clock - 60_000
+    msg_near_b["location"] = {"lat": 31.5210, "lon": 74.3592, "accuracyM": 12.0}
+
+    msg_far = sample_payload(
+        message_id="33333333-0000-4000-8000-000000000003",
+        category="OTHER",
+        priority=3,
+        content="Distant shelter water request",
+        affected_people=20,
+    )
+    msg_far["originDeviceId"] = "bbbbbbbb-0000-4000-8000-000000000003"
+    msg_far["createdAtMs"] = clock - 60_000
+    msg_far["location"] = {"lat": 31.5500, "lon": 74.4000, "accuracyM": 15.0}
+
+    for item in (msg_far, msg_near_a, msg_near_b):
+        assert client.post("/api/v1/incidents", json=item).status_code == 200
+
+    triaged = client.get("/api/v1/incidents?sort=triage").json()
+    assert len(triaged) == 3
+    assert all(i["triageScore"] > 0 and len(i["triageReasons"]) >= 1 for i in triaged)
+    # P1/high-affected/aged unacked incidents outrank P3 distant incident
+    assert triaged[2]["messageId"] == msg_far["messageId"]
+    assert any("18 affected people" in r for r in next(i for i in triaged if i["messageId"] == MSG_ID_1)["triageReasons"])
+
+    clusters = client.get("/api/v1/clusters?radiusM=250").json()
+    assert len(clusters) == 2
+    hotspot = next(c for c in clusters if c["incidentCount"] == 2)
+    assert set(hotspot["messageIds"]) == {MSG_ID_1, MSG_ID_2}
+    assert hotspot["totalAffectedPeople"] == 22
+    assert hotspot["highestPriority"] == 1
+
+
+def test_airgapped_relay_packet_ingest_and_receipt_packet_roundtrip(tmp_path: Path) -> None:
+    import json
+    import zlib
+    from app.relay_packet import decode_receipt_packet, encode_message_packet
+
+    vectors_path = Path(__file__).resolve().parents[3] / "docs" / "protocol-test-vectors-v1.json"
+    sig_vec = json.loads(vectors_path.read_text(encoding="utf-8"))["signedEmergencyVector"]
+    msg = sig_vec["message"]
+
+    packet = encode_message_packet(msg)
+    client = TestClient(create_app(db_path=tmp_path / "gw-relay.db", clock_ms=lambda: sig_vec["evalNowMs"]))
+
+    # Bad prefix and zip-bomb payload must reject with 422 cleanly.
+    assert client.post("/api/v1/relay-packet", json={"packet": "BADPREFIX:123456789012"}).status_code == 422
+    import base64
+    bomb = "AFTERNET:V1:" + base64.urlsafe_b64encode(zlib.compress(b"\x00" * 32_768)).decode("ascii").rstrip("=")
+    assert client.post("/api/v1/relay-packet", json={"packet": bomb}).status_code == 422
+
+    ingest_res = client.post("/api/v1/relay-packet", json={"packet": packet})
+    assert ingest_res.status_code == 200
+    assert ingest_res.json()["status"] == "STORED"
+    detail = client.get(f"/api/v1/incidents/{msg['messageId']}").json()
+    assert detail["signatureVerified"] is True
+    assert detail["senderKeyFingerprint"] == sig_vec["expectedKeyFingerprint"]
+
+    # Receipt packet unavailable (409) until acknowledged by responder.
+    assert client.get(f"/api/v1/incidents/{msg['messageId']}/receipt-packet").status_code == 409
+    assert (
+        client.post(
+            f"/api/v1/incidents/{msg['messageId']}/acknowledge",
+            json={"responderName": "Rescue Unit 9", "note": "Chopper dispatched"},
+        ).status_code
+        == 200
+    )
+    pkt_res = client.get(f"/api/v1/incidents/{msg['messageId']}/receipt-packet")
+    assert pkt_res.status_code == 200
+    receipt = decode_receipt_packet(pkt_res.json()["packet"])
+    assert receipt["messageId"] == msg["messageId"]
+    assert receipt["responderName"] == "Rescue Unit 9"
+    assert receipt["deliveryState"] == "ACKNOWLEDGED_BY_RESPONDER"
+
+
+def test_advisories_auth_and_multi_gateway_station_sync_federation(tmp_path: Path) -> None:
+    import json
+    vectors_path = Path(__file__).resolve().parents[3] / "docs" / "protocol-test-vectors-v1.json"
+    sig_vec = json.loads(vectors_path.read_text(encoding="utf-8"))["signedEmergencyVector"]
+    signed_msg = sig_vec["message"]
+
+    app_a_golden = TestClient(
+        create_app(
+            db_path=tmp_path / "station-a.db",
+            clock_ms=lambda: sig_vec["evalNowMs"],
+            responder_token="station-a-secret",
+            station_name="Forward Base Alpha",
+        )
+    )
+    assert app_a_golden.post("/api/v1/incidents", json=signed_msg).status_code == 200
+
+    # Advisory endpoint requires valid responder token
+    adv_req = {
+        "severity": "CRITICAL",
+        "title": "Main Bridge Closed",
+        "body": "Use North Footbridge only for medical evacuations.",
+        "issuedBy": "Command Post Alpha",
+        "ttlHours": 24,
+    }
+    assert app_a_golden.post("/api/v1/advisories", json=adv_req).status_code == 403
+    adv_ok = app_a_golden.post("/api/v1/advisories", json=adv_req, headers={"X-Responder-Token": "station-a-secret"})
+    assert adv_ok.status_code == 200
+
+    assert (
+        app_a_golden.post(
+            f"/api/v1/incidents/{signed_msg['messageId']}/acknowledge",
+            json={"responderName": "Alpha Team 1", "note": "Verified on site"},
+            headers={"X-Responder-Token": "station-a-secret"},
+        ).status_code
+        == 200
+    )
+
+    bundle = app_a_golden.get("/api/v1/sync/bundle").json()
+    assert bundle["sourceStationName"] == "Forward Base Alpha"
+    assert len(bundle["incidents"]) == 1
+    assert len(bundle["advisories"]) == 1
+
+    # Syncing Station A -> Station B with identical eval clock verifies checksum, ECDSA sig, responder ack & advisory
+    app_b_eval = TestClient(
+        create_app(
+            db_path=tmp_path / "station-b-eval.db",
+            clock_ms=lambda: sig_vec["evalNowMs"] + 5_000,
+            responder_token="station-b-secret",
+            station_name="Command Hub Bravo",
+        )
+    )
+    assert app_b_eval.post("/api/v1/sync/bundle", json=bundle).status_code == 403
+    imp_res = app_b_eval.post("/api/v1/sync/bundle", json=bundle, headers={"X-Responder-Token": "station-b-secret"})
+    assert imp_res.status_code == 200
+    assert imp_res.json()["stored"] == 1
+    assert imp_res.json()["acksMerged"] == 1
+    assert imp_res.json()["advisoriesMerged"] == 1
+
+    # Idempotent re-import produces 0 duplicates/mutations
+    imp_again = app_b_eval.post("/api/v1/sync/bundle", json=bundle, headers={"X-Responder-Token": "station-b-secret"})
+    assert imp_again.status_code == 200
+    assert imp_again.json()["duplicates"] == 1
+    assert imp_again.json()["advisoriesMerged"] == 0
+
+    synced_detail = app_b_eval.get(f"/api/v1/incidents/{signed_msg['messageId']}").json()
+    assert synced_detail["signatureVerified"] is True
+    assert synced_detail["deliveryState"] == "ACKNOWLEDGED_BY_RESPONDER"
+    assert synced_detail["responderAckBy"] == "Alpha Team 1"
+    assert len(app_b_eval.get("/api/v1/advisories").json()) == 1
+
+    # Tampered bundle checksum is rejected with 422
+    tampered = dict(bundle)
+    tampered["bundleSha256"] = "0" * 64
+    assert app_b_eval.post("/api/v1/sync/bundle", json=tampered, headers={"X-Responder-Token": "station-b-secret"}).status_code == 422

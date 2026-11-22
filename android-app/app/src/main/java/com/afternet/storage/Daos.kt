@@ -40,6 +40,8 @@ data class ReportRow(
     val responderAckNote: String? = null,
     val responderAckAtMs: Long? = null,
     val gatewayId: String? = null,
+    val protocolVersion: Int = 1,
+    val signature: String? = null,
 )
 
 /** A stored report eligible for transmission (local-origin or carried from a peer) with relay metadata. */
@@ -110,7 +112,9 @@ private const val REPORT_COLUMNS = """
     c.responderAckBy AS responderAckBy,
     c.responderAckNote AS responderAckNote,
     c.responderAckAtMs AS responderAckAtMs,
-    c.gatewayId AS gatewayId
+    c.gatewayId AS gatewayId,
+    m.protocolVersion AS protocolVersion,
+    m.signature AS signature
 """
 
 private const val OUTGOING_COLUMNS = """

@@ -30,14 +30,23 @@ from fastapi.staticfiles import StaticFiles
 
 from .database import GatewayStore
 from .discovery import GatewayDiscoveryResponder
+from .relay_packet import decode_message_packet, encode_receipt_packet
 from .schemas import (
+    AdvisoryCreateRequest,
+    AdvisoryResponse,
+    ClusterResponse,
     GatewayAckResponse,
     HealthResponse,
     IncidentIngestRequest,
     IncidentResponse,
     ReceiptResponse,
+    RelayPacketRequest,
+    RelayPacketResponse,
     ResponderAckRequest,
+    StationSyncBundle,
+    SyncImportResult,
 )
+from .triage import compute_clusters
 from .validation import validate_incident
 
 
@@ -152,47 +161,18 @@ def create_app(
 
     app = FastAPI(
         title="AFTERNET Local Emergency Gateway",
-        version="0.5.0-rc",
+        version="0.6.0-rc",
         description="Internet-independent local LAN emergency report ingestion and responder gateway.",
         lifespan=lifespan,
     )
     app.state.store = store
     app.state.hub = hub
 
-    # Allow local dashboard dev server & LAN browser origins cleanly.
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["*"],
-    )
+    def _require_responder_auth(token: Optional[str]) -> None:
+        if expected_token and (not token or not hmac.compare_digest(token, expected_token)):
+            raise HTTPException(status_code=403, detail={"error": "Invalid responder authorization token"})
 
-    @app.get("/api/v1/health", response_model=HealthResponse)
-    def health() -> HealthResponse:
-        s = store.stats()
-        return HealthResponse(
-            status="ok",
-            gatewayId=store.gateway_id,
-            stationName=resolved_station,
-            protocolVersion=1,
-            incidentCount=s.total,
-            criticalHighCount=s.crit_high,
-            acknowledgedCount=s.acked,
-            unacknowledgedCriticalCount=s.unacked_crit,
-            totalAffectedPeople=s.total_affected_people,
-            activeCarrierCount=s.active_carrier_count,
-            avgDeliveryLatencyMs=s.avg_delivery_latency_ms,
-            relayedCount=s.relayed_count,
-            directCount=s.direct_count,
-            categoryCounts=s.category_counts,
-            lanUrls=_detect_lan_urls(listen_port),
-            serverTimeMs=now_fn(),
-        )
-
-    @app.post("/api/v1/incidents", response_model=GatewayAckResponse)
-    def ingest_incident(payload: IncidentIngestRequest) -> GatewayAckResponse:
-        now = now_fn()
+    def _ingest_validated_payload(payload: IncidentIngestRequest, now: int) -> GatewayAckResponse:
         reason = validate_incident(payload, now_ms=now)
         if reason is not None:
             status_code = 422 if reason != "TOO_LARGE" else 413
@@ -232,6 +212,60 @@ def create_app(
             responderAckAtMs=outcome.responder_ack_at_ms,
         )
 
+    # Allow local dashboard dev server & LAN browser origins cleanly.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+    )
+
+    @app.get("/api/v1/health", response_model=HealthResponse)
+    def health() -> HealthResponse:
+        now = now_fn()
+        s = store.stats(now_ms=now)
+        return HealthResponse(
+            status="ok",
+            gatewayId=store.gateway_id,
+            stationName=resolved_station,
+            protocolVersion=1,
+            incidentCount=s.total,
+            criticalHighCount=s.crit_high,
+            acknowledgedCount=s.acked,
+            unacknowledgedCriticalCount=s.unacked_crit,
+            totalAffectedPeople=s.total_affected_people,
+            activeCarrierCount=s.active_carrier_count,
+            avgDeliveryLatencyMs=s.avg_delivery_latency_ms,
+            relayedCount=s.relayed_count,
+            directCount=s.direct_count,
+            activeAdvisoryCount=s.active_advisory_count,
+            categoryCounts=s.category_counts,
+            lanUrls=_detect_lan_urls(listen_port),
+            serverTimeMs=now,
+        )
+
+    @app.post("/api/v1/incidents", response_model=GatewayAckResponse)
+    def ingest_incident(payload: IncidentIngestRequest) -> GatewayAckResponse:
+        return _ingest_validated_payload(payload, now=now_fn())
+
+    @app.post("/api/v1/relay-packet", response_model=GatewayAckResponse)
+    def ingest_relay_packet(req: RelayPacketRequest) -> GatewayAckResponse:
+        try:
+            raw_obj = decode_message_packet(req.packet)
+            payload = IncidentIngestRequest(**raw_obj)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=422,
+                detail={"status": "REJECTED", "reason": f"INVALID_RELAY_PACKET: {exc}"},
+            ) from exc
+        return _ingest_validated_payload(payload, now=now_fn())
+
+    @app.get("/api/v1/clusters", response_model=list[ClusterResponse])
+    def list_clusters(radiusM: float = Query(default=250.0, ge=50.0, le=5000.0)) -> list[ClusterResponse]:
+        incidents = store.list_incidents(sort="triage", now_ms=now_fn())
+        return compute_clusters(incidents, radius_m=radiusM)
+
     @app.get("/api/v1/incidents", response_model=list[IncidentResponse])
     def list_incidents(
         category: Optional[str] = Query(default=None),
@@ -246,6 +280,7 @@ def create_app(
             max_priority=maxPriority,
             search=q,
             sort=sort,
+            now_ms=now_fn(),
         )
 
     @app.get("/api/v1/incidents/export")
@@ -334,10 +369,37 @@ def create_app(
 
     @app.get("/api/v1/incidents/{message_id}", response_model=IncidentResponse)
     def get_incident(message_id: str) -> IncidentResponse:
-        incident = store.get_incident(message_id)
+        incident = store.get_incident(message_id, now_ms=now_fn())
         if incident is None:
             raise HTTPException(status_code=404, detail={"error": "Incident not found"})
         return incident
+
+    @app.get("/api/v1/incidents/{message_id}/receipt-packet", response_model=RelayPacketResponse)
+    def get_receipt_packet(message_id: str) -> RelayPacketResponse:
+        incident = store.get_incident(message_id, now_ms=now_fn())
+        if incident is None:
+            raise HTTPException(status_code=404, detail={"error": "Incident not found"})
+        if (
+            incident.deliveryState != "ACKNOWLEDGED_BY_RESPONDER"
+            or not incident.responderAckBy
+            or incident.responderAckAtMs is None
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail={"error": "Incident has not yet been acknowledged by an authorized responder"},
+            )
+        packet = encode_receipt_packet(
+            {
+                "type": "RECEIPT",
+                "messageId": incident.messageId,
+                "deliveryState": incident.deliveryState,
+                "gatewayId": store.gateway_id,
+                "responderName": incident.responderAckBy,
+                "note": incident.responderAckNote,
+                "acknowledgedAtMs": incident.responderAckAtMs,
+            }
+        )
+        return RelayPacketResponse(packet=packet, messageId=incident.messageId)
 
     @app.post("/api/v1/incidents/{message_id}/acknowledge", response_model=IncidentResponse)
     def acknowledge_incident(
@@ -345,8 +407,7 @@ def create_app(
         req: ResponderAckRequest,
         x_responder_token: Optional[str] = Header(default=None),
     ) -> IncidentResponse:
-        if expected_token and (not x_responder_token or not hmac.compare_digest(x_responder_token, expected_token)):
-            raise HTTPException(status_code=403, detail={"error": "Invalid responder authorization token"})
+        _require_responder_auth(x_responder_token)
         updated = store.acknowledge_incident(
             message_id=message_id,
             responder_name=req.responderName,
@@ -364,6 +425,65 @@ def create_app(
             },
         )
         return updated
+
+    @app.get("/api/v1/advisories", response_model=list[AdvisoryResponse])
+    def list_advisories() -> list[AdvisoryResponse]:
+        return store.list_active_advisories(now_ms=now_fn())
+
+    @app.post("/api/v1/advisories", response_model=AdvisoryResponse)
+    def create_advisory(
+        req: AdvisoryCreateRequest,
+        x_responder_token: Optional[str] = Header(default=None),
+    ) -> AdvisoryResponse:
+        _require_responder_auth(x_responder_token)
+        advisory = store.create_advisory(
+            station_name=resolved_station,
+            severity=req.severity,
+            title=req.title,
+            body=req.body,
+            issued_by=req.issuedBy,
+            ttl_hours=req.ttlHours,
+            now_ms=now_fn(),
+        )
+        hub.publish(
+            "advisory_published",
+            {
+                "advisoryId": advisory.advisoryId,
+                "severity": advisory.severity,
+                "title": advisory.title,
+            },
+        )
+        return advisory
+
+    @app.get("/api/v1/sync/bundle", response_model=StationSyncBundle)
+    def export_sync_bundle() -> Response:
+        bundle = store.export_sync_bundle(station_name=resolved_station, now_ms=now_fn())
+        return Response(
+            content=bundle.model_dump_json(indent=2),
+            media_type="application/json",
+            headers={"Content-Disposition": 'attachment; filename="afternet-station-sync.json"'},
+        )
+
+    @app.post("/api/v1/sync/bundle", response_model=SyncImportResult)
+    def import_sync_bundle(
+        bundle: StationSyncBundle,
+        x_responder_token: Optional[str] = Header(default=None),
+    ) -> SyncImportResult:
+        _require_responder_auth(x_responder_token)
+        try:
+            result = store.import_sync_bundle(bundle, now_ms=now_fn())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail={"error": str(exc)}) from exc
+        hub.publish(
+            "sync_bundle_imported",
+            {
+                "sourceGatewayId": result.sourceGatewayId,
+                "stored": result.stored,
+                "acksMerged": result.acksMerged,
+                "advisoriesMerged": result.advisoriesMerged,
+            },
+        )
+        return result
 
     @app.get("/api/v1/receipts", response_model=list[ReceiptResponse])
     def list_receipts(messageIds: Optional[str] = Query(default=None)) -> list[ReceiptResponse]:

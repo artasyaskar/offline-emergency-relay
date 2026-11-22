@@ -88,6 +88,19 @@ data class DiscoveredGateway(
     val port: Int,
 )
 
+@Serializable
+data class GatewayAdvisoryPayload(
+    val advisoryId: String,
+    val gatewayId: String,
+    val stationName: String,
+    val severity: String,
+    val title: String,
+    val body: String,
+    val issuedBy: String,
+    val createdAtMs: Long,
+    val expiresAtMs: Long,
+)
+
 sealed interface GatewayHealthResult {
     data class Online(val health: GatewayHealthPayload) : GatewayHealthResult
     data class Error(val message: String) : GatewayHealthResult
@@ -100,6 +113,7 @@ data class GatewaySyncSummary(
     val failed: Int,
     val error: String? = null,
     val responderAcksPulled: Int = 0,
+    val advisoriesPulled: Int = 0,
 )
 
 /**
@@ -120,6 +134,7 @@ class LocalGatewayClient(
     private val connectTimeoutMs: Int = 4_000,
     private val readTimeoutMs: Int = 6_000,
     private val onResponderReceiptRecorded: ((String) -> Unit)? = null,
+    private val onAdvisoriesPulled: ((List<GatewayAdvisoryPayload>) -> Unit)? = null,
 ) {
     private val json = Json {
         encodeDefaults = true
@@ -254,6 +269,12 @@ class LocalGatewayClient(
         // Pull responder confirmations for any active reports already synced (or awaited by origin phones).
         pulledAcks += pullResponderReceipts(baseUrl)
 
+        // Pull verified safety advisories issued by the station gateway.
+        val advisories = pullAdvisories(baseUrl)
+        if (advisories != null) {
+            onAdvisoriesPulled?.invoke(advisories)
+        }
+
         GatewaySyncSummary(
             attempted = candidates.size,
             stored = stored,
@@ -261,7 +282,32 @@ class LocalGatewayClient(
             failed = failed,
             error = if (failed > 0) lastError else null,
             responderAcksPulled = pulledAcks,
+            advisoriesPulled = advisories?.size ?: 0,
         )
+    }
+
+    /**
+     * Fetches active station safety advisories from `$baseUrl/api/v1/advisories`.
+     * Returns null when unreachable or invalid (keeping existing cached advisories intact).
+     */
+    suspend fun pullAdvisories(rawUrl: String): List<GatewayAdvisoryPayload>? = withContext(Dispatchers.IO) {
+        val baseUrl = normalizeLocalUrl(rawUrl) ?: return@withContext null
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (URL("$baseUrl/api/v1/advisories").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
+                setRequestProperty("Accept", "application/json")
+            }
+            if (conn.responseCode !in 200..299) return@withContext null
+            val text = conn.inputStream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            json.decodeFromString(ListSerializer(GatewayAdvisoryPayload.serializer()), text)
+        } catch (_: Exception) {
+            null
+        } finally {
+            conn?.disconnect()
+        }
     }
 
     /**

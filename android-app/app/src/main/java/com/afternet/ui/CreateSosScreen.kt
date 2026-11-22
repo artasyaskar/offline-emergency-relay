@@ -93,6 +93,7 @@ fun CreateSosScreen(
     modifier: Modifier = Modifier,
     onAfterCommit: () -> Unit = {},
     defaultTtlHours: Int = 24,
+    medicalSummary: String? = null,
     locationReader: () -> Location? = defaultLocationReader(),
     freshLocationReader: (suspend () -> Location?)? = null,
     hasLocationPermission: () -> Boolean = defaultLocationPermissionCheck(),
@@ -393,6 +394,14 @@ fun CreateSosScreen(
                             selected = description.contains(tag),
                             onClick = { appendTemplate(tag) },
                             label = { Text("+ $tag") },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        )
+                    }
+                    medicalSummary?.takeIf { it.isNotBlank() }?.let { ice ->
+                        FilterChip(
+                            selected = description.contains(ice),
+                            onClick = { appendTemplate(ice) },
+                            label = { Text("+ Attach Medical ID") },
                             modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                         )
                     }

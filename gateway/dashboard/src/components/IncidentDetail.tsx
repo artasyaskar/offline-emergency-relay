@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { acknowledgeIncident } from "../api";
+import { acknowledgeIncident, fetchReceiptPacket } from "../api";
 import type { Incident } from "../types";
 import { CoordinatePanel } from "./CoordinatePanel";
+import { QrCodeSvg } from "./QrCodeSvg";
 
 function formatTime(ms: number): string {
   return new Date(ms).toLocaleString();
@@ -48,6 +49,14 @@ export function IncidentDetail({
   const [token, setToken] = useState(defaultResponderToken);
   const [submitting, setSubmitting] = useState(false);
   const [ackError, setAckError] = useState<string | null>(null);
+  const [receiptPacket, setReceiptPacket] = useState<string | null>(null);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
+  const [receiptLoading, setReceiptLoading] = useState(false);
+
+  useEffect(() => {
+    setReceiptPacket(null);
+    setReceiptError(null);
+  }, [incident?.messageId]);
 
   useEffect(() => {
     if (defaultResponderName) setResponderName(defaultResponderName);
@@ -121,8 +130,24 @@ export function IncidentDetail({
             <span className="pill-dot" />
             {isResponderAcked ? "Acknowledged by Responder" : "Received by Gateway (Pending Response)"}
           </span>
+          {typeof incident.triageScore === "number" && (
+            <span className={`pill ${incident.triageScore >= 65 ? "pill-critical" : incident.triageScore >= 40 ? "pill-warning" : "pill-neutral"}`}>
+              <span className="pill-dot" />
+              Triage {incident.triageScore}/100
+            </span>
+          )}
         </div>
       </div>
+
+      {incident.triageReasons && incident.triageReasons.length > 0 && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} aria-label="Triage rationale">
+          {incident.triageReasons.map((reason) => (
+            <span key={reason} className="pill pill-neutral" style={{ fontSize: "0.74rem" }}>
+              {reason}
+            </span>
+          ))}
+        </div>
+      )}
 
       <p style={{ margin: 0, fontSize: "1rem", whiteSpace: "pre-wrap" }}>{incident.content}</p>
 
@@ -244,10 +269,59 @@ export function IncidentDetail({
       <form className="ack-form" onSubmit={handleAckSubmit}>
         <h3 style={{ margin: 0, fontSize: "0.95rem" }}>Authorized Responder Action</h3>
         {isResponderAcked ? (
-          <div className="notice-banner" style={{ background: "var(--success-bg)", color: "var(--success-ink)", borderColor: "#b3e0ce" }}>
-            Confirmed by <strong>{incident.responderAckBy}</strong>
-            {incident.responderAckAtMs ? ` at ${formatTime(incident.responderAckAtMs)}` : ""}.
-            {incident.responderAckNote ? ` Note: ${incident.responderAckNote}` : ""}
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="notice-banner" style={{ background: "var(--success-bg)", color: "var(--success-ink)", borderColor: "#b3e0ce" }}>
+              Confirmed by <strong>{incident.responderAckBy}</strong>
+              {incident.responderAckAtMs ? ` at ${formatTime(incident.responderAckAtMs)}` : ""}.
+              {incident.responderAckNote ? ` Note: ${incident.responderAckNote}` : ""}
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={receiptLoading}
+                onClick={async () => {
+                  if (receiptPacket) {
+                    setReceiptPacket(null);
+                    return;
+                  }
+                  setReceiptLoading(true);
+                  setReceiptError(null);
+                  try {
+                    const res = await fetchReceiptPacket(incident.messageId);
+                    setReceiptPacket(res.packet);
+                  } catch (err) {
+                    setReceiptError(err instanceof Error ? err.message : "Failed to generate receipt QR");
+                  } finally {
+                    setReceiptLoading(false);
+                  }
+                }}
+              >
+                {receiptLoading
+                  ? "Generating Receipt QR…"
+                  : receiptPacket
+                  ? "Hide Offline Receipt QR"
+                  : "Show Offline Receipt QR (AFTERNET:ACK:)"}
+              </button>
+              {receiptPacket && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => navigator.clipboard?.writeText(receiptPacket).catch(() => {})}
+                >
+                  Copy ACK Code
+                </button>
+              )}
+            </div>
+            {receiptError && <div className="error-banner">{receiptError}</div>}
+            {receiptPacket && (
+              <div className="coord-box" style={{ alignItems: "center" }}>
+                <QrCodeSvg value={receiptPacket} label="Offline Responder Confirmation Receipt QR" sizePx={188} />
+                <div className="mono" style={{ fontSize: "0.74rem", wordBreak: "break-all", width: "100%" }}>
+                  {receiptPacket}
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>

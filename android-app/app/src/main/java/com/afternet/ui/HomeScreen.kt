@@ -23,7 +23,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BluetoothConnected
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FlashlightOn
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,10 +45,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.afternet.R
+import com.afternet.storage.CachedAdvisory
 import com.afternet.storage.ReportRow
 import com.afternet.transport.BleCapabilities
 import com.afternet.transport.PeerLink
 import com.afternet.transport.TransportStatus
+import com.afternet.util.PowerHealth
+import com.afternet.util.PowerHealthState
 import com.afternet.ui.components.AfternetHeroPanel
 import com.afternet.ui.components.AfternetSurfaceCard
 import com.afternet.ui.components.EmptyStatePanel
@@ -76,6 +81,9 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onToggleRelay: (() -> Unit)? = null,
     backgroundRelayRunning: Boolean = false,
+    onOpenBeacon: (() -> Unit)? = null,
+    advisories: List<CachedAdvisory> = emptyList(),
+    powerHealth: PowerHealthState? = null,
 ) {
     val colors = AfternetTheme.colors
     val metrics = remember(rows, bleLinks, nowMs) {
@@ -243,6 +251,63 @@ fun HomeScreen(
                     subtitle = stringResource(R.string.home_sos_cta_subtitle),
                     onClick = onCreateSos,
                 )
+            }
+
+            if (onOpenBeacon != null) {
+                item(key = "rescue_beacon_cta") {
+                    OutlinedButton(
+                        onClick = onOpenBeacon,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.FlashlightOn,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text("Rescue Beacon (Morse SOS Flashlight & Whistle)")
+                    }
+                }
+            }
+
+            val powerWarning = powerHealth?.let { PowerHealth.classifyWarning(it) }
+            if (powerWarning != null && powerHealth.batteryPercent != null && powerHealth.batteryPercent <= 15) {
+                item(key = "low_battery_notice") {
+                    HonestNoticeBanner(
+                        title = powerWarning.title,
+                        body = powerWarning.detail,
+                        tone = colors.warning,
+                        icon = Icons.Outlined.WarningAmber,
+                    )
+                }
+            }
+
+            val activeAdvisories = advisories.filter { it.expiresAtMs > nowMs }
+            if (activeAdvisories.isNotEmpty()) {
+                item(key = "station_advisories") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionHeader(
+                            title = "Station Safety Advisories",
+                            subtitle = "Cached from local emergency gateway",
+                        )
+                        activeAdvisories.take(3).forEach { adv ->
+                            val tone = when (adv.severity.uppercase()) {
+                                "CRITICAL" -> colors.critical
+                                "WARNING" -> colors.warning
+                                else -> colors.info
+                            }
+                            HonestNoticeBanner(
+                                title = "[${adv.severity}] ${adv.title}",
+                                body = "${adv.body}\n— ${adv.issuedBy} (${adv.stationName})",
+                                tone = tone,
+                                icon = Icons.Outlined.WarningAmber,
+                            )
+                        }
+                    }
+                }
             }
 
             item(key = "metrics_header") {

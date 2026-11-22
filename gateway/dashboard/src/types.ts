@@ -32,6 +32,8 @@ export interface Incident {
   deliveryState: "RECEIVED_BY_GATEWAY" | "ACKNOWLEDGED_BY_RESPONDER" | string;
   signatureVerified?: boolean;
   senderKeyFingerprint?: string | null;
+  triageScore?: number;
+  triageReasons?: string[];
   responderAckBy?: string | null;
   responderAckNote?: string | null;
   responderAckAtMs?: number | null;
@@ -52,9 +54,45 @@ export interface GatewayHealth {
   avgDeliveryLatencyMs?: number | null;
   relayedCount?: number;
   directCount?: number;
+  activeAdvisoryCount?: number;
   categoryCounts?: Record<string, number>;
   lanUrls?: string[];
   serverTimeMs: number;
+}
+
+export interface IncidentCluster {
+  clusterId: string;
+  centerLat: number;
+  centerLon: number;
+  radiusMeters: number;
+  incidentCount: number;
+  unacknowledgedCount: number;
+  highestPriority: number;
+  totalAffectedPeople: number;
+  categories: Record<string, number>;
+  messageIds: string[];
+}
+
+export interface GatewayAdvisory {
+  advisoryId: string;
+  gatewayId: string;
+  stationName: string;
+  severity: "INFO" | "WARNING" | "CRITICAL" | string;
+  title: string;
+  body: string;
+  issuedBy: string;
+  createdAtMs: number;
+  expiresAtMs: number;
+}
+
+export interface SyncImportResult {
+  sourceGatewayId: string;
+  stored: number;
+  duplicates: number;
+  acksMerged: number;
+  advisoriesMerged: number;
+  rejected: number;
+  rejectedIds: string[];
 }
 
 export interface CitizenReceipt {

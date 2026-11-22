@@ -55,7 +55,9 @@ class LocalGatewayClientTest {
     private val gatewayId = "99999999-0000-4000-8000-000000000099"
     private val receivedOnGateway = ConcurrentHashMap<String, String>()
     private val receiptsOnGateway = ConcurrentHashMap<String, String>()
+    private val advisoriesOnGateway = CopyOnWriteArrayList<String>()
     private val recordedCallbackIds = CopyOnWriteArrayList<String>()
+    private val recordedAdvisories = CopyOnWriteArrayList<GatewayAdvisoryPayload>()
 
     @Volatile
     private var rejectAllWith500 = false
@@ -72,10 +74,13 @@ class LocalGatewayClientTest {
             localDeviceId = phoneId,
             clock = { nowMs },
             onResponderReceiptRecorded = { recordedCallbackIds.add(it) },
+            onAdvisoriesPulled = { recordedAdvisories.addAll(it) },
         )
         receivedOnGateway.clear()
         receiptsOnGateway.clear()
+        advisoriesOnGateway.clear()
         recordedCallbackIds.clear()
+        recordedAdvisories.clear()
         rejectAllWith500 = false
 
         serverSocket = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
@@ -124,6 +129,9 @@ class LocalGatewayClientTest {
                                 val ids = query.substringAfter("messageIds=", "").split(",").filter { it.isNotBlank() }
                                 val matched = ids.mapNotNull { receiptsOnGateway[it] }
                                 "200 OK" to "[${matched.joinToString(",")}]"
+                            }
+                            path == "/api/v1/advisories" -> {
+                                "200 OK" to "[${advisoriesOnGateway.joinToString(",")}]"
                             }
                             else -> "404 Not Found" to """{"detail":"Not found"}"""
                         }
@@ -259,6 +267,7 @@ class LocalGatewayClientTest {
             localDeviceId = phoneId,
             clock = { nowMs },
             onResponderReceiptRecorded = { recordedCallbackIds.add(it) },
+            onAdvisoriesPulled = { recordedAdvisories.addAll(it) },
         )
 
         val saved = signedRepo.createReport(
@@ -271,13 +280,19 @@ class LocalGatewayClientTest {
         assertEquals(pub, uploadedObj["senderPublicKey"]?.jsonPrimitive?.content)
         assertNotNull(uploadedObj["signature"]?.jsonPrimitive?.content)
 
-        // Responder acknowledges the incident at the gateway; phone pulls receipt on next sync.
+        // Responder acknowledges the incident and posts a station advisory; phone pulls both on next sync.
         receiptsOnGateway[saved.messageId] =
             """{"messageId":"${saved.messageId}","deliveryState":"ACKNOWLEDGED_BY_RESPONDER","gatewayId":"$gatewayId","responderAckBy":"Rescue Unit 9","responderAckNote":"Helicopter landing cleared","responderAckAtMs":${nowMs + 5_000L}}"""
+        advisoriesOnGateway.add(
+            """{"advisoryId":"55555555-5555-4555-8555-555555555555","gatewayId":"$gatewayId","stationName":"Mobile EOC Alpha","severity":"WARNING","title":"East Dam Overflow","body":"Move to Sector 4 shelter.","issuedBy":"EOC","createdAtMs":$nowMs,"expiresAtMs":${nowMs + 86_400_000L}}""",
+        )
 
         val pullSummary = signedClient.syncPendingReports(baseUrl())
         assertEquals(1, pullSummary.responderAcksPulled)
+        assertEquals(1, pullSummary.advisoriesPulled)
         assertTrue(saved.messageId in recordedCallbackIds)
+        assertEquals(1, recordedAdvisories.size)
+        assertEquals("East Dam Overflow", recordedAdvisories[0].title)
 
         val ackedRow = signedRepo.getReport(saved.messageId)!!
         assertEquals(DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name, ackedRow.deliveryState)

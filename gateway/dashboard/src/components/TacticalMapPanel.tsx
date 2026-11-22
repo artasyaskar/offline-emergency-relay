@@ -1,9 +1,10 @@
-import type { Incident } from "../types";
+import type { Incident, IncidentCluster } from "../types";
 
 interface Props {
   incidents: Incident[];
   selectedId: string | null;
   onSelect: (messageId: string) => void;
+  clusters?: IncidentCluster[];
 }
 
 function pinColor(priority: number): string {
@@ -20,10 +21,11 @@ function formatScaleLabel(meters: number): string {
  * Pure offline SVG spatial plot computed strictly from real GPS coordinates attached to received incidents.
  * Zero internet tiles, zero external CDNs, and zero fabricated coordinates or markers.
  */
-export function TacticalMapPanel({ incidents, selectedId, onSelect }: Props) {
+export function TacticalMapPanel({ incidents, selectedId, onSelect, clusters = [] }: Props) {
   const geoIncidents = incidents.filter(
     (item): item is Incident & { location: NonNullable<Incident["location"]> } => Boolean(item.location)
   );
+  const hotspots = clusters.filter((c) => c.incidentCount >= 2);
 
   if (geoIncidents.length === 0) {
     return (
@@ -135,6 +137,39 @@ export function TacticalMapPanel({ incidents, selectedId, onSelect }: Props) {
         <line x1={cx} y1={12} x2={cx} y2={height - 12} stroke="rgba(116,211,195,0.12)" strokeDasharray="4 4" />
         <line x1={12} y1={cy} x2={width - 12} y2={cy} stroke="rgba(116,211,195,0.12)" strokeDasharray="4 4" />
 
+        {/* Multi-incident Haversine hotspot zones */}
+        {hotspots.map((cluster, idx) => {
+          const { x, y } = project(cluster.centerLat, cluster.centerLon);
+          const rPx = Math.max(22, Math.min(72, Math.max(80, cluster.radiusMeters) * pxPerMeter));
+          const zoneColor = cluster.highestPriority === 1 ? "#d9485f" : "#d99a32";
+          return (
+            <g key={cluster.clusterId}>
+              <circle
+                cx={x}
+                cy={y}
+                r={rPx}
+                fill={zoneColor}
+                fillOpacity={0.08}
+                stroke={zoneColor}
+                strokeOpacity={0.55}
+                strokeWidth={1.5}
+                strokeDasharray="5 4"
+              />
+              <text
+                x={x}
+                y={Math.max(14, y - rPx - 4)}
+                textAnchor="middle"
+                fill="#fbd99a"
+                fontSize="9.5"
+                fontWeight="700"
+                fontFamily="var(--font-mono)"
+              >
+                {`Hotspot #${idx + 1} (${cluster.incidentCount})`}
+              </text>
+            </g>
+          );
+        })}
+
         {/* Compass indicator */}
         <g transform={`translate(${width - 28}, 24)`}>
           <circle r="13" fill="rgba(19,38,58,0.85)" stroke="rgba(116,211,195,0.4)" />
@@ -223,6 +258,24 @@ export function TacticalMapPanel({ incidents, selectedId, onSelect }: Props) {
           );
         })}
       </svg>
+
+      {hotspots.length > 0 && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+          {hotspots.map((cluster, idx) => (
+            <button
+              key={cluster.clusterId}
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                if (cluster.messageIds.length > 0) onSelect(cluster.messageIds[0]);
+              }}
+            >
+              Hotspot #{idx + 1} · {cluster.incidentCount} reports ({cluster.unacknowledgedCount} unacked) ·{" "}
+              {cluster.totalAffectedPeople > 0 ? `${cluster.totalAffectedPeople} affected · ` : ""}P{cluster.highestPriority}
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

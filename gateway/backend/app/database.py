@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import sqlite3
 import threading
 import time
@@ -13,13 +15,18 @@ from typing import Iterator, Optional
 
 from .crypto import key_fingerprint, verify_ecdsa_p256
 from .schemas import (
+    AdvisoryResponse,
     IncidentIngestRequest,
     IncidentResponse,
     LocationModel,
     ReceiptResponse,
     RelayEventResponse,
+    StationSyncBundle,
+    SyncBundleIncident,
+    SyncImportResult,
 )
-from .validation import immutable_digest
+from .triage import compute_triage
+from .validation import immutable_digest, is_valid_uuid, validate_incident
 
 
 @dataclass(frozen=True)
@@ -44,6 +51,7 @@ class GatewayStats:
     relayed_count: int
     direct_count: int
     category_counts: dict[str, int]
+    active_advisory_count: int = 0
 
 
 _SORT_CLAUSES = {
@@ -124,6 +132,18 @@ class GatewayStore:
 
                 CREATE INDEX IF NOT EXISTS idx_gateway_events_msg
                     ON gateway_relay_events(message_id);
+
+                CREATE TABLE IF NOT EXISTS gateway_advisories (
+                    advisory_id TEXT PRIMARY KEY,
+                    gateway_id TEXT NOT NULL,
+                    station_name TEXT NOT NULL,
+                    severity TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    body TEXT NOT NULL,
+                    issued_by TEXT NOT NULL,
+                    created_at_ms INTEGER NOT NULL,
+                    expires_at_ms INTEGER NOT NULL
+                );
                 """
             )
             existing_cols = {
@@ -321,7 +341,7 @@ class GatewayStore:
                 "VALUES (?, ?, ?, ?, ?)",
                 (message_id, "RESPONDER_ACKNOWLEDGED", clean_name, detail, ts),
             )
-        return self.get_incident(message_id)
+        return self.get_incident(message_id, now_ms=ts)
 
     def list_incidents(
         self,
@@ -330,7 +350,9 @@ class GatewayStore:
         max_priority: Optional[int] = None,
         search: Optional[str] = None,
         sort: str = "urgency",
+        now_ms: Optional[int] = None,
     ) -> list[IncidentResponse]:
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
         clauses: list[str] = []
         params: list[object] = []
         if category:
@@ -354,13 +376,17 @@ class GatewayStore:
             params.extend([term] * 6)
 
         where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
-        order_sql = _SORT_CLAUSES.get((sort or "urgency").lower(), _SORT_CLAUSES["urgency"])
+        sort_key = (sort or "urgency").lower()
+        order_sql = _SORT_CLAUSES.get(sort_key, _SORT_CLAUSES["urgency"])
         with self._lock, self._connect() as conn:
             rows = conn.execute(
                 f"SELECT * FROM gateway_incidents {where_sql} ORDER BY {order_sql}",
                 params,
             ).fetchall()
-            return [self._row_to_incident(conn, row, include_events=False) for row in rows]
+            items = [self._row_to_incident(conn, row, include_events=False, now_ms=ts) for row in rows]
+        if sort_key == "triage":
+            items.sort(key=lambda item: (-item.triageScore, item.priority, item.createdAtMs))
+        return items
 
     def list_receipts(self, message_ids: Optional[list[str]] = None) -> list[ReceiptResponse]:
         if message_ids is not None and len(message_ids) == 0:
@@ -398,7 +424,8 @@ class GatewayStore:
                 for r in rows
             ]
 
-    def get_incident(self, message_id: str) -> Optional[IncidentResponse]:
+    def get_incident(self, message_id: str, now_ms: Optional[int] = None) -> Optional[IncidentResponse]:
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
         with self._lock, self._connect() as conn:
             row = conn.execute(
                 "SELECT * FROM gateway_incidents WHERE message_id = ?",
@@ -406,9 +433,10 @@ class GatewayStore:
             ).fetchone()
             if row is None:
                 return None
-            return self._row_to_incident(conn, row, include_events=True)
+            return self._row_to_incident(conn, row, include_events=True, now_ms=ts)
 
-    def stats(self) -> GatewayStats:
+    def stats(self, now_ms: Optional[int] = None) -> GatewayStats:
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
         with self._lock, self._connect() as conn:
             row = conn.execute(
                 """
@@ -427,6 +455,10 @@ class GatewayStore:
             cat_rows = conn.execute(
                 "SELECT category, COUNT(*) AS cnt FROM gateway_incidents GROUP BY category"
             ).fetchall()
+            adv_row = conn.execute(
+                "SELECT COUNT(*) AS cnt FROM gateway_advisories WHERE expires_at_ms > ?",
+                (ts,),
+            ).fetchone()
             total = int(row["total"] or 0)
             relayed = int(row["relayed_count"] or 0)
             return GatewayStats(
@@ -440,13 +472,241 @@ class GatewayStore:
                 relayed_count=relayed,
                 direct_count=max(0, total - relayed),
                 category_counts={str(r["category"]): int(r["cnt"]) for r in cat_rows},
+                active_advisory_count=int(adv_row["cnt"] or 0) if adv_row is not None else 0,
             )
+
+    def create_advisory(
+        self,
+        *,
+        station_name: str,
+        severity: str,
+        title: str,
+        body: str,
+        issued_by: str,
+        ttl_hours: int,
+        now_ms: Optional[int] = None,
+    ) -> AdvisoryResponse:
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
+        adv_id = str(uuid.uuid4())
+        expires = ts + ttl_hours * 3_600_000
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO gateway_advisories (
+                    advisory_id, gateway_id, station_name, severity, title, body, issued_by, created_at_ms, expires_at_ms
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (adv_id, self.gateway_id, station_name, severity, title, body, issued_by, ts, expires),
+            )
+        return AdvisoryResponse(
+            advisoryId=adv_id,
+            gatewayId=self.gateway_id,
+            stationName=station_name,
+            severity=severity,
+            title=title,
+            body=body,
+            issuedBy=issued_by,
+            createdAtMs=ts,
+            expiresAtMs=expires,
+        )
+
+    def list_active_advisories(self, now_ms: Optional[int] = None) -> list[AdvisoryResponse]:
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
+        with self._lock, self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM gateway_advisories
+                WHERE expires_at_ms > ?
+                ORDER BY created_at_ms DESC
+                """,
+                (ts,),
+            ).fetchall()
+            return [self._row_to_advisory(r) for r in rows]
+
+    @staticmethod
+    def _bundle_digest(incidents: list[SyncBundleIncident], advisories: list[AdvisoryResponse]) -> str:
+        payload = {
+            "incidents": [i.model_dump() for i in incidents],
+            "advisories": [a.model_dump() for a in advisories],
+        }
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        return hashlib.sha256(canonical).hexdigest()
+
+    def export_sync_bundle(self, station_name: str, now_ms: Optional[int] = None) -> StationSyncBundle:
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
+        with self._lock, self._connect() as conn:
+            rows = conn.execute("SELECT * FROM gateway_incidents ORDER BY created_at_ms ASC").fetchall()
+            adv_rows = conn.execute(
+                "SELECT * FROM gateway_advisories WHERE expires_at_ms > ? ORDER BY created_at_ms ASC",
+                (ts,),
+            ).fetchall()
+        incidents: list[SyncBundleIncident] = []
+        for r in rows:
+            loc = None
+            if r["latitude"] is not None and r["longitude"] is not None:
+                loc = LocationModel(
+                    lat=float(r["latitude"]),
+                    lon=float(r["longitude"]),
+                    accuracyM=float(r["location_accuracy_m"]) if r["location_accuracy_m"] is not None else None,
+                    capturedAtMs=int(r["location_captured_at_ms"]) if r["location_captured_at_ms"] is not None else None,
+                )
+            row_keys = set(r.keys())
+            incidents.append(
+                SyncBundleIncident(
+                    type="MESSAGE",
+                    protocolVersion=int(r["protocol_version"]),
+                    messageId=str(r["message_id"]),
+                    originDeviceId=str(r["origin_device_id"]),
+                    submittedByDeviceId=r["submitted_by_device_id"],
+                    createdAtMs=int(r["created_at_ms"]),
+                    expiresAtMs=int(r["expires_at_ms"]),
+                    receivedAtMs=int(r["received_at_ms"]),
+                    category=str(r["category"]),
+                    priority=int(r["priority"]),
+                    content=str(r["content"]),
+                    location=loc,
+                    affectedPeople=int(r["affected_people"]) if r["affected_people"] is not None else None,
+                    hopsRemaining=int(r["hops_remaining"]),
+                    replicationRemaining=0,
+                    senderPublicKey=r["sender_public_key"] if "sender_public_key" in row_keys else None,
+                    signature=r["signature"] if "signature" in row_keys else None,
+                    deliveryState=str(r["delivery_state"]),
+                    responderAckBy=r["responder_ack_by"],
+                    responderAckNote=r["responder_ack_note"],
+                    responderAckAtMs=int(r["responder_ack_at_ms"]) if r["responder_ack_at_ms"] is not None else None,
+                )
+            )
+        advisories = [self._row_to_advisory(a) for a in adv_rows]
+        digest = self._bundle_digest(incidents, advisories)
+        return StationSyncBundle(
+            bundleVersion=1,
+            sourceGatewayId=self.gateway_id,
+            sourceStationName=station_name,
+            exportedAtMs=ts,
+            bundleSha256=digest,
+            incidents=incidents,
+            advisories=advisories,
+        )
+
+    def import_sync_bundle(self, bundle: StationSyncBundle, now_ms: Optional[int] = None) -> SyncImportResult:
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
+        if not is_valid_uuid(bundle.sourceGatewayId):
+            raise ValueError("INVALID_SOURCE_GATEWAY_ID")
+        if bundle.bundleSha256.strip():
+            expected = self._bundle_digest(bundle.incidents, bundle.advisories)
+            if bundle.bundleSha256.strip().lower() != expected:
+                raise ValueError("BUNDLE_SHA256_MISMATCH")
+
+        stored = 0
+        duplicates = 0
+        acks_merged = 0
+        rejected_ids: list[str] = []
+
+        for item in bundle.incidents:
+            err = validate_incident(item, now_ms=ts)
+            if err is not None:
+                rejected_ids.append(item.messageId)
+                continue
+            outcome = self.ingest_incident(item, now_ms=item.receivedAtMs or ts)
+            if outcome.status == "STORED":
+                stored += 1
+            elif outcome.status == "DUPLICATE_STORED":
+                duplicates += 1
+            else:
+                rejected_ids.append(item.messageId)
+                continue
+
+            if (
+                item.deliveryState == "ACKNOWLEDGED_BY_RESPONDER"
+                and item.responderAckBy
+                and item.responderAckBy.strip()
+                and item.responderAckAtMs is not None
+                and outcome.delivery_state != "ACKNOWLEDGED_BY_RESPONDER"
+            ):
+                with self._lock, self._connect() as conn:
+                    clean_by = item.responderAckBy.strip()
+                    clean_note = item.responderAckNote.strip() if item.responderAckNote and item.responderAckNote.strip() else None
+                    cur = conn.execute(
+                        """
+                        UPDATE gateway_incidents
+                        SET delivery_state = 'ACKNOWLEDGED_BY_RESPONDER',
+                            responder_ack_by = ?,
+                            responder_ack_note = ?,
+                            responder_ack_at_ms = ?
+                        WHERE message_id = ? AND delivery_state != 'ACKNOWLEDGED_BY_RESPONDER'
+                        """,
+                        (clean_by, clean_note, int(item.responderAckAtMs), item.messageId),
+                    )
+                    if cur.rowcount > 0:
+                        acks_merged += 1
+                        conn.execute(
+                            "INSERT INTO gateway_relay_events(message_id, event_type, actor, detail, created_at_ms) "
+                            "VALUES (?, ?, ?, ?, ?)",
+                            (
+                                item.messageId,
+                                "RESPONDER_ACKNOWLEDGED",
+                                clean_by,
+                                f"Merged from station {bundle.sourceStationName} ({bundle.sourceGatewayId[:8]})",
+                                int(item.responderAckAtMs),
+                            ),
+                        )
+
+        advisories_merged = 0
+        with self._lock, self._connect() as conn:
+            for adv in bundle.advisories:
+                if not is_valid_uuid(adv.advisoryId) or adv.expiresAtMs <= ts:
+                    continue
+                cur = conn.execute(
+                    """
+                    INSERT OR IGNORE INTO gateway_advisories (
+                        advisory_id, gateway_id, station_name, severity, title, body, issued_by, created_at_ms, expires_at_ms
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        adv.advisoryId,
+                        adv.gatewayId,
+                        adv.stationName,
+                        adv.severity,
+                        adv.title,
+                        adv.body,
+                        adv.issuedBy,
+                        adv.createdAtMs,
+                        adv.expiresAtMs,
+                    ),
+                )
+                if cur.rowcount > 0:
+                    advisories_merged += 1
+
+        return SyncImportResult(
+            sourceGatewayId=bundle.sourceGatewayId,
+            stored=stored,
+            duplicates=duplicates,
+            acksMerged=acks_merged,
+            advisoriesMerged=advisories_merged,
+            rejected=len(rejected_ids),
+            rejectedIds=rejected_ids,
+        )
+
+    @staticmethod
+    def _row_to_advisory(row: sqlite3.Row) -> AdvisoryResponse:
+        return AdvisoryResponse(
+            advisoryId=str(row["advisory_id"]),
+            gatewayId=str(row["gateway_id"]),
+            stationName=str(row["station_name"]),
+            severity=str(row["severity"]),
+            title=str(row["title"]),
+            body=str(row["body"]),
+            issuedBy=str(row["issued_by"]),
+            createdAtMs=int(row["created_at_ms"]),
+            expiresAtMs=int(row["expires_at_ms"]),
+        )
 
     def _row_to_incident(
         self,
         conn: sqlite3.Connection,
         row: sqlite3.Row,
         include_events: bool,
+        now_ms: Optional[int] = None,
     ) -> IncidentResponse:
         loc = None
         if row["latitude"] is not None and row["longitude"] is not None:
@@ -476,6 +736,18 @@ class GatewayStore:
             ]
 
         row_keys = set(row.keys())
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
+        sig_verified = bool(row["signature_verified"]) if "signature_verified" in row_keys else False
+        affected = int(row["affected_people"]) if row["affected_people"] is not None else None
+        triage_score, triage_reasons = compute_triage(
+            priority=int(row["priority"]),
+            affected_people=affected,
+            created_at_ms=int(row["created_at_ms"]),
+            delivery_state=str(row["delivery_state"]),
+            signature_verified=sig_verified,
+            has_location=(loc is not None),
+            now_ms=ts,
+        )
         return IncidentResponse(
             messageId=str(row["message_id"]),
             originDeviceId=str(row["origin_device_id"]),
@@ -487,13 +759,15 @@ class GatewayStore:
             priority=int(row["priority"]),
             content=str(row["content"]),
             location=loc,
-            affectedPeople=int(row["affected_people"]) if row["affected_people"] is not None else None,
+            affectedPeople=affected,
             protocolVersion=int(row["protocol_version"]),
             hopsRemaining=int(row["hops_remaining"]),
             immutableDigest=str(row["immutable_digest"]),
             deliveryState=str(row["delivery_state"]),
-            signatureVerified=bool(row["signature_verified"]) if "signature_verified" in row_keys else False,
+            signatureVerified=sig_verified,
             senderKeyFingerprint=row["sender_key_fingerprint"] if "sender_key_fingerprint" in row_keys else None,
+            triageScore=triage_score,
+            triageReasons=triage_reasons,
             responderAckBy=row["responder_ack_by"],
             responderAckNote=row["responder_ack_note"],
             responderAckAtMs=int(row["responder_ack_at_ms"]) if row["responder_ack_at_ms"] is not None else None,

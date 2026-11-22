@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -76,10 +76,90 @@ class IncidentResponse(BaseModel):
     deliveryState: str
     signatureVerified: bool = False
     senderKeyFingerprint: Optional[str] = None
+    triageScore: int = 0
+    triageReasons: list[str] = Field(default_factory=list)
     responderAckBy: Optional[str] = None
     responderAckNote: Optional[str] = None
     responderAckAtMs: Optional[int] = None
     relayEvents: list[RelayEventResponse] = Field(default_factory=list)
+
+
+class RelayPacketRequest(BaseModel):
+    packet: str = Field(min_length=12, max_length=24_000)
+
+
+class RelayPacketResponse(BaseModel):
+    packet: str
+    messageId: str
+
+
+class ClusterResponse(BaseModel):
+    clusterId: str
+    centerLat: float
+    centerLon: float
+    radiusMeters: float
+    incidentCount: int
+    unacknowledgedCount: int
+    highestPriority: int
+    totalAffectedPeople: int
+    categories: dict[str, int] = Field(default_factory=dict)
+    messageIds: list[str] = Field(default_factory=list)
+
+
+class AdvisoryCreateRequest(BaseModel):
+    severity: Literal["INFO", "WARNING", "CRITICAL"] = "WARNING"
+    title: str = Field(min_length=2, max_length=120)
+    body: str = Field(min_length=2, max_length=800)
+    issuedBy: str = Field(min_length=1, max_length=120)
+    ttlHours: int = Field(default=24, ge=1, le=72)
+
+    @field_validator("title", "body", "issuedBy")
+    @classmethod
+    def must_not_be_blank(cls, value: str) -> str:
+        trimmed = value.strip()
+        if not trimmed:
+            raise ValueError("field must not be blank")
+        return trimmed
+
+
+class AdvisoryResponse(BaseModel):
+    advisoryId: str
+    gatewayId: str
+    stationName: str
+    severity: str
+    title: str
+    body: str
+    issuedBy: str
+    createdAtMs: int
+    expiresAtMs: int
+
+
+class SyncBundleIncident(IncidentIngestRequest):
+    deliveryState: Optional[str] = None
+    receivedAtMs: Optional[int] = None
+    responderAckBy: Optional[str] = None
+    responderAckNote: Optional[str] = None
+    responderAckAtMs: Optional[int] = None
+
+
+class StationSyncBundle(BaseModel):
+    bundleVersion: int = 1
+    sourceGatewayId: str
+    sourceStationName: str
+    exportedAtMs: int
+    bundleSha256: str = ""
+    incidents: list[SyncBundleIncident] = Field(default_factory=list)
+    advisories: list[AdvisoryResponse] = Field(default_factory=list)
+
+
+class SyncImportResult(BaseModel):
+    sourceGatewayId: str
+    stored: int
+    duplicates: int
+    acksMerged: int
+    advisoriesMerged: int
+    rejected: int
+    rejectedIds: list[str] = Field(default_factory=list)
 
 
 class ReceiptResponse(BaseModel):
@@ -118,6 +198,7 @@ class HealthResponse(BaseModel):
     avgDeliveryLatencyMs: Optional[int] = None
     relayedCount: int = 0
     directCount: int = 0
+    activeAdvisoryCount: int = 0
     categoryCounts: dict[str, int] = Field(default_factory=dict)
     lanUrls: list[str] = Field(default_factory=list)
     serverTimeMs: int

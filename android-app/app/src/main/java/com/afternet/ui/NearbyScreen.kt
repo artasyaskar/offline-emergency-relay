@@ -51,6 +51,8 @@ import com.afternet.R
 import com.afternet.gateway.DiscoveredGateway
 import com.afternet.gateway.GatewayHealthResult
 import com.afternet.gateway.GatewaySyncSummary
+import com.afternet.messaging.AirGapImportOutcome
+import com.afternet.storage.CachedAdvisory
 import com.afternet.transport.BleCapabilities
 import com.afternet.transport.LinkState
 import com.afternet.transport.PeerLink
@@ -66,6 +68,8 @@ import com.afternet.ui.theme.AfternetMonoStyles
 import com.afternet.ui.theme.AfternetPalette
 import com.afternet.ui.theme.AfternetTheme
 import com.afternet.ui.theme.SemanticTone
+import com.afternet.util.PowerHealth
+import com.afternet.util.PowerHealthState
 import kotlinx.coroutines.launch
 
 /**
@@ -89,6 +93,9 @@ fun NearbyScreen(
     onSyncGateway: (suspend (String) -> GatewaySyncSummary)? = null,
     backgroundRelayRunning: Boolean = false,
     onDiscoverGateways: (suspend () -> List<DiscoveredGateway>)? = null,
+    powerHealth: PowerHealthState? = null,
+    advisories: List<CachedAdvisory> = emptyList(),
+    onImportAirGapPacket: (suspend (String) -> AirGapImportOutcome)? = null,
 ) {
     val context = LocalContext.current
     val colors = AfternetTheme.colors
@@ -286,6 +293,39 @@ fun NearbyScreen(
                 }
             }
 
+            val powerWarning = powerHealth?.let { PowerHealth.classifyWarning(it) }
+            if (powerWarning != null) {
+                item(key = "power_health_card") {
+                    AfternetSurfaceCard(tone = colors.warning) {
+                        Text(
+                            text = powerWarning.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.warning.onContainer,
+                        )
+                        Text(
+                            text = powerWarning.detail,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.warning.onContainer,
+                        )
+                        if (powerWarning.needsBatteryExemptionAction) {
+                            OutlinedButton(
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Text("Open Android Battery Optimization Settings")
+                            }
+                        }
+                    }
+                }
+            }
+
             item(key = "peers_header") {
                 SectionHeader(
                     title = "Connected & active peers",
@@ -468,6 +508,98 @@ fun NearbyScreen(
                                 text = msg,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (gatewayMessageOk) colors.success.onContainer else colors.critical.accent,
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (onImportAirGapPacket != null) {
+                item(key = "airgap_import_card") {
+                    var packetInput by remember { mutableStateOf("") }
+                    var importing by remember { mutableStateOf(false) }
+                    var importFeedback by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+
+                    AfternetSurfaceCard {
+                        Text(
+                            text = "Air-Gapped Packet Import (QR / SMS)",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textPrimary,
+                        )
+                        Text(
+                            text = "Paste an AFTERNET:V1: report packet or AFTERNET:ACK: confirmation code received from a scanned QR code or text message without Bluetooth or Wi-Fi.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary,
+                        )
+                        OutlinedTextField(
+                            value = packetInput,
+                            onValueChange = { packetInput = it },
+                            label = { Text("Relay / Receipt Code") },
+                            placeholder = { Text("AFTERNET:V1:... or AFTERNET:ACK:...") },
+                            minLines = 2,
+                            maxLines = 4,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Button(
+                            enabled = !importing && packetInput.isNotBlank(),
+                            onClick = {
+                                importing = true
+                                scope.launch {
+                                    val res = onImportAirGapPacket(packetInput)
+                                    importFeedback = when (res) {
+                                        is AirGapImportOutcome.ImportedMessage -> {
+                                            packetInput = ""
+                                            true to if (res.duplicate) {
+                                                "Report ${res.messageId.take(8)}… is already stored locally."
+                                            } else {
+                                                "Verified and stored SOS ${res.messageId.take(8)}… locally; queued for relay."
+                                            }
+                                        }
+                                        is AirGapImportOutcome.AppliedReceipt -> {
+                                            packetInput = ""
+                                            true to "Responder confirmation by ${res.responderName} recorded for ${res.messageId.take(8)}…."
+                                        }
+                                        is AirGapImportOutcome.Rejected -> false to res.reason
+                                    }
+                                    importing = false
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AfternetPalette.DeepTeal,
+                                contentColor = Color.White,
+                            ),
+                        ) {
+                            Text(if (importing) "Verifying…" else "Import Air-Gapped Packet")
+                        }
+                        importFeedback?.let { (ok, text) ->
+                            Text(
+                                text = text,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (ok) colors.success.onContainer else colors.critical.accent,
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (advisories.isNotEmpty()) {
+                item(key = "cached_advisories_card") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionHeader(
+                            title = "Station Safety Advisories",
+                            subtitle = "Cached during local gateway sync",
+                        )
+                        advisories.take(3).forEach { adv ->
+                            HonestNoticeBanner(
+                                title = "[${adv.severity}] ${adv.title}",
+                                body = "${adv.body}\n— ${adv.issuedBy} (${adv.stationName})",
+                                tone = if (adv.severity == "CRITICAL") colors.critical else colors.info,
+                                icon = Icons.Outlined.Info,
                             )
                         }
                     }

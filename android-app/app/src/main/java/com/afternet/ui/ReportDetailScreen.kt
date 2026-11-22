@@ -48,13 +48,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.afternet.R
 import com.afternet.protocol.DeliveryState
+import com.afternet.protocol.EmergencyBody
+import com.afternet.protocol.Location
 import com.afternet.protocol.MessageCrypto
+import com.afternet.protocol.OfflineRelayPacket
+import com.afternet.protocol.QrMatrix
 import com.afternet.storage.PeerDeliveryEntity
 import com.afternet.storage.RelayEventEntity
 import com.afternet.storage.ReportRepository
 import com.afternet.storage.ReportRow
 import com.afternet.ui.components.AfternetSurfaceCard
 import com.afternet.ui.components.HonestNoticeBanner
+import com.afternet.ui.components.QrCodeCanvas
 import com.afternet.ui.components.SavedConfirmationBanner
 import com.afternet.ui.components.StatusPill
 import com.afternet.ui.theme.AfternetMonoStyles
@@ -108,6 +113,8 @@ fun ReportDetailContent(
     val clipboard = LocalClipboardManager.current
     var confirmCancel by remember { mutableStateOf(false) }
     var copiedNotice by remember { mutableStateOf(false) }
+    var showOfflineQr by remember { mutableStateOf(false) }
+    var copiedPacketNotice by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier
@@ -352,6 +359,111 @@ fun ReportDetailContent(
                             ev.detail?.let { detail ->
                                 Text(
                                     text = detail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.textSecondary,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!row.cancelled && nowMs < row.expiresAtMs) {
+                val relayPacket = remember(row) {
+                    runCatching {
+                        OfflineRelayPacket.encodeMessage(
+                            EmergencyBody(
+                                protocolVersion = row.protocolVersion,
+                                messageId = row.messageId,
+                                originDeviceId = row.originDeviceId,
+                                createdAtMs = row.createdAtMs,
+                                expiresAtMs = row.expiresAtMs,
+                                category = row.category,
+                                priority = row.priority,
+                                content = row.content,
+                                location = if (row.latitude != null && row.longitude != null) {
+                                    Location(
+                                        lat = row.latitude,
+                                        lon = row.longitude,
+                                        accuracyM = row.locationAccuracyM,
+                                        capturedAtMs = row.locationCapturedAtMs,
+                                    )
+                                } else {
+                                    null
+                                },
+                                affectedPeople = row.affectedPeople,
+                                hopsRemaining = row.hopsRemaining,
+                                replicationRemaining = row.replicationRemaining,
+                                senderPublicKey = row.senderPublicKey,
+                                signature = row.signature,
+                            ),
+                        )
+                    }.getOrNull()
+                }
+                if (relayPacket != null) {
+                    val qrMatrix = remember(relayPacket) {
+                        runCatching { QrMatrix.encode(relayPacket) }.getOrNull()
+                    }
+                    AfternetSurfaceCard(contentPadding = PaddingValues(14.dp)) {
+                        Text(
+                            text = "Air-Gapped Relay (QR / Offline Code)",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textPrimary,
+                        )
+                        Text(
+                            text = "Share this compact AFTERNET:V1 packet screen-to-screen, via offline QR, or over SMS when Bluetooth and Wi-Fi cannot reach a gateway. Preserves ECDSA P-256 verification.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            OutlinedButton(
+                                onClick = { showOfflineQr = !showOfflineQr },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Text(if (showOfflineQr) "Hide QR" else "Show QR")
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    clipboard.setText(AnnotatedString(relayPacket))
+                                    copiedPacketNotice = true
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Text("Copy Relay Code")
+                            }
+                        }
+                        if (copiedPacketNotice) {
+                            Text(
+                                text = "Copied AFTERNET:V1 relay packet to clipboard.",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.success.onContainer,
+                            )
+                        }
+                        if (showOfflineQr) {
+                            if (qrMatrix != null) {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    QrCodeCanvas(matrix = qrMatrix)
+                                }
+                                Text(
+                                    text = "QR Version ${qrMatrix.version} (${qrMatrix.size}×${qrMatrix.size}) · ${relayPacket.length} chars",
+                                    style = AfternetMonoStyles.timestamp,
+                                    color = colors.textSecondary,
+                                )
+                            } else {
+                                Text(
+                                    text = "Report exceeds QR byte limit (${relayPacket.length} chars). Use Copy Relay Code instead.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.textSecondary,
                                 )

@@ -22,7 +22,11 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
-# Keep Room entities, projections, and generated database classes
+# Keep Room entities, projections, storage serializables, and generated database classes
+-keep,includedescriptorclasses class com.afternet.storage.**$$serializer { *; }
+-keepclassmembers class com.afternet.storage.** {
+    *** Companion;
+}
 -keep class com.afternet.storage.*Entity { *; }
 -keep class com.afternet.storage.*Row { *; }
 -keep class * extends androidx.room.RoomDatabase { *; }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,6 +31,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.afternet.BuildConfig
 import com.afternet.R
 import com.afternet.location.LastKnownLocation
+import com.afternet.storage.MedicalProfile
 import com.afternet.storage.ThemePreference
 import com.afternet.transport.BleCapabilities
 import com.afternet.ui.components.AfternetSurfaceCard
@@ -56,6 +60,7 @@ import com.afternet.ui.theme.AfternetMonoStyles
 import com.afternet.ui.theme.AfternetTheme
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     localDeviceId: String,
@@ -69,6 +74,8 @@ fun SettingsScreen(
     onOpenDiagnostics: (() -> Unit)?,
     modifier: Modifier = Modifier,
     signingKeyFingerprint: String? = null,
+    medicalProfile: MedicalProfile? = null,
+    onSaveMedicalProfile: ((MedicalProfile) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val colors = AfternetTheme.colors
@@ -237,6 +244,96 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
+            }
+
+            // Optional Local-Only Medical / ICE Card
+            if (onSaveMedicalProfile != null) {
+                var bloodType by remember(medicalProfile) { mutableStateOf(medicalProfile?.bloodType.orEmpty()) }
+                var medicalNotes by remember(medicalProfile) { mutableStateOf(medicalProfile?.medicalNotes.orEmpty()) }
+                var emergencyContact by remember(medicalProfile) { mutableStateOf(medicalProfile?.emergencyContact.orEmpty()) }
+                var iceSavedMsg by remember { mutableStateOf<String?>(null) }
+
+                AfternetSurfaceCard {
+                    Text(
+                        text = "Emergency Medical / ICE Card (Optional)",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                    )
+                    Text(
+                        text = "Saved locally on this phone only so you can attach it with 1 tap when creating an SOS. Never broadcast over Bluetooth passively.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-").forEach { group ->
+                            FilterChip(
+                                selected = bloodType == group,
+                                onClick = { bloodType = if (bloodType == group) "" else group },
+                                label = { Text(group) },
+                                modifier = Modifier.defaultMinSize(minHeight = 44.dp),
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = medicalNotes,
+                        onValueChange = { medicalNotes = it },
+                        label = { Text("Allergies / Critical Conditions") },
+                        placeholder = { Text("e.g., Diabetes, Penicillin allergy") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = emergencyContact,
+                        onValueChange = { emergencyContact = it },
+                        label = { Text("Emergency Contact Name / Relationship") },
+                        placeholder = { Text("e.g., Sara (Sister)") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = {
+                                onSaveMedicalProfile(MedicalProfile(bloodType, medicalNotes, emergencyContact))
+                                iceSavedMsg = "Local ICE card saved."
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Text("Save Local ICE Card")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                bloodType = ""
+                                medicalNotes = ""
+                                emergencyContact = ""
+                                onSaveMedicalProfile(MedicalProfile())
+                                iceSavedMsg = "Local ICE card cleared."
+                            },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Text("Clear")
+                        }
+                    }
+                    iceSavedMsg?.let { msg ->
+                        Text(
+                            text = msg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.success.onContainer,
+                        )
+                    }
+                }
             }
 
             // About AFTERNET

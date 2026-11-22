@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { fetchReceipts, submitCitizenIncident } from "../api";
-import type { CitizenSosPayload, LocationPayload } from "../types";
+import { fetchAdvisories, fetchReceipts, submitCitizenIncident } from "../api";
+import type { CitizenSosPayload, GatewayAdvisory, LocationPayload } from "../types";
 
 const DEVICE_ID_KEY = "afternet_web_device_id";
 const ECDSA_KEY_KEY = "afternet_web_p256_jwk";
@@ -202,10 +202,32 @@ async function trySignWithWebCrypto(
 export function CitizenSosPortal({
   stationName,
   onSubmitted,
+  advisories: propAdvisories,
 }: {
   stationName?: string;
   onSubmitted?: () => void;
+  advisories?: GatewayAdvisory[];
 }) {
+  const [fetchedAdvisories, setFetchedAdvisories] = useState<GatewayAdvisory[]>([]);
+  const visibleAdvisories = propAdvisories ?? fetchedAdvisories;
+
+  useEffect(() => {
+    if (propAdvisories !== undefined) return;
+    let cancelled = false;
+    const loadAdv = () => {
+      fetchAdvisories()
+        .then((rows) => {
+          if (!cancelled) setFetchedAdvisories(rows);
+        })
+        .catch(() => {});
+    };
+    loadAdv();
+    const timer = window.setInterval(loadAdv, 10_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [propAdvisories]);
   const [deviceId] = useState<string>(() => getOrCreateDeviceId());
   const [category, setCategory] = useState("MEDICAL");
   const [priority, setPriority] = useState(1);
@@ -400,6 +422,34 @@ export function CitizenSosPortal({
           and GPS APIs, so LAN submissions automatically use the <strong>Unsigned Protocol v1 (SHA-256
           integrity)</strong> fallback and accept manual coordinates.
         </div>
+
+        {visibleAdvisories.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }} aria-label="Station safety advisories">
+            <div className="meta-label">Verified Station Advisories</div>
+            {visibleAdvisories.map((adv) => (
+              <div
+                key={adv.advisoryId}
+                className={`advisory-banner ${
+                  adv.severity === "CRITICAL"
+                    ? "advisory-critical"
+                    : adv.severity === "WARNING"
+                    ? "advisory-warning"
+                    : "advisory-info"
+                }`}
+              >
+                <div className="row-between">
+                  <strong>
+                    [{adv.severity}] {adv.title}
+                  </strong>
+                  <span className="mono" style={{ fontSize: "0.74rem" }}>
+                    {adv.issuedBy}
+                  </span>
+                </div>
+                <div>{adv.body}</div>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div>
           <div className="meta-label" style={{ marginBottom: 8 }}>

@@ -5,11 +5,13 @@ import android.content.Context
 import com.afternet.devtest.DevSwitches
 import com.afternet.devtest.DeveloperMessageTest
 import com.afternet.gateway.LocalGatewayClient
+import com.afternet.messaging.AirGapPacketImporter
 import com.afternet.messaging.IncomingMessageHandler
 import com.afternet.messaging.OutgoingDelivery
 import com.afternet.protocol.FrameKind
 import com.afternet.storage.AfternettDatabase
 import com.afternet.storage.AppPreferences
+import com.afternet.storage.CachedAdvisory
 import com.afternet.storage.DeviceSigningKey
 import com.afternet.storage.ReportRepository
 import com.afternet.transport.BleCapabilityDetector
@@ -53,6 +55,9 @@ class AfternetApplication : Application() {
     lateinit var gatewayClient: LocalGatewayClient
         private set
 
+    lateinit var airGapImporter: AirGapPacketImporter
+        private set
+
     /** Developer-only BLE message test. Exposed only in debug builds. */
     lateinit var devTest: DeveloperMessageTest
         private set
@@ -87,6 +92,28 @@ class AfternetApplication : Application() {
             repository = reports,
             localDeviceId = localDeviceId,
             onResponderReceiptRecorded = { messageId -> delivery.onResponderReceiptAvailable(messageId) },
+            onAdvisoriesPulled = { list ->
+                preferences.setCachedAdvisories(
+                    list.map {
+                        CachedAdvisory(
+                            advisoryId = it.advisoryId,
+                            gatewayId = it.gatewayId,
+                            stationName = it.stationName,
+                            severity = it.severity,
+                            title = it.title,
+                            body = it.body,
+                            issuedBy = it.issuedBy,
+                            createdAtMs = it.createdAtMs,
+                            expiresAtMs = it.expiresAtMs,
+                        )
+                    },
+                )
+            },
+        )
+        airGapImporter = AirGapPacketImporter(
+            repository = reports,
+            onMessageStored = { _, fromPeerId -> delivery.onLocalInventoryChanged(excludePeerId = fromPeerId) },
+            onReceiptApplied = { messageId -> delivery.onResponderReceiptAvailable(messageId) },
         )
         val incoming = IncomingMessageHandler(
             repository = reports,
