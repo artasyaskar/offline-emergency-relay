@@ -43,8 +43,10 @@ from .schemas import (
     RelayPacketRequest,
     RelayPacketResponse,
     ResponderAckRequest,
+    SitrepResponse,
     StationSyncBundle,
     SyncImportResult,
+    WelfareCheckInItem,
 )
 from .triage import compute_clusters
 from .validation import validate_incident
@@ -161,7 +163,7 @@ def create_app(
 
     app = FastAPI(
         title="AFTERNET Local Emergency Gateway",
-        version="0.6.0-rc",
+        version="0.7.0-rc",
         description="Internet-independent local LAN emergency report ingestion and responder gateway.",
         lifespan=lifespan,
     )
@@ -240,7 +242,9 @@ def create_app(
             relayedCount=s.relayed_count,
             directCount=s.direct_count,
             activeAdvisoryCount=s.active_advisory_count,
+            welfareCheckInCount=s.welfare_checkin_count,
             categoryCounts=s.category_counts,
+            resourceCounts=s.resource_counts,
             lanUrls=_detect_lan_urls(listen_port),
             serverTimeMs=now,
         )
@@ -265,6 +269,15 @@ def create_app(
     def list_clusters(radiusM: float = Query(default=250.0, ge=50.0, le=5000.0)) -> list[ClusterResponse]:
         incidents = store.list_incidents(sort="triage", now_ms=now_fn())
         return compute_clusters(incidents, radius_m=radiusM)
+
+    @app.get("/api/v1/welfare", response_model=list[WelfareCheckInItem])
+    def search_welfare(q: str = Query(..., min_length=2, max_length=120)) -> list[WelfareCheckInItem]:
+        """Privacy-scoped survivor check-in lookup returning ONLY `[SAFE CHECK-IN]` records."""
+        return store.search_welfare_checkins(query=q, now_ms=now_fn())
+
+    @app.get("/api/v1/sitrep", response_model=SitrepResponse)
+    def get_sitrep() -> SitrepResponse:
+        return store.generate_sitrep(station_name=resolved_station, now_ms=now_fn())
 
     @app.get("/api/v1/incidents", response_model=list[IncidentResponse])
     def list_incidents(
@@ -526,6 +539,16 @@ def create_app(
         @app.get("/", include_in_schema=False)
         def serve_index() -> FileResponse:
             return FileResponse(str(resolved_dist / "index.html"))
+
+        if (resolved_dist / "sw.js").is_file():
+            @app.get("/sw.js", include_in_schema=False)
+            def serve_sw() -> FileResponse:
+                return FileResponse(str(resolved_dist / "sw.js"), media_type="application/javascript")
+
+        if (resolved_dist / "manifest.webmanifest").is_file():
+            @app.get("/manifest.webmanifest", include_in_schema=False)
+            def serve_manifest() -> FileResponse:
+                return FileResponse(str(resolved_dist / "manifest.webmanifest"), media_type="application/manifest+json")
 
     return app
 

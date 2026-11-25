@@ -1,106 +1,69 @@
 # AFTERNET Requirements
 
-**Version:** 2.0
-**Status legend:** `Designed` = written in the design. `Implemented` = code exists and compiles. `Validated` = tested on physical phones with recorded evidence.
+**Version:** 3.0 (`v0.7.0-rc`)  
+**Updated:** 2026-11-25  
+**Status legend:** `Designed` = written in the design. `Implemented` = code compiles cleanly. `Automated Tested` = verified by passing JVM/Room/Compose/FastAPI automated tests (incl. software simulation). `Physically Validated` = verified on real Android hardware with sanitized evidence recorded under `docs/validation/`.
 
 ## 1. Product statement
 
-AFTERNET is an open, cross-platform, internet-independent emergency communication protocol for participating Android and iOS devices. It uses native Bluetooth transports and store-carry-forward routing.
+AFTERNET is an open, cross-platform, internet-independent emergency communication and store-carry-forward networking platform for participating Android devices (native BLE GATT + air-gap QR), any iPhone or Android browser on local Wi-Fi (Universal Citizen SOS Portal `?mode=sos` + offline Service Worker + QR outbox fallback), and federated local emergency gateways (FastAPI + WAL SQLite + React/SVG command console + Kiro stdio MCP integration).
 
-AFTERNET is not a universal alert system. Two devices can exchange data only when both run a compatible AFTERNET app. A phone without AFTERNET cannot be forced to receive a report. Universal public alerts require carrier-level Cell Broadcast, which is outside this project.
+AFTERNET is not a universal carrier alert system. Opportunistic BLE transfers happen only between participating devices running compatible AFTERNET software (or air-gap `AFTERNET:V1:`/`AFTERNET:ACK:` QR exchange); universal public alerts require carrier Cell Broadcast, which is outside this project.
 
 ## 2. Principles
 
-- **P1. Local first.** An SOS is saved on the creating phone before any networking. No network or peer is required to create or keep a report.
-- **P2. No central server.** Core functions do not depend on the internet, a cloud service or a gateway.
-- **P3. Honest status.** The app never states that help is coming unless a responder acknowledged the report. A peer's storage is not rescue.
-- **P4. Cross-platform by design.** No requirement or behaviour depends on a manufacturer or model. Compatibility comes from protocol negotiation and runtime capabilities.
-- **P5. No hidden background claims.** Background relay is best effort and limited by the OS. The UI shows the real state.
+- **P1. Local first.** An SOS or `[SAFE CHECK-IN]` is saved on the creating device before any networking. No network or peer is required to create or retain a report.
+- **P2. No central server.** Core functions do not depend on the internet, cloud APIs, or mobile carrier networks.
+- **P3. Honest status.** Saving locally, peer storage (`RECEIVED_BY_PEER`), forwarding (`FORWARDED`), and gateway ingestion (`RECEIVED_BY_GATEWAY`) never claim help is dispatched. Only an explicit authorized responder action sets `ACKNOWLEDGED_BY_RESPONDER`.
+- **P4. Cross-platform by design.** Zero manufacturer/model conditionals. Interoperability comes from runtime capability detection (`BleCapabilityDetector`), protocol negotiation, and canonical golden vectors (`docs/protocol-test-vectors-v1.json`).
+- **P5. Honest background & security disclosure.** Background relay (`RelayService`) and unencrypted v1 SQLite / cleartext BLE-LAN boundaries are explicitly surfaced in code, UI, and threat model documentation.
 
 ## 3. Local emergency functions
 
 | ID | Requirement | Status |
 |---|---|---|
-| L1 | Create an SOS with category, priority, description (1 to 1000 UTF-8 bytes) and optional location. | Designed |
-| L2 | Location is attached only when the user enables it for that report. | Designed |
-| L3 | The report is committed to local storage before the user sees a success message. | Designed |
-| L4 | Reports survive app restart, force-close and device reboot. | Designed |
-| L5 | Incident history and detail view work offline. | Designed |
-| L6 | The user can cancel a report before it expires. Cancelling stops forwarding. | Designed |
-| L7 | Each report has a UUID `messageId`, origin device ID and timestamps. | Designed (protocol). Storage model to be aligned. |
+| L1 | Create an SOS across 7 categories + priority `1–5` + description (`1..1000` UTF-8 bytes), 1-tap quick templates, voluntary `[SAFE CHECK-IN]` preset, and optional affected-people count & `24/48/72 h` TTL. | Automated Tested & Physically Validated (`v0.3.0-beta` / `v0.5.0-rc` core; `v0.6.0-rc`/`v0.7.0-rc` ICE & check-in presets Automated Tested) |
+| L2 | Location is OFF by default and attached only when explicitly enabled per report. | Physically Validated (`v0.5.0-rc`) |
+| L3 | The report is committed atomically to Room SQLite (`withTransaction`) before any UI confirmation or BLE pump. | Automated Tested & Physically Validated (`v0.5.0-rc`) |
+| L4 | Reports survive app restart, `force-stop`, and additive Room migrations (`v1 → v5`). | Automated Tested & Physically Validated (`v0.5.0-rc`) |
+| L5 | Incident history search/filters, detail view, ECDSA badge, and manual purge of expired reports work offline. | Automated Tested & Physically Validated (`v0.5.0-rc`) |
+| L6 | The user can cancel an active report cleanly, stopping onward forwarding. | Automated Tested |
+| L7 | Each report carries UUID `messageId`, random per-install `originDeviceId`, optional ICE attachment on user tap, and zero-radio Rescue Torch/Whistle tools. | Automated Tested |
 
-## 4. Transports
-
-| ID | Requirement | Status |
-|---|---|---|
-| T1 | Native BLE GATT is the primary transport. It does not require Google Play services. | Implemented (Android). Validated: No. |
-| T2 | Google Nearby Connections is an optional Android transport. It is never required for SOS or for BLE. | Designed |
-| T3 | Transports implement one interface. Each reports availability and real link state. | Implemented (Android) |
-| T4 | A transport is used only when it has an established link to the peer. No simulated fallback. | Implemented (Android) |
-| T5 | Local Wi-Fi/LAN is an optional future transport for networks without internet. | Designed |
-| T6 | Wi-Fi Direct and Wi-Fi Aware are documented as future options. They are not implemented. | Designed |
-| T7 | Advertisements contain only the AFTERNET service UUID. | Implemented (Android) |
-
-## 5. Protocol and compatibility
+## 4. Transports & air-gap fallback
 
 | ID | Requirement | Status |
 |---|---|---|
-| C1 | A versioned, language-independent protocol is documented in `docs/AFTERNET_PROTOCOL.md`. | Designed |
-| C2 | The protocol defines service and characteristic UUIDs, HELLO negotiation, capabilities, envelopes, fragmentation, reassembly, integrity, ACK/NACK, IDs, duplicates, expiry, hops, replication, routing and delivery states. | Designed |
-| C3 | Protocol version negotiation picks the highest shared version. Otherwise the link is closed. | Implemented (Kotlin) |
-| C4 | Devices report measured capabilities at runtime. | Implemented (Android) |
-| C5 | Devices are not rejected for manufacturer or model. | Implemented (Android). Enforced by design: no model checks exist. |
-| C6 | Android to iPhone and iPhone to iPhone use native CoreBluetooth with the same UUIDs and rules. | Designed (`docs/IOS_INTEROPERABILITY.md`) |
-| C7 | Google Nearby Connections is not the cross-platform BLE protocol. | Designed |
-| C8 | Compatibility claims use three statuses: designed, implemented, validated. | Designed (this document and `docs/NETWORKING_ARCHITECTURE.md`) |
+| T1 | Native BLE GATT (dual peripheral + central with RSSI nearest-peer ordering and Central-Only scan-only fallback) is the primary transport. | Automated Tested & Physically Validated (`v0.5.0-rc` two-phone BLE; Central-Only chipset awaits scan-only hardware) |
+| T2 | Google Nearby Connections is excluded from the canonical cross-platform product build (`android-poc/` is reference only). | Enforced (`android-app/`) |
+| T3 | Transports implement unified `PeerTransport` / `TransportManager` reporting live capabilities and links with no simulated fallback. | Implemented & Physically Validated |
+| T4 | Background BLE relay via opt-in `RelayService` (`connectedDevice` foreground service with Pause notification) + runtime `PowerHealth` optimization awareness. | Physically Validated (`v0.5.0-rc` FGS; `PowerHealth` Automated Tested) |
+| T5 | Opt-in local Wi-Fi/LAN sync (`LocalGatewayClient` + UDP `8766` auto-discovery) strictly confined to private RFC 1918 / loopback / `.local` URLs. | Automated Tested & Physically Validated *(via USB ADB bridge; wireless hotspot pending)* |
+| T6 | Zero-radio air-gap `AFTERNET:V1:` / `AFTERNET:ACK:` compressed packets & pure-Kotlin/TS ISO/IEC 18004 Level-L QR codes (`V1..V20`). | Automated Tested (`v0.6.0-rc` / `v0.7.0-rc` browser QR outbox) |
+| T7 | BLE advertisements carry only the fixed 128-bit AFTERNET service UUID (zero user data, content, coordinates, or permanent device ID). | Physically Validated |
+
+## 5. Protocol and cross-platform compatibility
+
+| ID | Requirement | Status |
+|---|---|---|
+| C1 | Normative language-independent protocol (`docs/AFTERNET_PROTOCOL.md`) backed by canonical golden vectors (`docs/protocol-test-vectors-v1.json`). | Automated Tested (Kotlin `:protocol` & Python `pytest`) |
+| C2 | Frame fragmentation/reassembly, SHA-256 envelopes, ECDSA P-256 (`MessageCrypto`), `ReceiptBody`, `INVENTORY`, and deterministic `EmergencyIntelligence` tags. | Automated Tested |
+| C3 | Protocol version negotiation picks highest shared version and resolves duplicate links deterministically by lower `deviceId`. | Automated Tested & Physically Validated |
+| C4 | Runtime capability detection (`BleCapabilityDetector`) reports actual adapter/permission/server/advertiser status cleanly with zero manufacturer/model branches. | Physically Validated |
+| C5 | Native iOS Swift CoreBluetooth + CryptoKit package authored under `ios/AfternetIOS/` against `docs/protocol-test-vectors-v1.json`. | Implemented *(macOS/Xcode compile & physical iPhone BLE `BLOCKED` pending Apple hardware; immediate Safari access via `/?mode=sos`)* |
 
 ## 6. Routing and reliability
 
 | ID | Requirement | Status |
 |---|---|---|
-| R1 | Each holder stores each message once, keyed by `messageId`. | Designed (protocol). Not implemented. |
-| R2 | Duplicate arrivals are not stored twice and do not reset budgets. | Designed |
-| R3 | Inventory exchange: send only messages the peer does not list. | Designed. Not implemented. |
-| R4 | Priority order: 1 first, then oldest. | Designed. Pure function implemented (`Routing.transferOrder`). |
-| R5 | Hop and replication budgets follow binary spray. | Designed. Pure function implemented. Not wired. |
-| R6 | Expired messages are not forwarded. | Designed. Partly implemented (validation). |
-| R7 | A receiver sends ACK only after its storage transaction commits. | Designed. Not implemented (no storage). |
-| R8 | Sender retries: 3 attempts, 10 s ACK timeout, 2 s and 4 s backoff. | Designed. Not implemented. |
-| R9 | A successful radio write is never treated as delivery. | Designed. Enforced at API level (`send` returns transport success only). |
-| R10 | Interrupted transfers are recovered without duplicates. | Designed. Not implemented. |
+| R1–R2 | Single storage keyed by `messageId`; idempotent `DUPLICATE_STORED` and conflicting-payload rejection (`NACK CONFLICTING_DUPLICATE` / `HTTP 409`). | Automated Tested & Physically Validated |
+| R3–R6 | Paginated `INVENTORY` / `INVENTORY_REQUEST`, RSSI nearest-peer priority + oldest-first ordering, binary spray-and-wait copy conservation, hop/TTL expiry enforcement. | Automated Tested (`21`-scenario 3-node software simulation) & Physically Validated (`2`-phone `8+8=16` split; 3-phone physical pending) |
+| R7–R10 | Persist-before-`ACK STORED`, retry backoff, closed-loop BLE `RECEIPT` return propagation (`Gateway → Carrier → Origin`), and persistent `relay_events` audit timeline. | Automated Tested & Physically Validated (`v0.5.0-rc` 2-phone `A → B → Gateway → B → A`) |
 
-## 7. Background relay
+## 7. Privacy, security & local responder gateways
 
 | ID | Requirement | Status |
 |---|---|---|
-| B1 | The user turns relay mode on and off. It is off by default. | Designed |
-| B2 | A visible foreground notification shows while relay is active. | Designed. Stub service exists. |
-| B3 | The UI shows whether the phone is advertising, scanning, connected, or stopped by the OS. | Designed. Partly implemented (foreground status screen). |
-| B4 | Background limits are documented. No guarantee is claimed. | Designed |
-| B5 | Relay state is restored after process recreation, without claiming an unbroken connection. | Designed |
-
-## 8. Privacy and security
-
-| ID | Requirement | Status |
-|---|---|---|
-| S1 | Device identifier is a random per-install UUID. It is not tied to a phone number or account. | Implemented (Android) |
-| S2 | Reports and the identifier are excluded from OS backup. | Implemented (Android rules) |
-| S3 | Message integrity uses SHA-256 over the body. | Implemented (Kotlin) |
-| S4 | Message authenticity (signatures) is future work. Content is treated as unverified. | Designed |
-| S5 | Encryption at rest for the local database. | Designed as future work. Not implemented. Must not be claimed. |
-| S6 | Link encryption for message characteristics. | Future option. Not implemented. |
-
-## 9. Responders and gateways
-
-| ID | Requirement | Status |
-|---|---|---|
-| G1 | A gateway device (for example a responder's phone or a laptop) can receive reports and returns `RECEIVED_BY_GATEWAY` after storage. | Designed |
-| G2 | `ACKNOWLEDGED_BY_RESPONDER` is set only by an authorized responder action. | Designed. Not implemented. |
-| G3 | Responder authentication and dashboard. | Future milestone |
-
-## 10. Development rules
-
-- Build the Android application first. Keep iOS as a documented design until a Mac and iPhone are available.
-- Do not delay the local SOS flow for the transport work. Storage and SOS UI come before routing.
-- Claims about compatibility, networking or background behaviour require the matching evidence in section 6 of `docs/NETWORKING_ARCHITECTURE.md`.
-- The original `android-poc/` project is reference material. It is not migrated blindly.
+| S1–S4 | Random UUID `deviceId`, OS backup exclusions, hardware-backed `AndroidKeyStore` ECDSA P-256 signing, and TOFU `originDeviceId` key pinning rejecting swaps/downgrades. | Automated Tested & Physically Validated (`v0.5.0-rc`) |
+| S5–S6 | Unencrypted v1 Room/SQLite at rest & plaintext GATT/private-LAN JSON explicitly disclosed (`docs/SECURITY_THREAT_MODEL.md`). Air-gap decompression strictly capped at `16,384` bytes. | Automated Tested & Documented |
+| G1–G3 | FastAPI + WAL SQLite gateway (`v0.7.0-rc`) with explainable triage, Haversine clustering, `[SAFE CHECK-IN]` lookup (`/api/v1/welfare`), UN-OCHA/NATO `SITREP`, advisories, station sync bundles, token-gated `ACKNOWLEDGED_BY_RESPONDER`, offline PWA React console, and stdio Kiro MCP server (`mcp_server.py`). | Automated Tested & Physically Validated *(v0.5.0-rc USB ADB bridge; v0.6–v0.7 features Automated Tested)* |

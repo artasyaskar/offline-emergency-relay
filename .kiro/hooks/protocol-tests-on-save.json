@@ -4,7 +4,7 @@
     {
       "name": "Run protocol tests after protocol source changes",
       "trigger": "PostFileSave",
-      "description": "Runs scripts/run-protocol-tests.ps1 (protocol JVM tests, no device) after any protocol Kotlin source file is saved. Verified: the script exits 0 with 9 passing tests.",
+      "description": "Runs scripts/run-protocol-tests.ps1 (25 pure-JVM protocol tests, no device) after any protocol Kotlin source file is saved.",
       "matcher": "protocol[\\\\/]src[\\\\/].*\\.kt$",
       "action": {
         "type": "command",

@@ -2,7 +2,7 @@
 
 **Domain:** `.kiro/specs/ios-interoperability/`  
 **Normative design:** [docs/IOS_INTEROPERABILITY.md](../../../docs/IOS_INTEROPERABILITY.md), [docs/AFTERNET_PROTOCOL.md](../../../docs/AFTERNET_PROTOCOL.md)  
-**Status:** `IMPLEMENTED (Protocol + Swift Package authored; Xcode compile & physical iPhone validation BLOCKED pending macOS/Xcode/iPhone hardware)`
+**Status:** `IMPLEMENTED (Protocol + Swift Package authored against golden vectors; Xcode compile & physical iPhone BLE validation BLOCKED pending macOS/Xcode/iPhone hardware; immediate zero-install Safari Citizen access ready via Gateway PWA Portal /?mode=sos)`
 
 ## Constraints
 
@@ -17,4 +17,4 @@
 | IOS-1 | Interoperability specification (`docs/IOS_INTEROPERABILITY.md`) | `IMPLEMENTED` | — |
 | IOS-2 | Cross-platform JSON/frame/ECDSA test vectors (`docs/protocol-test-vectors-v1.json`, verified in `:protocol:test` & `pytest`) | `AUTOMATED_TESTED` | — |
 | IOS-3 | Swift Package (`ios/AfternetIOS/`): `AfternetProtocol.swift`, `CoreBluetoothTransport.swift`, `AfternetProtocolTests.swift` | `IMPLEMENTED` *(source authored)* | Xcode compile / `swift test` requires macOS/Xcode toolchain |
-| IOS-4 | Physical iPhone ↔ iPhone and Android ↔ iPhone validation | `BLOCKED` | Needs physical iPhone + macOS |
+| IOS-4 | Physical iPhone ↔ iPhone and Android ↔ iPhone validation | `BLOCKED` | Needs physical iPhone + macOS *(iPhone Safari supported today via `CitizenSosPortal.tsx` `?mode=sos` + offline Service Worker + QR outbox fallback)* |

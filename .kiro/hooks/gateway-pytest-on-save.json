@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run gateway & MCP tests on backend change",
+      "trigger": "PostFileSave",
+      "description": "Runs FastAPI local gateway, triage/clustering, air-gap QR packet, welfare check-in, SITREP, federation, and stdio MCP JSON-RPC pytest checks after gateway backend edits.",
+      "matcher": "gateway[\\\\/]backend[\\\\/].*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "gateway\\backend\\.venv\\Scripts\\python.exe -m pytest -v gateway\\backend\\tests\\test_gateway.py",
+        "timeout": 120
+      }
+    }
+  ]
+}

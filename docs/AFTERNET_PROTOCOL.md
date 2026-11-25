@@ -397,15 +397,16 @@ Each device keeps its own view of each message. These states are local.
 
 ## 12. Security and privacy
 
-| Item | Version 1 (`v0.4.0-rc`) behaviour |
+| Item | Version 1 (`v0.7.0-rc`) behaviour |
 |---|---|
 | Message integrity | SHA-256 over the body and canonical immutable digest. Detects corruption and ID conflicts. |
-| Message authenticity | Optional per-install **ECDSA P-256 (`secp256r1`, `SHA256withECDSA`)** signature over `immutableDigest` (`senderPublicKey` + `signature`), verified identically by Kotlin and Python gateway. Legacy unsigned messages remain accepted and clearly marked unsigned; central PKI certificates remain future work. |
+| Message authenticity & TOFU | Optional per-install **`AndroidKeyStore` ECDSA P-256 (`secp256r1`, `SHA256withECDSA`)** signature over `immutableDigest` (`senderPublicKey` + `signature`), verified identically by Kotlin and Python gateway (`crypto.py`), with TOFU `originDeviceId` key pinning rejecting key swaps and signature stripping once pinned. Without global CA/PKI, TOFU cannot reject a brand-new unseen origin ID; legacy unsigned messages (and cleartext LAN HTTP browser portal fallback) remain clearly marked unsigned. |
+| Air-gap compression bounds | Compact `AFTERNET:V1:` / `AFTERNET:ACK:` packets (RFC 1950 zlib + Base64Url) enforce max `24,000` chars and `16,384` decompressed bytes against zip bombs, running identical validation + ECDSA/TOFU checks on import. |
 | Confidentiality over the air | Not provided by the protocol. Characteristics carry plaintext JSON. Future work may require link encryption (bonding) for the MESSAGE characteristics. |
 | Location | Sent only when the user enabled it for that report. Coordinates are not in advertisements. |
-| Identifiers | Random per-install UUIDs and self-generated ECDSA keys. Not linked to a phone number or account. |
-| Local storage | Not encrypted in version 1. Reports and keys are excluded from OS backup. |
-| Spam and flooding | Not limited beyond budgets and TTL. Rate limiting is future work. |
+| Identifiers & local ICE card | Random per-install UUIDs and self-generated ECDSA keys. Optional local ICE card attaches to SOS content only when explicitly tapped. |
+| Local storage | Not encrypted in version 1. Reports, ICE preferences, and key metadata are excluded from OS backup. Encryption at rest is a later milestone. |
+| Spam and flooding | Bounded by budgets, TTL, cooldowns, and `X-Responder-Token` on gateway responder actions/advisories/sync import. Rate limiting per peer is future work. |
 
 ---
 
@@ -440,16 +441,17 @@ The Kotlin reference values are in `protocol/src/main/kotlin/com/afternet/protoc
 
 | Element | Designed | Implemented | Physically validated |
 |---|---|---|---|
-| Envelope, digest, fragmentation, reassembly | Yes | Yes (Kotlin, `protocol/`). Automated JVM tests committed (`ProtocolCoreTest`). | Pair-level (realme-itel, realme-SEGO, realme-Samsung, small & 900-byte). |
-| HELLO, MESSAGE, ACK/NACK, INVENTORY, RECEIPT body codecs | Yes | Yes (Kotlin + Python gateway `/api/v1/receipts`). Automated JVM & pytest suites passing. | Pair-level (`HELLO`, `MESSAGE`, `ACK/NACK`, `PING/PONG` on `v0.3.0-beta`/`v0.1.0-alpha`); `RECEIPT` & UDP discovery automated only (`v0.4.0-rc`). |
-| Message validation & ECDSA P-256 signatures (`MessageCrypto`) | Yes | Yes (Kotlin `protocol/` + Android `DeviceSigningKey` + Python `crypto.py`). Unsigned v1 backward-compatible. | Pair-level digest & conflict NACK on `v0.3.0-beta`; ECDSA P-256 cross-language signing automated (`v0.4.0-rc`). |
+| Envelope, digest, fragmentation, reassembly | Yes | Yes (Kotlin, `protocol/`). Automated JVM tests committed (`ProtocolCoreTest`, `docs/protocol-test-vectors-v1.json`). | Pair-level (realme-itel, realme-SEGO, realme-Samsung, small & 900-byte). |
+| HELLO, MESSAGE, ACK/NACK, INVENTORY, RECEIPT body codecs & `EmergencyIntelligence` | Yes | Yes (Kotlin + Python gateway `/api/v1/receipts`, `/api/v1/welfare`, `/api/v1/sitrep`). Automated JVM & pytest suites passing. | Pair-level (`HELLO`, `MESSAGE`, `ACK/NACK`, `PING/PONG` on `v0.1.0-alpha`/`v0.3.0-beta`; `RECEIPT` & UDP discovery on `v0.5.0-rc`). |
+| Message validation, `AndroidKeyStore` ECDSA P-256 signatures & TOFU pinning | Yes | Yes (Kotlin `protocol/` + Android `DeviceSigningKey` + Python `crypto.py`). Unsigned v1 backward-compatible for unpinned origins. | `v0.5.0-rc` hardware acceptance (`2026-11-21` realme-itel `AndroidKeyStore` signed transfer & receipt). |
+| Air-gap compact packets (`AFTERNET:V1:`/`ACK:`) + pure-Kotlin/TS ISO/IEC 18004 `QrMatrix` | Yes | Yes (`OfflineRelayPacket`, `QrMatrix`, `relay_packet.py`, `qrMatrix.ts`, `relayPacket.ts`). Automated JVM, pytest & TS builds passing. | No (pending physical re-test after `v0.5.0-rc`). |
 | Spray budgets and gateway rule | Yes | Yes (Kotlin, pure functions + automated tests). | Pair-level `8 + 8 = 16` spray split (`2026-11-21` realme-itel); multi-hop conservation automated. |
-| Delivery state enum & per-peer delivery tracking | Yes | Yes (Room `peer_delivery` + `OutgoingDelivery` + `RECEIPT` responder loop). | Pair-level (`STORED_BY_PEER` verified on 3 pairs; `RECEIVED_BY_GATEWAY`/`ACKNOWLEDGED_BY_RESPONDER` via USB bridge on `v0.3.0-beta`). |
-| Native BLE GATT transport + background `RelayService` | Yes | Yes (Kotlin, `android-app/`). `OutgoingConnectionPolicy` JVM-tested; 5-min scanner watchdog & `connectedDevice` FGS implemented. | Pair-level direct links on realme-itel, realme-SEGO, realme-Samsung (`docs/validation/`); `RelayService` OEM endurance re-test pending. |
+| Delivery state enum & per-peer delivery tracking | Yes | Yes (Room `peer_delivery` + `OutgoingDelivery` + `RECEIPT` responder loop). | Pair-level (`STORED_BY_PEER` verified on 3 pairs; `RECEIVED_BY_GATEWAY`/`ACKNOWLEDGED_BY_RESPONDER` via USB bridge on `v0.3.0-beta`/`v0.5.0-rc`). |
+| Native BLE GATT (RSSI priority + Central-Only fallback + API 33+) & background `RelayService` | Yes | Yes (Kotlin, `android-app/`). `OutgoingConnectionPolicy` JVM-tested; 5-min scanner watchdog & `connectedDevice` FGS implemented. | `v0.5.0-rc` realme-itel (`RSSI -49 dBm`, API 35/34, rotating MAC dedup, FGS; Transsion `batterylab` stops BT after ~10 min idle on Itel). Central-Only chipset pending. |
 | Direct ACK and retry loop | Yes | Yes (`IncomingMessageHandler`, `OutgoingDelivery`). | Pair-level (realme-itel lost-ACK retry; realme-SEGO & Samsung `ACK_STORED` & `DUPLICATE_STORED`). |
-| INVENTORY exchange, multi-hop routing & closed-loop `RECEIPT` propagation | Yes | Yes (`OutgoingDelivery`, `IncomingMessageHandler`, Room v5 `relay_events`, ADR 0002). Verified by 21-scenario 3-node + Gateway **SOFTWARE SIMULATION**. | No (physical 3-phone validation pending). |
-| Room persistence and ACK-after-commit | Yes | Yes (`ReportRepository`, additive Room v1→v5 migrations, 9 automated Room tests). | Pair-level (`v2 -> v4` upgrade & force-stop persistence on `2026-11-21`; `v4 -> v5` automated). |
-| iOS (CoreBluetooth) | Yes (`docs/IOS_INTEROPERABILITY.md`) | No | No |
+| INVENTORY exchange, multi-hop routing & closed-loop `RECEIPT` propagation | Yes | Yes (`OutgoingDelivery`, `IncomingMessageHandler`, Room v5 `relay_events`, ADR 0002). Verified by 21-scenario 3-node + Gateway **SOFTWARE SIMULATION**. | 2-phone `v0.5.0-rc` `A → B → Gateway → B → A` loop verified; 3-phone physical `A → B → C` pending. |
+| Room persistence and ACK-after-commit | Yes | Yes (`ReportRepository`, additive Room v1→v5 migrations, `10` automated Room tests). | `v2 -> v4` (`v0.3.0-beta`) & `v4 -> v5` + `force-stop` (`v0.5.0-rc` `2026-11-21`). |
+| iOS (`CoreBluetooth`) & Universal Browser Web Portal (`?mode=sos`) | Yes (`docs/IOS_INTEROPERABILITY.md`) | `ios/AfternetIOS/` Swift package authored against golden vectors; browser Citizen Portal + offline Service Worker + QR outbox implemented (`gateway/dashboard/`). | Xcode/iPhone BLE `BLOCKED` pending Apple hardware; mobile Wi-Fi Citizen Portal pending isolated hotspot test. |
 
 "Physically validated" requires a test on real phones with the matrix in `docs/NETWORKING_ARCHITECTURE.md`.
 

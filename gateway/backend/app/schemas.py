@@ -78,6 +78,8 @@ class IncidentResponse(BaseModel):
     senderKeyFingerprint: Optional[str] = None
     triageScore: int = 0
     triageReasons: list[str] = Field(default_factory=list)
+    isWelfareCheckIn: bool = False
+    resourceNeeds: list[str] = Field(default_factory=list)
     responderAckBy: Optional[str] = None
     responderAckNote: Optional[str] = None
     responderAckAtMs: Optional[int] = None
@@ -199,6 +201,33 @@ class HealthResponse(BaseModel):
     relayedCount: int = 0
     directCount: int = 0
     activeAdvisoryCount: int = 0
+    welfareCheckInCount: int = 0
     categoryCounts: dict[str, int] = Field(default_factory=dict)
+    resourceCounts: dict[str, int] = Field(default_factory=dict)
     lanUrls: list[str] = Field(default_factory=list)
     serverTimeMs: int
+
+
+class WelfareCheckInItem(BaseModel):
+    messageId: str
+    originDeviceIdPrefix: str
+    content: str
+    createdAtMs: int
+    receivedAtMs: int
+    location: Optional[LocationModel] = None
+    signatureVerified: bool = False
+    deliveryState: str
+    responderAckBy: Optional[str] = None
+
+
+class SitrepResponse(BaseModel):
+    gatewayId: str
+    stationName: str
+    generatedAtMs: int
+    incidentCount: int
+    unacknowledgedCriticalCount: int
+    acknowledgedCount: int
+    welfareCheckInCount: int
+    hotspotCount: int
+    resourceCounts: dict[str, int] = Field(default_factory=dict)
+    markdown: str

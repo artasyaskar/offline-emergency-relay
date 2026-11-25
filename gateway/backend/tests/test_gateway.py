@@ -567,3 +567,186 @@ def test_advisories_auth_and_multi_gateway_station_sync_federation(tmp_path: Pat
     tampered = dict(bundle)
     tampered["bundleSha256"] = "0" * 64
     assert app_b_eval.post("/api/v1/sync/bundle", json=tampered, headers={"X-Responder-Token": "station-b-secret"}).status_code == 422
+
+
+def test_welfare_checkin_privacy_resource_extraction_and_sitrep(tmp_path: Path) -> None:
+    db = tmp_path / "gw-ops.db"
+    dist_dir = Path(__file__).resolve().parent.parent.parent / "dashboard" / "dist"
+    client = TestClient(
+        create_app(
+            db_path=db,
+            clock_ms=lambda: BASE_NOW_MS,
+            dashboard_dist_dir=dist_dir,
+            station_name="Sector 4 Shelter Hub",
+        )
+    )
+
+    # 1. Urgent SOS triggers triage & deterministic operational resource tags
+    sos = sample_payload(
+        message_id=MSG_ID_1,
+        category="FLOOD",
+        priority=1,
+        content="Family with infant stranded on rooftop; 1 injured, need boat and drinking water.",
+        affected_people=4,
+    )
+    assert client.post("/api/v1/incidents", json=sos).status_code == 200
+
+    # 2. Voluntary SAFE CHECK-IN gets P5/low triage (<= 8) & hides urgent non-welfare SOS from /welfare
+    safe_msg = sample_payload(
+        message_id=MSG_ID_2,
+        category="OTHER",
+        priority=5,
+        content="[SAFE CHECK-IN] Ayesha Khan safe at North School Shelter — uninjured.",
+        affected_people=1,
+    )
+    safe_msg["originDeviceId"] = "dddddddd-0000-4000-8000-000000000004"
+    assert client.post("/api/v1/incidents", json=safe_msg).status_code == 200
+
+    listed = client.get("/api/v1/incidents?sort=triage").json()
+    assert [i["messageId"] for i in listed] == [MSG_ID_1, MSG_ID_2]
+    assert listed[0]["isWelfareCheckIn"] is False
+    assert set(listed[0]["resourceNeeds"]) >= {
+        "MEDICAL_TRAUMA",
+        "BOAT_EVACUATION",
+        "WATER_SHELTER",
+        "VULNERABLE_GROUP",
+    }
+    assert listed[1]["isWelfareCheckIn"] is True
+    assert listed[1]["triageScore"] <= 8
+
+    health = client.get("/api/v1/health").json()
+    assert health["welfareCheckInCount"] == 1
+    assert health["resourceCounts"]["BOAT_EVACUATION"] == 1
+
+    # /api/v1/welfare must ONLY return matching [SAFE CHECK-IN] items and NEVER leak urgent SOS reports
+    welfare_hits = client.get("/api/v1/welfare?q=Ayesha").json()
+    assert len(welfare_hits) == 1
+    assert welfare_hits[0]["messageId"] == MSG_ID_2
+    assert welfare_hits[0]["originDeviceIdPrefix"] == "dddddddd"
+    assert client.get("/api/v1/welfare?q=rooftop").json() == []
+
+    # SITREP Markdown generation reflects actual SQLite counts & resource demand
+    sitrep = client.get("/api/v1/sitrep").json()
+    assert sitrep["stationName"] == "Sector 4 Shelter Hub"
+    assert sitrep["incidentCount"] == 2
+    assert sitrep["welfareCheckInCount"] == 1
+    assert "# AFTERNET Field Situation Report (SITREP)" in sitrep["markdown"]
+    assert "BOAT_EVACUATION" in sitrep["markdown"]
+    assert "Sector 4 Shelter Hub" in sitrep["markdown"]
+
+    if (dist_dir / "sw.js").is_file():
+        assert client.get("/sw.js").status_code == 200
+    if (dist_dir / "manifest.webmanifest").is_file():
+        assert client.get("/manifest.webmanifest").status_code == 200
+
+
+def test_kiro_mcp_server_stdio_jsonrpc_and_golden_vectors(tmp_path: Path) -> None:
+    import json
+    import subprocess
+    import sys
+    from mcp_server import AfternetMcpServer
+
+    vectors_path = Path(__file__).resolve().parents[3] / "docs" / "protocol-test-vectors-v1.json"
+    sig_vec = json.loads(vectors_path.read_text(encoding="utf-8"))["signedEmergencyVector"]
+
+    db = tmp_path / "gw-mcp.db"
+    server = AfternetMcpServer(
+        db_path=db,
+        clock_ms=lambda: sig_vec["evalNowMs"],
+        station_name="MCP Field Station",
+        vectors_path=vectors_path,
+    )
+
+    init_resp = server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+    assert init_resp is not None and init_resp["result"]["serverInfo"]["name"] == "afternet-gateway-mcp"
+
+    tools_resp = server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    tool_names = {t["name"] for t in tools_resp["result"]["tools"]}
+    assert {
+        "afternet_gateway_health",
+        "afternet_list_triage_queue",
+        "afternet_detect_hotspots",
+        "afternet_generate_sitrep",
+        "afternet_decode_airgap_packet",
+        "afternet_verify_protocol_vectors",
+    } <= tool_names
+
+    vec_resp = server.handle_request(
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "afternet_verify_protocol_vectors", "arguments": {}}}
+    )
+    assert vec_resp["result"]["isError"] is False
+    vec_data = json.loads(vec_resp["result"]["content"][0]["text"])
+    assert vec_data["verified"] is True
+    assert vec_data["keyFingerprint"] == sig_vec["expectedKeyFingerprint"]
+
+    from app.relay_packet import encode_message_packet
+
+    pkt = encode_message_packet(sig_vec["message"])
+    ing_resp = server.handle_request(
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {"name": "afternet_decode_airgap_packet", "arguments": {"packet": pkt, "ingest": True}},
+        }
+    )
+    ing_data = json.loads(ing_resp["result"]["content"][0]["text"])
+    assert ing_data["signatureVerified"] is True
+    assert ing_data["ingestOutcome"]["status"] == "STORED"
+
+    h_resp = server.handle_request(
+        {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "afternet_gateway_health", "arguments": {}}}
+    )
+    h_data = json.loads(h_resp["result"]["content"][0]["text"])
+    assert h_data["incidentCount"] == 1
+    assert h_data["resourceCounts"]["MEDICAL_TRAUMA"] == 1
+
+    q_resp = server.handle_request(
+        {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "afternet_list_triage_queue", "arguments": {"limit": 5}}}
+    )
+    q_data = json.loads(q_resp["result"]["content"][0]["text"])
+    assert q_data["count"] == 1
+    assert q_data["incidents"][0]["triageScore"] >= 60
+
+    c_resp = server.handle_request(
+        {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "afternet_detect_hotspots", "arguments": {"radiusM": 250}}}
+    )
+    c_data = json.loads(c_resp["result"]["content"][0]["text"])
+    assert c_data["clusterCount"] == 1
+
+    bad_resp = server.handle_request(
+        {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "nonexistent_tool", "arguments": {}}}
+    )
+    assert bad_resp["error"]["code"] == -32601
+
+    # End-to-end live stdio subprocess JSON-RPC verification against the persisted SQLite DB
+    mcp_script = Path(__file__).resolve().parents[1] / "mcp_server.py"
+    stdin_lines = "\n".join(
+        [
+            json.dumps({"jsonrpc": "2.0", "id": 10, "method": "initialize", "params": {}}),
+            json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 11,
+                    "method": "tools/call",
+                    "params": {"name": "afternet_generate_sitrep", "arguments": {"stationName": "MCP Subprocess Hub"}},
+                }
+            ),
+        ]
+    ) + "\n"
+    env = {"AFTERNET_GATEWAY_DB": str(db), "PYTHONUTF8": "1"}
+    proc = subprocess.run(
+        [sys.executable, str(mcp_script)],
+        input=stdin_lines,
+        text=True,
+        capture_output=True,
+        env={**__import__("os").environ, **env},
+        timeout=15,
+        check=True,
+    )
+    out_msgs = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
+    assert len(out_msgs) == 2
+    sitrep_out = json.loads(out_msgs[1]["result"]["content"][0]["text"])
+    assert sitrep_out["incidentCount"] == 1
+    assert "MCP Subprocess Hub" in sitrep_out["markdown"]

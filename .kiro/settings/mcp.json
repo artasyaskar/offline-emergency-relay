@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "afternet-gateway": {
+      "command": "python",
+      "args": [
+        "gateway/backend/mcp_server.py"
+      ],
+      "env": {
+        "PYTHONUTF8": "1",
+        "AFTERNET_STATION_NAME": "AFTERNET Kiro Field Station"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "afternet_gateway_health",
+        "afternet_list_triage_queue",
+        "afternet_detect_hotspots",
+        "afternet_generate_sitrep",
+        "afternet_verify_protocol_vectors"
+      ]
+    }
+  }
+}

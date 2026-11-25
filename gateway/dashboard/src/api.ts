@@ -6,7 +6,9 @@ import type {
   GatewayHealth,
   Incident,
   IncidentCluster,
+  SitrepResponse,
   SyncImportResult,
+  WelfareCheckInItem,
 } from "./types";
 
 const BASE = "";
@@ -179,4 +181,12 @@ export function importSyncBundle(bundleJson: unknown, responderToken?: string): 
     headers,
     body: JSON.stringify(bundleJson),
   });
+}
+
+export function fetchWelfareCheckIns(query: string): Promise<WelfareCheckInItem[]> {
+  return requestJson<WelfareCheckInItem[]>(`/api/v1/welfare?q=${encodeURIComponent(query.trim())}`);
+}
+
+export function fetchSitrep(): Promise<SitrepResponse> {
+  return requestJson<SitrepResponse>("/api/v1/sitrep");
 }

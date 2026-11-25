@@ -1,0 +1,9 @@
+{
+  "name": "AFTERNET Emergency Gateway & Citizen SOS",
+  "short_name": "AFTERNET",
+  "start_url": "/?mode=sos",
+  "display": "standalone",
+  "background_color": "#0d1b2a",
+  "theme_color": "#087f78",
+  "description": "Internet-independent offline emergency SOS portal and local responder console."
+}

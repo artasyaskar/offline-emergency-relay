@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Type-check and bundle offline dashboard on change",
+      "trigger": "PostFileSave",
+      "description": "Rebuilds the zero-CDN TypeScript + Vite static PWA console & Citizen SOS Portal after frontend changes so FastAPI always serves fresh offline assets.",
+      "matcher": "gateway[\\\\/]dashboard[\\\\/](src|public)[\\\\/].*\\.(ts|tsx|css|js|webmanifest)$",
+      "action": {
+        "type": "command",
+        "command": "cmd /c \"cd gateway\\dashboard && npm run build\"",
+        "timeout": 180
+      }
+    }
+  ]
+}

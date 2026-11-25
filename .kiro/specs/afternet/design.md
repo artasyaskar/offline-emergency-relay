@@ -1,127 +1,50 @@
 # AFTERNET Technical Design
 
-**Version:** 2.0
-**Normative protocol:** [docs/AFTERNET_PROTOCOL.md](../../../docs/AFTERNET_PROTOCOL.md)
+**Version:** 3.0 (`v0.7.0-rc`)  
+**Updated:** 2026-11-25  
+**Normative protocol:** [docs/AFTERNET_PROTOCOL.md](../../../docs/AFTERNET_PROTOCOL.md)  
 **Requirements:** [requirements.md](requirements.md)
 
-## 1. Repository layout
+## 1. Repository architecture
 
-```
-protocol/                       Pure Kotlin/JVM protocol core (no Android dependency)
-  src/main/kotlin/com/afternet/protocol/
-    AfternetProtocol.kt         Constants: UUIDs, limits, timeouts
-    Frames.kt                   Frame header, Fragmenter, Reassembler
-    Envelope.kt                 SHA-256 envelope
-    Messages.kt                 HELLO, MESSAGE, INVENTORY, ACK, NACK bodies and JSON codec
-    Policy.kt                   Message validation, version negotiation
-    Routing.kt                  Spray budgets, transfer order
-    DeliveryState.kt            Delivery state enum
+```text
+protocol/                             Pure Kotlin/JVM protocol core (zero Android dependencies)
+  AfternetProtocol.kt                 UUIDs, MTU/size caps, TTL/retry timeouts
+  Frames.kt / Envelope.kt             6-byte frame headers, Fragmenter/Reassembler, SHA-256 envelope
+  Messages.kt / Policy.kt             HELLO, MESSAGE, INVENTORY, RECEIPT, ACK/NACK, validation
+  MessageCrypto.kt                    ECDSA P-256 (SHA256withECDSA) + SPKI/PKCS8 + key fingerprints
+  Routing.kt                          Binary spray budgets, gateway wait-copy delivery, priority order
+  OutgoingConnectionPolicy.kt         Per-address cooldown & exponential backoff state machine
+  OfflineRelayPacket.kt / QrMatrix.kt Compact AFTERNET:V1:/ACK: zlib packets + pure-Kotlin QR encoder
+  EmergencyIntelligence.kt            [SAFE CHECK-IN] detection + deterministic operational resource tags
 
-android-app/                    Canonical Android application (Gradle root)
-  settings.gradle.kts           Includes :app and :protocol (../protocol)
-  gradle/libs.versions.toml     Version catalog
-  app/src/main/java/com/afternet/
-    AfternetApplication.kt      Process-wide objects, device identity
-    transport/
-      PeerTransport.kt          Transport interface and state types
-      BleCapabilities.kt        Runtime capability detection
-      GattOperationQueue.kt     One GATT operation at a time per link
-      NativeBleTransport.kt     Advertiser, scanner, GATT server and client, handshake
-      TransportManager.kt       Chooses a transport for a peer
-    ui/
-      MainActivity.kt
-      DiagnosticsScreen.kt      Real capability and BLE state; no fake data
-    storage/                    Room entities and DAOs (draft; see section 6)
-    service/RelayService.kt     Stub foreground service (not started anywhere)
-    receiver/BleScanResultReceiver.kt   Stub receiver
+android-app/                          Canonical Android product build (compileSdk/targetSdk 36, minSdk 26)
+  transport/                          NativeBleTransport (RSSI priority, Central-Only, API 33+), GattOperationQueue, TransportManager
+  messaging/                          OutgoingDelivery, IncomingMessageHandler, AirGapPacketImporter
+  storage/                            Room v5 (MIGRATION_1_2..4_5), ReportRepository, DeviceSigningKey (AndroidKeyStore), AppPreferences
+  gateway/                            LocalGatewayClient (RFC 1918 LAN HTTP, UDP 8766 discovery, advisories)
+  service/RelayService.kt             connectedDevice foreground service with live Pause action
+  util/                               EmergencyBeacon (Morse SOS torch + 3 kHz whistle), PowerHealth
+  ui/                                 Material 3 Compose UI, Urdu RTL, QrCodeCanvas, RescueBeaconDialog, DEBUG-only Diagnostics
 
-docs/                           Protocol, networking, iOS design, build docs
-android-poc/                   Original two-phone Nearby experiment. Reference only.
+gateway/
+  backend/                            FastAPI + WAL SQLite + pure-Python ECDSA/TOFU + triage.py + relay_packet.py + mcp_server.py
+  dashboard/                          React/TS PWA (TacticalMapPanel, CitizenSosPortal ?mode=sos, QR outbox, sw.js, Light/Dark/Blackout)
+
+ios/AfternetIOS/                      Native Swift CoreBluetooth + CryptoKit package aligned with golden vectors
 ```
 
-## 2. Layers and dependencies
+## 2. Implemented multi-layer reliability & security flow
 
-```
-UI (Compose)  ->  Emergency services (planned)  ->  Routing (planned)  ->  Transport interface  ->  NativeBleTransport
-                                                                     \->  Protocol core (protocol/)
-```
+- **Local Creation & Signing:** `CreateSosScreen` / `CitizenSosPortal` create immutable reports signed per-install (`AndroidKeyStore` ECDSA P-256 on Android; WebCrypto on HTTPS browser origins), persisted atomically via `ReportRepository` (`database.withTransaction`) before triggering `OutgoingDelivery.pumpAll()`.
+- **BLE Discovery, Nearest-Peer Selection & Transport:** `NativeBleTransport` advertises strictly the 128-bit AFTERNET UUID, prioritizes connected links by highest RSSI first, gracefully drops to Central-Only on scan-only hardware, uses Android 13+ non-deprecated GATT APIs cleanly, exchanges `HELLO` + `INVENTORY`, validates schema + ECDSA + TOFU key pinning BEFORE Room commit, and returns `ACK STORED` only after commit completes.
+- **Air-Gap Zero-Radio Bridge:** Any Android report (`ReportDetailScreen`), offline browser outbox item (`CitizenSosPortal`), or gateway receipt (`IncidentDetail`) renders as a pure-Kotlin/pure-TS ISO/IEC 18004 Level-L QR code (`AFTERNET:V1:` / `AFTERNET:ACK:`), guarded against zip bombs (`16,384`-byte decompression ceiling).
+- **Gateway Triage, Intelligence, Welfare Lookup & Federation:** FastAPI computes deterministic triage scores (`0–100`, capping `[SAFE CHECK-IN]` at `<= 8`), Haversine clusters (`>= 250 m` default), `resourceNeeds`, privacy-scoped `/api/v1/welfare`, UN-OCHA/NATO `/api/v1/sitrep`, `X-Responder-Token`-gated acknowledgements, safety advisories, canonical `bundleSha256` `/api/v1/sync/bundle`, and stdio Kiro MCP queries (`mcp_server.py`).
 
-- `protocol/` depends on kotlinx-serialization only. It can be reused by a JVM tool or test harness.
-- `transport/` depends on Android BLE APIs and on `protocol/`.
-- The UI depends on `transport/` for status and on the application object for the transport instance.
+## 3. Physical validation & build baselines
 
-## 3. Protocol core (implemented)
-
-- `Frame.encode` / `Frame.decode` implement the 6-byte header (big-endian).
-- `Fragmenter.split` produces frames for an ATT MTU. Capacity is `mtu - 3 - 6`.
-- `Reassembler.accept` rebuilds an envelope, ignores identical duplicates, restarts on conflict, and expires transfers after 10 s.
-- `Envelope.seal` / `Envelope.open` add and verify the SHA-256 prefix.
-- `WireCodec` encodes and decodes JSON bodies. Invalid UTF-8 and schema errors become `ProtocolException`.
-- `MessagePolicy.validate` returns a NACK reason or null.
-- `Negotiation.selectVersion` picks the highest shared version.
-- `Routing.planPeerCopy`, `Routing.planGatewayCopy` and `Routing.transferOrder` are pure functions.
-
-Verified by 17 throwaway JVM checks in a scratch project outside the repository (fragmentation round trip in shuffled order, timeouts, integrity, budgets, validation, negotiation, ordering). These checks are not committed.
-
-## 4. Native BLE transport (implemented, not validated on phones)
-
-### 4.1 Start-up
-
-1. `AfternetApplication.onCreate` creates the device ID and the `TransportManager`.
-2. `NativeBleTransport.start()` checks `BleCapabilityDetector.detect()`. If anything blocks the transport, the reason is published and nothing starts.
-3. The GATT server opens and registers the service with four characteristics. `onServiceAdded` then starts advertising (service UUID only) and scanning (filtered by service UUID).
-
-### 4.2 Links
-
-- Outgoing links: scan result -> `connectGatt(TRANSPORT_LE)` -> MTU request -> service discovery -> CCC writes on MESSAGE_TX and CONTROL -> HELLO write.
-- Incoming links: central connects -> CCC write on CONTROL -> the peripheral sends its HELLO notification.
-- Limits: at most 3 outgoing links. A 20-second cooldown applies per BLE address. A 30-second handshake timeout closes stalled links.
-- Duplicate links: resolved by the rule in protocol section 3.4.
-
-### 4.3 Concurrency
-
-- One lock (`NativeBleTransport.lock`) guards link maps and state. Every GATT callback takes it.
-- Each link has a `GattOperationQueue`. Android rejects a second write or notification while one is in flight, so operations run one at a time and each waits for its callback.
-- `send()` splits a body into frames and suspends until every frame completes. It returns true only when all frames were written or notified.
-
-### 4.4 Inbound data
-
-- Each characteristic accepts only its allowed frame kinds (`allowedOn`).
-- Reassembled envelopes are verified with SHA-256. Failures are logged and dropped.
-- HELLO is processed internally. Other bodies are emitted on `inbound` only for ESTABLISHED links.
-
-### 4.5 Known gaps
-
-- `inbound` uses `tryEmit` with a 64-slot buffer. Under load, bodies can be dropped. The ACK loop (not built) must recover from that.
-- `onCharacteristicChanged` uses the deprecated value-less callback, which the framework still delivers on all API levels.
-- The server cannot tell whether a central disconnected during a notification. The queue fails pending operations on close, and the send caller gets `false`.
-
-## 5. Transport manager
-
-`TransportManager` selects the first transport with an ESTABLISHED link to the peer. It exposes each transport's status and link list for the UI. It has no simulated fallback.
-
-## 6. Storage (draft, to align in the next milestone)
-
-Implemented in `android-app/app/src/main/java/com/afternet/storage/` (Room, schema version 1):
-
-- `EmergencyMessageEntity`: immutable report fields from the protocol body. Written once.
-- `CopyStateEntity`: `messageId` (primary key, cascade delete), `hopsRemaining`, `replicationRemaining`, `deliveryState` (a `DeliveryState` name), `cancelled`, `updatedAtMs`.
-- `ReportDao.observeReports()` joins the two tables for history. `ReportRepository` is the only writer.
-- `ReportRepository.createReport` validates with the protocol's `MessagePolicy` and writes both tables in one `withTransaction`. A rejected report is not stored.
-
-Planned, not yet built: `PeerReceipt` (`messageId`, `peerId`, status, time) for ACK tracking, added with the routing phase. An ACK is sent only after the storage transaction for a received report commits.
-
-Encryption at rest is not implemented. Do not claim it.
-
-## 7. Power and background
-
-- Scanning uses `SCAN_MODE_LOW_POWER` and advertising uses `ADVERTISE_MODE_LOW_POWER`. Neither is tuned on hardware yet.
-- Background relay is not implemented. The planned mechanisms are a foreground service with a visible notification, PendingIntent scanning and, where applicable, CompanionDeviceManager. See `docs/NETWORKING_ARCHITECTURE.md` section 8.
-
-## 8. Build
-
-- Gradle 8.11.1 (wrapper), Android Gradle Plugin 8.9.1, Kotlin 2.0.21, KSP 2.0.21-1.0.28.
-- compileSdk 36, minSdk 26, targetSdk 36.
-- Java 17.
-- Dependencies are in `android-app/gradle/libs.versions.toml`.
-- Build commands: see `BUILD_INSTRUCTIONS.md`.
+- **Toolchain:** Gradle 8.11.1, AGP 8.9.1, Kotlin 2.0.21, Compose BOM 2024.12.01, Room 2.6.1, KSP, Java 17, Python 3.11 + FastAPI 0.115.6, Node + TypeScript 5.6 + Vite 6.
+- **Honest validation tiers:**
+  - `docs/validation/2026-11-21-v050-two-phone-acceptance/`: `v0.5.0-rc` physical two-phone (`Realme Note 50 ↔ Itel A50C`) wireless BLE + `AndroidKeyStore` ECDSA + `v4→v5` migration + `force-stop` + USB-bridged gateway + `RECEIPT` return.
+  - `docs/validation/2026-11-21-two-phone-offline-gateway/` & `2026-11-14`/`2026-11-16`: historical pair-level physical BLE validation records.
+  - All `v0.6.0-rc` and `v0.7.0-rc` incremental features + 3-node `A → B → C` routing remain strictly `AUTOMATED_TESTED` until physical hardware re-tests are executed and recorded.

@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.afternet.R
 import com.afternet.protocol.DeliveryState
 import com.afternet.protocol.EmergencyBody
+import com.afternet.protocol.EmergencyIntelligence
 import com.afternet.protocol.Location
 import com.afternet.protocol.MessageCrypto
 import com.afternet.protocol.OfflineRelayPacket
@@ -98,6 +101,7 @@ fun ReportDetailScreen(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReportDetailContent(
     row: ReportRow?,
@@ -239,6 +243,24 @@ fun ReportDetailContent(
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.textPrimary,
                 )
+                val isWelfare = remember(row.content) { EmergencyIntelligence.isWelfareCheckIn(row.content) }
+                val resourceNeeds = remember(row.category, row.content) {
+                    EmergencyIntelligence.extractResourceNeeds(row.category, row.content)
+                }
+                if (isWelfare || resourceNeeds.isNotEmpty()) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (isWelfare) {
+                            StatusPill(label = "Safe / Welfare Check-In", tone = colors.success)
+                        }
+                        resourceNeeds.forEach { need ->
+                            StatusPill(label = need.label, tone = colors.warning)
+                        }
+                    }
+                }
                 HorizontalDivider(color = colors.surfaceBorder)
                 MetadataRow("Created", formatTime(row.createdAtMs), mono = true)
                 MetadataRow("Expires", formatTime(row.expiresAtMs), mono = true)

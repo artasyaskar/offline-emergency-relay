@@ -7,6 +7,7 @@ import {
   fetchHealth,
   fetchIncidentDetail,
   fetchIncidents,
+  fetchSitrep,
   importSyncBundle,
   publishAdvisory,
   submitRelayPacket,
@@ -16,7 +17,7 @@ import { CitizenSosPortal } from "./components/CitizenSosPortal";
 import { IncidentDetail } from "./components/IncidentDetail";
 import { QrCodeSvg } from "./components/QrCodeSvg";
 import { TacticalMapPanel } from "./components/TacticalMapPanel";
-import type { GatewayAdvisory, GatewayHealth, Incident, IncidentCluster } from "./types";
+import type { GatewayAdvisory, GatewayHealth, Incident, IncidentCluster, SitrepResponse } from "./types";
 
 const CATEGORIES = ["ALL", "MEDICAL", "FIRE", "RESCUE", "FLOOD", "VIOLENCE", "INFRASTRUCTURE", "OTHER"];
 
@@ -81,24 +82,26 @@ export function App() {
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [streamConnected, setStreamConnected] = useState(false);
-  const [darkTheme, setDarkTheme] = useState(false);
+  const [themeMode, setThemeMode] = useState<"light" | "dark" | "blackout">("light");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [operatorName, setOperatorName] = useState("");
   const [operatorToken, setOperatorToken] = useState("");
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [qrPortalUrl, setQrPortalUrl] = useState<string | null>(null);
-  const [opsTab, setOpsTab] = useState<"packet" | "sync" | "advisory" | null>(null);
+  const [opsTab, setOpsTab] = useState<"packet" | "sync" | "advisory" | "sitrep" | null>(null);
   const [relayInput, setRelayInput] = useState("");
   const [opsFeedback, setOpsFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [opsBusy, setOpsBusy] = useState(false);
   const [advSeverity, setAdvSeverity] = useState<"INFO" | "WARNING" | "CRITICAL">("WARNING");
   const [advTitle, setAdvTitle] = useState("");
   const [advBody, setAdvBody] = useState("");
+  const [sitrepData, setSitrepData] = useState<SitrepResponse | null>(null);
+  const [sitrepBusy, setSitrepBusy] = useState(false);
   const seenUnackedP1Ref = useRef<Set<string> | null>(null);
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", darkTheme ? "dark" : "light");
-  }, [darkTheme]);
+    document.documentElement.setAttribute("data-theme", themeMode);
+  }, [themeMode]);
 
   const loadAll = useCallback(async () => {
     try {
@@ -183,6 +186,30 @@ export function App() {
 
   const newestReceived = incidents.length > 0 ? Math.max(...incidents.map((i) => i.receivedAtMs)) : null;
   const categoryEntries = Object.entries(health?.categoryCounts ?? {}).sort((a, b) => b[1] - a[1]);
+  const resourceEntries = Object.entries(health?.resourceCounts ?? {}).sort((a, b) => b[1] - a[1]);
+
+  async function loadSitrepReport() {
+    setSitrepBusy(true);
+    try {
+      const data = await fetchSitrep();
+      setSitrepData(data);
+    } catch (err) {
+      setOpsFeedback({ ok: false, text: err instanceof Error ? err.message : "Failed to generate SITREP" });
+    } finally {
+      setSitrepBusy(false);
+    }
+  }
+
+  function downloadSitrepMarkdown() {
+    if (!sitrepData) return;
+    const blob = new Blob([sitrepData.markdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "afternet-sitrep.md";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   function copyCitizenUrl(url: string) {
     navigator.clipboard?.writeText(url).catch(() => {});
@@ -292,9 +319,15 @@ export function App() {
             <button
               className="btn btn-outline-dark btn-sm"
               type="button"
-              onClick={() => setDarkTheme((v) => !v)}
+              onClick={() =>
+                setThemeMode((t) => (t === "light" ? "dark" : t === "dark" ? "blackout" : "light"))
+              }
             >
-              {darkTheme ? "Light Mode" : "Command Dark"}
+              {themeMode === "light"
+                ? "Command Dark"
+                : themeMode === "dark"
+                ? "Blackout OLED"
+                : "Light Mode"}
             </button>
             {portalMode === "responder" && (
               <>
@@ -420,6 +453,16 @@ export function App() {
                   <span className="pill-dot" />
                   Direct LAN / Web: {health ? health.directCount ?? 0 : "—"}
                 </span>
+                <span className="pill pill-success">
+                  <span className="pill-dot" />
+                  Safe Check-Ins: {health ? health.welfareCheckInCount ?? 0 : "—"}
+                </span>
+                {resourceEntries.map(([tag, count]) => (
+                  <span key={tag} className="pill pill-warning">
+                    <span className="pill-dot" />
+                    {tag}: {count}
+                  </span>
+                ))}
                 {categoryEntries.map(([cat, count]) => (
                   <button
                     key={cat}
@@ -497,6 +540,17 @@ export function App() {
                   >
                     Publish Advisory ({advisories.length})
                   </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${opsTab === "sitrep" ? "btn-primary" : "btn-outline"}`}
+                    onClick={() => {
+                      const opening = opsTab !== "sitrep";
+                      setOpsTab(opening ? "sitrep" : null);
+                      if (opening) void loadSitrepReport();
+                    }}
+                  >
+                    Generate SITREP
+                  </button>
                 </div>
               </div>
 
@@ -573,6 +627,43 @@ export function App() {
                     {opsBusy ? "Publishing…" : "Broadcast Advisory (Uses Shift Token)"}
                   </button>
                 </form>
+              )}
+
+              {opsTab === "sitrep" && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={sitrepBusy}
+                      onClick={() => void loadSitrepReport()}
+                    >
+                      {sitrepBusy ? "Generating…" : "Refresh SITREP"}
+                    </button>
+                    {sitrepData && (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(sitrepData.markdown).catch(() => {});
+                            setOpsFeedback({ ok: true, text: "Copied SITREP Markdown to clipboard." });
+                          }}
+                        >
+                          Copy Markdown
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={downloadSitrepMarkdown}
+                        >
+                          Download .md
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  {sitrepData && <pre className="sitrep-pre">{sitrepData.markdown}</pre>}
+                </div>
               )}
 
               {advisories.length > 0 && (
@@ -712,6 +803,9 @@ export function App() {
                               {item.affectedPeople ? ` · ${item.affectedPeople} affected` : ""}
                             </strong>
                             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                              {item.isWelfareCheckIn && (
+                                <span className="pill pill-success">Safe Check-In</span>
+                              )}
                               {typeof item.triageScore === "number" && (
                                 <span className="pill pill-neutral">Triage {item.triageScore}</span>
                               )}

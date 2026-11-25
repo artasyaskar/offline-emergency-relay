@@ -9,7 +9,7 @@ import threading
 import time
 import uuid
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterator, Optional
 
@@ -21,11 +21,19 @@ from .schemas import (
     LocationModel,
     ReceiptResponse,
     RelayEventResponse,
+    SitrepResponse,
     StationSyncBundle,
     SyncBundleIncident,
     SyncImportResult,
+    WelfareCheckInItem,
 )
-from .triage import compute_triage
+from .triage import (
+    compute_clusters,
+    compute_triage,
+    extract_resource_needs,
+    generate_sitrep_markdown,
+    is_welfare_checkin,
+)
 from .validation import immutable_digest, is_valid_uuid, validate_incident
 
 
@@ -52,6 +60,8 @@ class GatewayStats:
     direct_count: int
     category_counts: dict[str, int]
     active_advisory_count: int = 0
+    welfare_checkin_count: int = 0
+    resource_counts: dict[str, int] = field(default_factory=dict)
 
 
 _SORT_CLAUSES = {
@@ -455,10 +465,22 @@ class GatewayStore:
             cat_rows = conn.execute(
                 "SELECT category, COUNT(*) AS cnt FROM gateway_incidents GROUP BY category"
             ).fetchall()
+            content_rows = conn.execute(
+                "SELECT category, content FROM gateway_incidents"
+            ).fetchall()
             adv_row = conn.execute(
                 "SELECT COUNT(*) AS cnt FROM gateway_advisories WHERE expires_at_ms > ?",
                 (ts,),
             ).fetchone()
+            welfare_cnt = 0
+            resource_counts: dict[str, int] = {}
+            for cr in content_rows:
+                c_text = str(cr["content"])
+                c_cat = str(cr["category"])
+                if is_welfare_checkin(c_text):
+                    welfare_cnt += 1
+                for tag in extract_resource_needs(c_cat, c_text):
+                    resource_counts[tag] = resource_counts.get(tag, 0) + 1
             total = int(row["total"] or 0)
             relayed = int(row["relayed_count"] or 0)
             return GatewayStats(
@@ -473,6 +495,8 @@ class GatewayStore:
                 direct_count=max(0, total - relayed),
                 category_counts={str(r["category"]): int(r["cnt"]) for r in cat_rows},
                 active_advisory_count=int(adv_row["cnt"] or 0) if adv_row is not None else 0,
+                welfare_checkin_count=welfare_cnt,
+                resource_counts=resource_counts,
             )
 
     def create_advisory(
@@ -687,6 +711,100 @@ class GatewayStore:
             rejectedIds=rejected_ids,
         )
 
+    def search_welfare_checkins(
+        self,
+        query: str,
+        now_ms: Optional[int] = None,
+        limit: int = 25,
+    ) -> list[WelfareCheckInItem]:
+        """Privacy-scoped lookup returning ONLY active `[SAFE CHECK-IN]` records matching the query."""
+        q = query.strip().lower()
+        if len(q) < 2:
+            return []
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
+        with self._lock, self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM gateway_incidents
+                WHERE expires_at_ms > ?
+                ORDER BY created_at_ms DESC
+                """,
+                (ts,),
+            ).fetchall()
+
+        matches: list[WelfareCheckInItem] = []
+        row_keys_checked = False
+        has_sig_col = False
+        for r in rows:
+            content_str = str(r["content"])
+            if not is_welfare_checkin(content_str):
+                continue
+            origin_str = str(r["origin_device_id"])
+            if q not in content_str.lower() and q not in origin_str.lower():
+                continue
+            if not row_keys_checked:
+                has_sig_col = "signature_verified" in set(r.keys())
+                row_keys_checked = True
+            loc = None
+            if r["latitude"] is not None and r["longitude"] is not None:
+                loc = LocationModel(
+                    lat=float(r["latitude"]),
+                    lon=float(r["longitude"]),
+                    accuracyM=float(r["location_accuracy_m"]) if r["location_accuracy_m"] is not None else None,
+                    capturedAtMs=int(r["location_captured_at_ms"]) if r["location_captured_at_ms"] is not None else None,
+                )
+            matches.append(
+                WelfareCheckInItem(
+                    messageId=str(r["message_id"]),
+                    originDeviceIdPrefix=origin_str[:8],
+                    content=content_str,
+                    createdAtMs=int(r["created_at_ms"]),
+                    receivedAtMs=int(r["received_at_ms"]),
+                    location=loc,
+                    signatureVerified=bool(r["signature_verified"]) if has_sig_col else False,
+                    deliveryState=str(r["delivery_state"]),
+                    responderAckBy=r["responder_ack_by"],
+                )
+            )
+            if len(matches) >= limit:
+                break
+        return matches
+
+    def generate_sitrep(self, station_name: str, now_ms: Optional[int] = None) -> SitrepResponse:
+        ts = now_ms if now_ms is not None else int(time.time() * 1000)
+        s = self.stats(now_ms=ts)
+        incidents = self.list_incidents(sort="triage", now_ms=ts)
+        clusters = compute_clusters(incidents, radius_m=250.0)
+        advisories = self.list_active_advisories(now_ms=ts)
+        multi_hotspots = [c for c in clusters if c.incidentCount >= 2]
+        md = generate_sitrep_markdown(
+            gateway_id=self.gateway_id,
+            station_name=station_name,
+            generated_at_ms=ts,
+            incidents=incidents,
+            clusters=clusters,
+            advisories=advisories,
+            resource_counts=s.resource_counts,
+            welfare_count=s.welfare_checkin_count,
+            total_affected=s.total_affected_people,
+            relayed_count=s.relayed_count,
+            direct_count=s.direct_count,
+            acked_count=s.acked,
+            unacked_crit_count=s.unacked_crit,
+        )
+        return SitrepResponse(
+            gatewayId=self.gateway_id,
+            stationName=station_name,
+            generatedAtMs=ts,
+            incidentCount=s.total,
+            unacknowledgedCriticalCount=s.unacked_crit,
+            acknowledgedCount=s.acked,
+            welfareCheckInCount=s.welfare_checkin_count,
+            hotspotCount=len(multi_hotspots),
+            resourceCounts=s.resource_counts,
+            markdown=md,
+        )
+
     @staticmethod
     def _row_to_advisory(row: sqlite3.Row) -> AdvisoryResponse:
         return AdvisoryResponse(
@@ -739,6 +857,10 @@ class GatewayStore:
         ts = now_ms if now_ms is not None else int(time.time() * 1000)
         sig_verified = bool(row["signature_verified"]) if "signature_verified" in row_keys else False
         affected = int(row["affected_people"]) if row["affected_people"] is not None else None
+        content_str = str(row["content"])
+        category_str = str(row["category"])
+        welfare = is_welfare_checkin(content_str)
+        resource_needs = extract_resource_needs(category_str, content_str)
         triage_score, triage_reasons = compute_triage(
             priority=int(row["priority"]),
             affected_people=affected,
@@ -747,6 +869,7 @@ class GatewayStore:
             signature_verified=sig_verified,
             has_location=(loc is not None),
             now_ms=ts,
+            content=content_str,
         )
         return IncidentResponse(
             messageId=str(row["message_id"]),
@@ -755,9 +878,9 @@ class GatewayStore:
             createdAtMs=int(row["created_at_ms"]),
             expiresAtMs=int(row["expires_at_ms"]),
             receivedAtMs=int(row["received_at_ms"]),
-            category=str(row["category"]),
+            category=category_str,
             priority=int(row["priority"]),
-            content=str(row["content"]),
+            content=content_str,
             location=loc,
             affectedPeople=affected,
             protocolVersion=int(row["protocol_version"]),
@@ -768,6 +891,8 @@ class GatewayStore:
             senderKeyFingerprint=row["sender_key_fingerprint"] if "sender_key_fingerprint" in row_keys else None,
             triageScore=triage_score,
             triageReasons=triage_reasons,
+            isWelfareCheckIn=welfare,
+            resourceNeeds=resource_needs,
             responderAckBy=row["responder_ack_by"],
             responderAckNote=row["responder_ack_note"],
             responderAckAtMs=int(row["responder_ack_at_ms"]) if row["responder_ack_at_ms"] is not None else None,

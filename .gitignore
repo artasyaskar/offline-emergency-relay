@@ -2,6 +2,8 @@
 android-app/.gradle/
 android-app/.kotlin/
 android-app/**/build/
+android-poc/.gradle/
+android-poc/**/build/
 protocol/.gradle/
 protocol/build/
 local.properties

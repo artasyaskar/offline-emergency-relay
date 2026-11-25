@@ -7,10 +7,12 @@ import com.afternet.messaging.AirGapPacketImporter
 import com.afternet.protocol.AfternetProtocol
 import com.afternet.protocol.DeliveryState
 import com.afternet.protocol.EmergencyBody
+import com.afternet.protocol.EmergencyIntelligence
 import com.afternet.protocol.MessageCrypto
 import com.afternet.protocol.MessagePolicy
 import com.afternet.protocol.OfflineRelayPacket
 import com.afternet.protocol.ReceiptBody
+import com.afternet.protocol.WireCodec
 import com.afternet.storage.AfternettDatabase
 import com.afternet.storage.MedicalProfile
 import com.afternet.storage.ReportRepository
@@ -145,5 +147,57 @@ class SurvivalFeaturesTest {
         val saved = repo.getReport(msgId)!!
         assertEquals(DeliveryState.ACKNOWLEDGED_BY_RESPONDER.name, saved.deliveryState)
         assertEquals("Unit 7", saved.responderAckBy)
+    }
+
+    @Test
+    fun airGapImporterAcceptsStoredBlockSafeCheckInAndEmergencyIntelligenceTags() = runTest {
+        val msgId = "33333333-3333-4333-8333-333333333333"
+        val body = EmergencyBody(
+            protocolVersion = AfternetProtocol.VERSION,
+            messageId = msgId,
+            originDeviceId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+            createdAtMs = nowMs,
+            expiresAtMs = nowMs + AfternetProtocol.DEFAULT_TTL_MS,
+            category = "OTHER",
+            priority = 5,
+            content = "${EmergencyIntelligence.SAFE_CHECKIN_PREFIX} Safe at North School Shelter — uninjured",
+            hopsRemaining = 8,
+            replicationRemaining = 16,
+        )
+        val raw = WireCodec.encode(EmergencyBody.serializer(), body)
+        val n = raw.size
+        val nlen = n.inv() and 0xFFFF
+        var s1 = 1
+        var s2 = 0
+        for (b in raw) {
+            s1 = (s1 + (b.toInt() and 0xFF)) % 65521
+            s2 = (s2 + s1) % 65521
+        }
+        val adler = (s2 shl 16) or s1
+        val storedZlib = java.io.ByteArrayOutputStream(raw.size + 11).apply {
+            write(0x78)
+            write(0x01)
+            write(0x01)
+            write(n and 0xFF)
+            write((n ushr 8) and 0xFF)
+            write(nlen and 0xFF)
+            write((nlen ushr 8) and 0xFF)
+            write(raw)
+            write((adler ushr 24) and 0xFF)
+            write((adler ushr 16) and 0xFF)
+            write((adler ushr 8) and 0xFF)
+            write(adler and 0xFF)
+        }.toByteArray()
+        val pkt = OfflineRelayPacket.MESSAGE_PREFIX +
+            java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(storedZlib)
+
+        val outcome = importer.importPacket(pkt)
+        assertTrue(outcome is AirGapImportOutcome.ImportedMessage && !outcome.duplicate)
+        val persisted = repo.getReport(msgId)!!
+        assertTrue(EmergencyIntelligence.isWelfareCheckIn(persisted.content))
+        assertEquals(
+            listOf(EmergencyIntelligence.ResourceNeed.MEDICAL_TRAUMA, EmergencyIntelligence.ResourceNeed.SEARCH_EXTRACTION),
+            EmergencyIntelligence.extractResourceNeeds("MEDICAL", "People trapped under debris needing ambulance"),
+        )
     }
 }

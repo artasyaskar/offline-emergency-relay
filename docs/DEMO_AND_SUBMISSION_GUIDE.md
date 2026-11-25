@@ -1,6 +1,6 @@
 # AFTERNET — Physical Integration, Demo Script & Submission Package
 
-**Release:** `v0.6.0-rc` (`versionCode = 6`, `com.afternet`)  
+**Release:** `v0.7.0-rc` (`versionCode = 7`, `com.afternet`)  
 **Verification rule:** Always keep **Physical-device validation**, **Automated software simulation**, and **Unvalidated / deferred capabilities** strictly separated. Never claim physical three-phone mesh, Xcode/iPhone BLE hardware validation, or signed production deployment until actually executed and recorded.
 
 ---
@@ -24,13 +24,13 @@ flowchart LR
     end
 
     subgraph IOS["Any iPhone / Android Browser on Local Wi-Fi\n(Native Swift Package: ios/AfternetIOS/)"]
-        IOS_WEB["Citizen SOS Web Portal (?mode=sos)\nLive Safety Advisories · Zero App Store install"]
+        IOS_WEB["Citizen SOS Web PWA (?mode=sos + /sw.js)\nSafe Check-In Lookup · Offline Outbox & QR"]
     end
 
     subgraph GW["Laptop Local Emergency Gateway (No Internet Required)"]
-        API["FastAPI Server (0.0.0.0:8765)\nSHA-256 + ECDSA + Triage/Clustering\n+ Advisories + Station Sync Bundles"]
+        API["FastAPI Server (0.0.0.0:8765) + Kiro MCP\nECDSA · Triage/Clusters/Resources · Welfare · SITREP"]
         SQL[("Gateway SQLite (WAL)\nincidents + gateway_advisories\n+ audit events")]
-        DASH["Offline React/TS Console (v0.6.0)\nTriage Queue · Cluster Map · QR · Federation"]
+        DASH["Offline React/TS PWA (v0.7.0)\nLight/Dark/Blackout OLED · Map · QR · Federation"]
         API --> SQL --> DASH
     end
 
@@ -103,40 +103,41 @@ If a third compatible Android phone becomes available:
 
 ---
 
-## 4. Accurate 3-Minute Submission Demonstration Script (`v0.6.0-rc`)
+## 4. Accurate 3-Minute Submission Demonstration Script (`v0.7.0-rc`)
 
-1. **0:00–0:45 — Zero-Radio Survival, Local ICE Card & Offline-First SOS (Phone A + Any iPhone/Android)**
-   - Turn Wi-Fi and mobile data OFF on Phone A. Optionally show **Settings → Emergency Medical / ICE Card**, then tap **Create Emergency SOS** and use `+ Attach Medical ID` + a 1-tap category template. Also tap **Rescue Beacon** on Home (`EmergencyBeacon`) to demonstrate the zero-radio Morse SOS (`··· --- ···`) flashlight and 3 kHz rescue whistle utility.
+1. **0:00–0:45 — Zero-Radio Survival, `[SAFE CHECK-IN]`, Local ICE Card & Offline-First SOS (Phone A + Any iPhone/Android)**
+   - Turn Wi-Fi and mobile data OFF on Phone A. Show **Settings → Emergency Medical / ICE Card**, then tap **Create Emergency SOS** and highlight BOTH emergency templates + `+ Attach Medical ID` and the 1-tap **`I Am Safe / Shelter Check-In (P5)`** preset. Also tap **Rescue Beacon** on Home (`EmergencyBeacon`) to demonstrate the zero-radio Morse SOS (`··· --- ···`) flashlight and 3 kHz rescue whistle utility.
    - Emphasize: *"Saving an SOS never waits for internet, servers, or peers, signs the report locally with a non-exportable `AndroidKeyStore` ECDSA P-256 key, boosts BLE discovery cadence automatically, and honestly states 'Saved on this device' — never pretending rescue is on the way."*
-2. **0:45–1:40 — Nearest-Peer BLE GATT Relay, Air-Gap QR & Durable Persistence (Phone A → Phone B)**
+2. **0:45–1:40 — Nearest-Peer BLE GATT Relay, Air-Gap Browser/Android QR & Durable Persistence (Phone A → Phone B)**
    - Toggle **Start Relay** on Home (`RelayService` foreground service, pointing out live OS battery-optimization awareness via `PowerHealth`), then open **Nearby & Relay** on both phones to show RSSI proximity badges, BLE GATT `HELLO`/`INVENTORY`/`MESSAGE` exchange, and `ACK STORED`.
-   - Open an incident detail on Phone A and show the pure-Kotlin **Air-Gap QR (`AFTERNET:V1:`)** card — explaining how even if radios fail completely, a survivor can pass the compact compressed payload over QR/SMS/sneakernet into Nearby's **Air-Gapped Packet Import** or directly into the gateway's Responder Ops drawer.
+   - Open an incident detail on Phone A showing **`EmergencyIntelligence` operational tags** and the pure-Kotlin **Air-Gap QR (`AFTERNET:V1:`)** card; explain how even the Citizen Web Portal (`?mode=sos`) keeps an offline Service Worker (`/sw.js`) and `localStorage` **Offline Outbox** that renders instant `AFTERNET:V1:` QR codes when Wi-Fi drops.
    - Turn Bluetooth OFF on Phone A and force-stop AFTERNET on Phone B to prove Phone B durably retains the carried report across process death.
-3. **1:40–2:25 — Explainable Triage, Hotspot Clustering, Station Federation & Safety Advisories (Phone B / iPhone → Laptop)**
-   - Launch `gateway\backend\run_gateway.ps1 -PromptResponderToken` (`http://127.0.0.1:8765`, WAL SQLite + static offline React bundle + UDP `8766` auto-discovery + printed `/?mode=sos` LAN QR/links).
-   - Highlight the `v0.6.0` Responder Console: **Explainable Triage Queue (`Triage X/100` with explicit factor chips)**, **Haversine Hotspot Rings** on the offline SVG `TacticalMapPanel`, **End-to-End Delivery Path Chain**, `HTTP 403` without responder token, `ACKNOWLEDGED_BY_RESPONDER`, and **`AFTERNET:ACK:` Receipt QR** generation. Show the **Responder Ops** drawer publishing an official **Safety Advisory** (which syncs to Citizen Portal `?mode=sos` and caches offline in Android Home) and exporting/importing a canonical `bundleSha256` **Station Federation Bundle** between offline gateways.
+3. **1:40–2:25 — Explainable Triage, Resource Tags, Family Welfare Lookup, SITREP & Kiro MCP (Phone B / iPhone → Laptop)**
+   - Launch `gateway\backend\run_gateway.ps1 -PromptResponderToken` (`http://127.0.0.1:8765`).
+   - Show the `v0.7.0` Responder Console cycling to **Blackout OLED** night-vision theme: **Explainable Triage Queue (`Triage X/100`)**, **Operational Resource Demand tags** (`MEDICAL_TRAUMA`, `BOAT_EVACUATION`, etc.), **Haversine Hotspot Rings** on the offline SVG `TacticalMapPanel`, **End-to-End Delivery Path Chain**, **Generate SITREP** (1-click NATO/UN-OCHA Markdown report), and Citizen Portal's privacy-scoped **Family Welfare Lookup (`/api/v1/welfare`)** searching `[SAFE CHECK-IN]` posts without exposing urgent SOS distress records. Also highlight **Kiro IDE** querying the live SQLite store via stdio MCP (`.kiro/settings/mcp.json` → `gateway/backend/mcp_server.py`).
 4. **2:25–3:00 — Cross-Platform Protocol Parity, Simulation & Honest Prototype Boundaries**
-   - Cite the fresh verification suite (`76 / 76` passed: `24` protocol + `40` Android Room/routing/gateway/survival/Compose + `12` FastAPI pytest; `0` Android Lint errors/fatal), golden cross-platform wire vectors ([`protocol-test-vectors-v1.json`](protocol-test-vectors-v1.json)), authored Swift CoreBluetooth package ([`ios/AfternetIOS/`](../ios/AfternetIOS/)), and `ThreeNodeRoutingSimulationTest` (`8` test suites / `21` scenarios across three independent persistent Room SQLite databases).
-   - Clarify honestly: *"Three-node A → B → C forwarding is verified in automated software simulation; two-phone physical hardware acceptance (`2026-11-21`) verified `v0.5.0-rc` `AndroidKeyStore` signing, BLE transfer, USB-bridged FastAPI gateway sync, responder acks, and wireless BLE `RECEIPT` return (while the `v0.6.0-rc` QR, beacon, triage, clustering, advisory, and federation features are verified by automated suites and await fresh physical two-phone re-test); native Swift CoreBluetooth source is authored against our golden vectors awaiting macOS/Xcode + physical iPhone testing; and isolated wireless hotspot LAN sync, 3-phone physical mesh, and maintainer keystore signing remain documented pending milestones."*
+   - Run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-all-offline.ps1` and cite the verified suite (`80 / 80` passed: `25` protocol + `41` Android Room/routing/gateway/survival/Compose + `14` FastAPI & stdio MCP pytest; `0` Android Lint errors/fatal), golden cross-platform wire vectors ([`protocol-test-vectors-v1.json`](protocol-test-vectors-v1.json)), authored Swift CoreBluetooth package ([`ios/AfternetIOS/`](../ios/AfternetIOS/)), and `ThreeNodeRoutingSimulationTest` (`8` test suites / `21` scenarios across three independent persistent Room SQLite databases).
+   - Clarify honestly: *"Three-node A → B → C forwarding is verified in automated software simulation; two-phone physical hardware acceptance (`2026-11-21`) verified `v0.5.0-rc` `AndroidKeyStore` signing, BLE transfer, USB-bridged FastAPI gateway sync, responder acks, and wireless BLE `RECEIPT` return (while `v0.6.0–v0.7.0-rc` QR, beacon, triage, welfare, SITREP, MCP, advisory, and federation features are `AUTOMATED_TESTED` and await fresh physical two-phone re-test); native Swift CoreBluetooth source is authored against our golden vectors awaiting macOS/Xcode + physical iPhone testing; and isolated wireless hotspot LAN sync, 3-phone physical mesh, and maintainer keystore signing remain documented pending milestones."*
 
 ---
 
 ## 5. Verification Evidence & Submission Artifacts Checklist
 
-- **Automated Test Suite (`76 / 76` passed, `0` failed, `0` skipped):**
-  - `:protocol:test` — `24 / 24` (`ProtocolCoreTest` 12 [incl. cross-platform golden vectors `docs/protocol-test-vectors-v1.json`] + `OutgoingConnectionPolicyTest` 9 + `OfflineRelayAndQrTest` 3)
+- **Automated Test Suite (`80 / 80` passed, `0` failed, `0` skipped):**
+  - `:protocol:test` — `25 / 25` (`ProtocolCoreTest` 12 [incl. cross-platform golden vectors `docs/protocol-test-vectors-v1.json`] + `OutgoingConnectionPolicyTest` 9 + `OfflineRelayAndQrTest` 4 [incl. stored-block zlib & `EmergencyIntelligence`])
   - `ReportRepositoryRoomTest` — `10 / 10` (additive migrations v1→v2→v3→v4→v5, `ttlHours` expiry, ECDSA + TOFU key pinning & downgrade block, idempotent responder receipts, rollback, dedup, conflict rejection)
   - `ThreeNodeRoutingSimulationTest` — `8 / 8` test suites / `21 / 21` scenarios (**SOFTWARE SIMULATION**, incl. closed-loop Scenario 21 `A → B → Gateway → B → A` BLE `RECEIPT` propagation)
   - `LocalGatewayClientTest` — `4 / 4` (RFC 1918 LAN URL enforcement, signed ingest + carried sync, `/api/v1/receipts` + `/api/v1/advisories` pull, UDP `8766` discovery packet parsing, HTTP 500 honesty)
-  - `AfternetUiAndScreenshotTest` (`11`) + `UiStateFormattersTest` (`5`, incl. `formatRssiProximity`) + `SurvivalFeaturesTest` (`2`: `PowerHealth`, `MedicalProfile`, `AirGapPacketImporter` + TOFU checks) — `18 / 18`
-  - `gateway/backend` (`pytest`) — `12 / 12` (golden wire vector parity with `docs/protocol-test-vectors-v1.json`, cross-language ECDSA P-256 + TOFU key pinning & downgrade check, legacy SQLite migration, `/api/v1/receipts`, strict `relayedCount`, CSV/JSON export, SSE `/api/v1/events`, dedup, conflict `409`, token auth, offline static dashboard serving, deterministic triage scoring & Haversine clustering, `AFTERNET:V1:`/`AFTERNET:ACK:` zip-bomb-safe relay packet ingest/receipt, advisories, & federated station sync bundles)
-- **Android Lint & Release Outputs (`v0.6.0-rc`, `versionCode = 6`):**
+  - `AfternetUiAndScreenshotTest` (`11`) + `UiStateFormattersTest` (`5`, incl. `formatRssiProximity`) + `SurvivalFeaturesTest` (`3`: `PowerHealth`, `MedicalProfile`, `AirGapPacketImporter` + TOFU + stored-block `[SAFE CHECK-IN]` + `EmergencyIntelligence`) — `19 / 19`
+  - `gateway/backend` (`pytest`) — `14 / 14` (golden wire vector parity, ECDSA P-256 + TOFU, SQLite migration, `/api/v1/receipts`, CSV/JSON export, SSE, dedup/conflict/token auth, offline PWA + `/sw.js` & `/manifest.webmanifest`, deterministic triage & clustering, `AFTERNET:V1:`/`ACK:` air-gap packets, advisories, station federation bundles, privacy-scoped `/api/v1/welfare`, UN-OCHA `/api/v1/sitrep`, and live stdio Kiro MCP `mcp_server.py` JSON-RPC 2.0)
+- **Android Lint & Release Outputs (`v0.7.0-rc`, `versionCode = 7`):**
   - Android Lint: `0` fatal, `0` errors (`67` warnings in `:app:lintDebug`; `:app:lintDebug` and `:app:lintVitalRelease` passed).
-  - `app-debug.apk`: `17.37 MB` (`18,215,581` bytes, SHA-256 `83E98FD3B3DCE32910C8AA4D91035E0B146A47D095490E862BB2171FA620654A`); `app-release-unsigned.apk`: `2.19 MB` (`2,297,863` bytes, SHA-256 `815C7C4987581A896FFD0C76A692FD3F83CFF22600514D47BCB0D7B46AEB8CE6`, R8-minified with kept serializers preserved and debug diagnostics stripped).
-- **Offline React Bundle (`gateway/dashboard/` `v0.6.0`):** `npm run build` (`tsc -b && vite build`) succeeded (`34` modules, `dist/index.html` `0.43 kB`, `index-CBWN6WW9.js` `202.94 kB`, `index-Cxbcu0vN.css` `9.23 kB`).
+  - `app-debug.apk`: `17.37 MB` (`18,215,581` bytes, SHA-256 `FC41CDD986A51FBC14EB15486321028D0362936FA3910887102986C3C330C081`); `app-release-unsigned.apk`: `2.19 MB` (`2,297,863` bytes, SHA-256 `367E6956B8CE908FFA8AE259307E9BCC66AA7EC863AF5FF4426702F298478305`, R8-minified with kept serializers preserved and debug diagnostics stripped).
+- **Offline React PWA (`gateway/dashboard/` `v0.7.0`):** `npm run build` (`tsc -b && vite build`) succeeded (`35` modules, `dist/index.html` `0.54 kB`, `index-CHLEgCPD.js` `213.04 kB`, `index-BbZBC6WT.css` `10.07 kB`).
 - **Physical Two-Phone Hardware Evidence (`2026-11-21` baseline hardware acceptance):**
   - `v0.5.0-rc` acceptance (Realme Note 50 ↔ Itel A50C BLE + `AndroidKeyStore` + USB-bridged FastAPI `adb reverse tcp:8765` + `403`/`200` responder ack + wireless BLE `RECEIPT` return): [`docs/validation/2026-11-21-v050-two-phone-acceptance/README.md`](validation/2026-11-21-v050-two-phone-acceptance/README.md) (`realme-detail-confirmed.png`, `itel-nearby-gateway.png`, `db-verification-summary.txt`, `gateway-incidents-sanitized.json`, `key-events-realme.txt`, `key-events-itel.txt`).
   - `v0.3.0-beta` baseline (Realme Note 50 ↔ Itel A50C ↔ USB-bridged gateway): [`docs/validation/2026-11-21-two-phone-offline-gateway/README.md`](validation/2026-11-21-two-phone-offline-gateway/README.md) (`5` PNGs + DB/JSON/logcat evidence).
 - **Historical Pair-Level Physical BLE Records (`2026-11-14`, `2026-11-16`):** [`docs/validation/README.md`](validation/README.md).
-- **Automated Compose Pixel Renders (`v0.6.0-rc`, 9 synthetic renders):** [`docs/screenshots/android/`](screenshots/android/).
+- **Kiroween Judge Brief:** [`docs/KIROWEEN_SUBMISSION.md`](KIROWEEN_SUBMISSION.md).
+- **Automated Compose Pixel Renders (`v0.7.0-rc`, 9 synthetic renders):** [`docs/screenshots/android/`](screenshots/android/).
 - **Release & Sanitized Git Guide:** [`docs/RELEASE_AND_INSTALLATION_GUIDE.md`](RELEASE_AND_INSTALLATION_GUIDE.md) and [`scripts/build-signed-release.ps1`](../scripts/build-signed-release.ps1).

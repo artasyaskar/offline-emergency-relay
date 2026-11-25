@@ -2,22 +2,24 @@
 
 | Path | Purpose |
 |---|---|
-| `android-app/` | Gradle project for the Android application. Module `:app`, plus `:protocol` included from `../protocol`. |
-| `android-app/app/src/main/java/com/afternet/transport/` | BLE transport: `NativeBleTransport`, `OutgoingConnectionPolicy` is in protocol, `GattOperationQueue`, `TransportManager`, `BleCapabilities`, debug-only `DevTransferFaults`. |
-| `android-app/app/src/main/java/com/afternet/messaging/` | Receiver (`IncomingMessageHandler`) and sender (`OutgoingDelivery`) state machines. |
-| `android-app/app/src/main/java/com/afternet/storage/` | Room database, entities, DAOs, `ReportRepository`. |
-| `android-app/app/src/main/java/com/afternet/ui/` | Compose screens. The diagnostics screen is developer-facing and must move to debug builds. |
-| `android-app/app/src/main/java/com/afternet/devtest/` | Developer test driver. Debug-only. |
-| `protocol/src/main/kotlin/com/afternet/protocol/` | Wire format, envelope, frames, policy, routing planning, delivery states, outgoing connection policy. |
-| `protocol/src/test/kotlin/` | JVM unit tests for the protocol module. |
-| `docs/` | Protocol specification, networking architecture, iOS interoperability design, threat model (`SECURITY_THREAT_MODEL.md`), ADRs in `docs/adr/`. |
-| `docs/validation/` | Physical-device evidence. One folder per test date and device pair. Sanitised. `SCREENSHOT_REVIEW.md` records the privacy review of images. |
-| `.kiro/specs/` | Master spec (`afternet/`) plus domain specs (`android-application/`, `ble-reliability/`, `emergency-messaging/`, `offline-routing/`, `local-gateway/`, `android-release/`, `ios-interoperability/`). Keep synchronised with evidence. |
-| `.kiro/steering/` | Product, technical and structural guidance for Kiro sessions. |
-| `.kiro/hooks/` | Kiro IDE hook (`protocol-tests-on-save.json`). |
-| `AGENTS.md` and `.agents/` | Antigravity-native project guide, rules (`.agents/rules/`), reusable skills (`.agents/skills/`), and verified lifecycle hooks (`.agents/hooks.json`). Synchronized with `.kiro/`. |
-| `scripts/` | Verified test and hook automation scripts (`run-protocol-tests.ps1`, `hooks/`). |
-| `.github/workflows/` | CI workflow for the debug APK. Not yet run on GitHub. |
-| `android-poc/` | Earlier Nearby Connections proof of concept. Reference only. |
+| `protocol/src/main/kotlin/com/afternet/protocol/` | Pure Kotlin/JVM core: wire constants, frames, SHA-256 envelope, ECDSA `MessageCrypto`, `OfflineRelayPacket`, ISO/IEC 18004 `QrMatrix`, `EmergencyIntelligence`, routing budgets, `OutgoingConnectionPolicy`. |
+| `protocol/src/test/kotlin/com/afternet/protocol/` | JVM unit tests & golden vector verification (`ProtocolCoreTest`, `OutgoingConnectionPolicyTest`, `OfflineRelayAndQrTest`). |
+| `android-app/` | Canonical Android Gradle root (`:app`, includes `../protocol`). |
+| `android-app/app/src/main/java/com/afternet/transport/` | Native BLE transport (`NativeBleTransport`, `GattOperationQueue`, `BleCapabilities`, `TransportManager`, debug-only `DevTransferFaults`). |
+| `android-app/app/src/main/java/com/afternet/messaging/` | Routing state machines (`OutgoingDelivery`, `IncomingMessageHandler`) & air-gap packet verifier (`AirGapPacketImporter`). |
+| `android-app/app/src/main/java/com/afternet/storage/` | Room v5 database (`AfternettDatabase`, entities, DAOs, `ReportRepository`), `AppPreferences` (`MedicalProfile`, `CachedAdvisory`), `DeviceSigningKey`. |
+| `android-app/app/src/main/java/com/afternet/gateway/` | Local LAN HTTP client (`LocalGatewayClient`) & UDP `8766` station auto-discovery. |
+| `android-app/app/src/main/java/com/afternet/service/` | User-controlled `RelayService` (`connectedDevice` foreground service). |
+| `android-app/app/src/main/java/com/afternet/util/` | Physical survival utilities (`EmergencyBeacon`, `PowerHealth`). |
+| `android-app/app/src/main/java/com/afternet/ui/` | Jetpack Compose Material 3 product UI, Urdu RTL, `QrCodeCanvas`, `RescueBeaconDialog`, and debug-only `DiagnosticsScreen`. |
+| `gateway/backend/` | FastAPI + WAL SQLite gateway (`app/`), `mcp_server.py` (Kiro stdio MCP server), UDP `8766` responder, `run_gateway.ps1`, and `tests/test_gateway.py`. |
+| `gateway/dashboard/` | Offline-capable React + TypeScript PWA (`src/`, `public/sw.js`, `public/manifest.webmanifest`): Responder Console (Light/Dark/Blackout OLED, SVG `TacticalMapPanel`, `QrCodeSvg`, `SITREP`) & Citizen SOS Portal (`?mode=sos`) with offline QR outbox + `[SAFE CHECK-IN]` lookup. |
+| `ios/AfternetIOS/` | Authored native Swift CoreBluetooth + CryptoKit package aligned with `docs/protocol-test-vectors-v1.json` (awaits macOS/Xcode + iPhone hardware). |
+| `docs/` | Normative specs, ADRs, `protocol-test-vectors-v1.json`, `KIROWEEN_SUBMISSION.md`, `RELEASE_AND_INSTALLATION_GUIDE.md`, `DEMO_AND_SUBMISSION_GUIDE.md`, screenshots, and sanitized `validation/`. |
+| `.kiro/` | Synchronized Kiro master/domain `specs/`, `steering/`, automated `hooks/`, and `settings/mcp.json`. |
+| `.agents/` | Antigravity-native project rules, skills, and verified lifecycle hooks synchronized with `.kiro/`. |
+| `scripts/` | Verified test, release signing, offline verification (`verify-all-offline.ps1`), and hook automation scripts. |
+| `.github/workflows/` | CI workflow verifying Android tests/lint/debug/release + FastAPI pytest + Vite dashboard build. |
+| `android-poc/` | Legacy two-phone Nearby Connections proof of concept (reference only; excluded from product build). |
 
-Files that must not be committed: keystores, `local.properties`, `*.db`, `*.apk`, raw `continuous-*.txt` captures, and the personal notes file listed in `.gitignore`.
+Files that must never be committed: keystores, `local.properties`, `*.db`, `*.apk`, raw captures, and personal notes listed in `.gitignore`.

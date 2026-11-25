@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import com.afternet.R
 import com.afternet.location.LastKnownLocation
 import com.afternet.protocol.AfternetProtocol
+import com.afternet.protocol.EmergencyIntelligence
 import com.afternet.protocol.Location
 import com.afternet.protocol.MessagePolicy
 import com.afternet.storage.ReportRepository
@@ -376,6 +377,19 @@ fun CreateSosScreen(
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.textSecondary,
                 )
+                OutlinedButton(
+                    onClick = {
+                        category = SosCategory.OTHER
+                        priority = 5
+                        description = "${EmergencyIntelligence.SAFE_CHECKIN_PREFIX} Safe at shelter / landmark — uninjured, reachable here."
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text("I Am Safe / Shelter Check-In (P5)")
+                }
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

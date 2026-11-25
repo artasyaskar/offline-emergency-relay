@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { fetchAdvisories, fetchReceipts, submitCitizenIncident } from "../api";
-import type { CitizenSosPayload, GatewayAdvisory, LocationPayload } from "../types";
+import { fetchAdvisories, fetchReceipts, fetchWelfareCheckIns, submitCitizenIncident } from "../api";
+import type { CitizenSosPayload, GatewayAdvisory, LocationPayload, WelfareCheckInItem } from "../types";
+import { encodeMessagePacketTs } from "../utils/relayPacket";
+import { QrCodeSvg } from "./QrCodeSvg";
 
 const DEVICE_ID_KEY = "afternet_web_device_id";
 const ECDSA_KEY_KEY = "afternet_web_p256_jwk";
 const SUBMITTED_KEY = "afternet_web_submitted_sos";
+const OUTBOX_KEY = "afternet_web_outbox_sos";
 
 interface SavedSubmission {
   messageId: string;
@@ -14,12 +17,26 @@ interface SavedSubmission {
   createdAtMs: number;
   deliveryState: string;
   signatureVerified: boolean;
+  relayPacket?: string;
   responderAckBy?: string | null;
   responderAckNote?: string | null;
   responderAckAtMs?: number | null;
 }
 
+interface QueuedSosItem {
+  payload: CitizenSosPayload;
+  packet: string;
+  queuedAtMs: number;
+  lastError: string;
+}
+
 const TEMPLATES = [
+  {
+    category: "OTHER",
+    priority: 5,
+    label: "I Am Safe Check-In",
+    text: "[SAFE CHECK-IN] Safe at shelter / landmark — uninjured, family can locate me here.",
+  },
   {
     category: "MEDICAL",
     priority: 1,
@@ -248,6 +265,21 @@ export function CitizenSosPortal({
       return [];
     }
   });
+  const [outbox, setOutbox] = useState<QueuedSosItem[]>(() => {
+    try {
+      const raw = localStorage.getItem(OUTBOX_KEY);
+      return raw ? (JSON.parse(raw) as QueuedSosItem[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [retryingOutbox, setRetryingOutbox] = useState(false);
+  const [activeQrId, setActiveQrId] = useState<string | null>(null);
+  const [copiedPktId, setCopiedPktId] = useState<string | null>(null);
+  const [welfareQuery, setWelfareQuery] = useState("");
+  const [welfareResults, setWelfareResults] = useState<WelfareCheckInItem[] | null>(null);
+  const [welfareLoading, setWelfareLoading] = useState(false);
+  const [welfareError, setWelfareError] = useState<string | null>(null);
 
   const webCryptoAvailable = typeof window !== "undefined" && Boolean(window.crypto?.subtle);
   const utf8Bytes = new TextEncoder().encode(content).length;
@@ -259,6 +291,58 @@ export function CitizenSosPortal({
       // ignore storage limits
     }
   }, [submitted]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox.slice(0, 20)));
+    } catch {
+      // ignore storage limits
+    }
+  }, [outbox]);
+
+  const flushOutbox = useCallback(async () => {
+    if (outbox.length === 0 || retryingOutbox) return;
+    setRetryingOutbox(true);
+    const remaining: QueuedSosItem[] = [];
+    const sent: SavedSubmission[] = [];
+    for (const item of outbox) {
+      try {
+        const ack = await submitCitizenIncident(item.payload);
+        sent.push({
+          messageId: item.payload.messageId,
+          category: item.payload.category,
+          priority: item.payload.priority,
+          content: item.payload.content,
+          createdAtMs: item.payload.createdAtMs,
+          deliveryState: ack.deliveryState,
+          signatureVerified: Boolean(item.payload.signature),
+          relayPacket: item.packet,
+          responderAckBy: ack.responderAckBy,
+          responderAckNote: ack.responderAckNote,
+          responderAckAtMs: ack.responderAckAtMs,
+        });
+      } catch (err) {
+        remaining.push({
+          ...item,
+          lastError: err instanceof Error ? err.message : "Gateway unreachable",
+        });
+      }
+    }
+    if (sent.length > 0) {
+      setSubmitted((prev) => [...sent, ...prev]);
+      onSubmitted?.();
+    }
+    setOutbox(remaining);
+    setRetryingOutbox(false);
+  }, [outbox, retryingOutbox, onSubmitted]);
+
+  useEffect(() => {
+    if (outbox.length === 0) return;
+    const timer = window.setInterval(() => {
+      void flushOutbox();
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [outbox.length, flushOutbox]);
 
   const refreshMyReceipts = useCallback(async () => {
     const ids = submitted.map((s) => s.messageId);
@@ -363,36 +447,74 @@ export function CitizenSosPortal({
         payload.signature = sig.signature;
       }
 
-      const ack = await submitCitizenIncident(payload);
-      setSubmitted((prev) => [
-        {
-          messageId: payload.messageId,
-          category: payload.category,
-          priority: payload.priority,
-          content: payload.content,
-          createdAtMs: payload.createdAtMs,
-          deliveryState: ack.deliveryState,
-          signatureVerified: sig.signed,
-          responderAckBy: ack.responderAckBy,
-          responderAckNote: ack.responderAckNote,
-          responderAckAtMs: ack.responderAckAtMs,
-        },
-        ...prev,
-      ]);
-      setContent("");
-      setAffectedPeople("");
-      setSubmitBanner({
-        ok: true,
-        text: `Report stored by ${stationName || "Local Gateway"} (${ack.deliveryState}). Waiting for authorized responder review.`,
-      });
-      onSubmitted?.();
+      const relayPacket = encodeMessagePacketTs(payload);
+      try {
+        const ack = await submitCitizenIncident(payload);
+        setSubmitted((prev) => [
+          {
+            messageId: payload.messageId,
+            category: payload.category,
+            priority: payload.priority,
+            content: payload.content,
+            createdAtMs: payload.createdAtMs,
+            deliveryState: ack.deliveryState,
+            signatureVerified: sig.signed,
+            relayPacket,
+            responderAckBy: ack.responderAckBy,
+            responderAckNote: ack.responderAckNote,
+            responderAckAtMs: ack.responderAckAtMs,
+          },
+          ...prev,
+        ]);
+        setContent("");
+        setAffectedPeople("");
+        setSubmitBanner({
+          ok: true,
+          text: `Report stored by ${stationName || "Local Gateway"} (${ack.deliveryState}). Waiting for authorized responder review.`,
+        });
+        onSubmitted?.();
+      } catch (networkErr) {
+        const reason = networkErr instanceof Error ? networkErr.message : "Gateway unreachable";
+        setOutbox((prev) => [
+          {
+            payload,
+            packet: relayPacket,
+            queuedAtMs: now,
+            lastError: reason,
+          },
+          ...prev,
+        ]);
+        setActiveQrId(payload.messageId);
+        setContent("");
+        setAffectedPeople("");
+        setSubmitBanner({
+          ok: false,
+          text: `Gateway Wi-Fi unreachable (${reason}). Saved safely in your browser Offline Outbox for auto-retry — show the Air-Gap QR / relay code to any nearby AFTERNET phone.`,
+        });
+      }
     } catch (err) {
       setSubmitBanner({
         ok: false,
-        text: err instanceof Error ? err.message : "Failed to send report to gateway.",
+        text: err instanceof Error ? err.message : "Failed to prepare emergency report.",
       });
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleWelfareSearch(e: FormEvent) {
+    e.preventDefault();
+    const q = welfareQuery.trim();
+    if (q.length < 2) return;
+    setWelfareLoading(true);
+    setWelfareError(null);
+    try {
+      const hits = await fetchWelfareCheckIns(q);
+      setWelfareResults(hits);
+    } catch (err) {
+      setWelfareError(err instanceof Error ? err.message : "Unable to search check-ins");
+    } finally {
+      setWelfareLoading(false);
     }
   }
 
@@ -583,6 +705,71 @@ export function CitizenSosPortal({
       </section>
 
       <section className="card detail-section" aria-label="Your submitted reports status">
+        {outbox.length > 0 && (
+          <div className="coord-box" aria-label="Offline browser outbox">
+            <div className="row-between">
+              <strong>Offline Browser Outbox ({outbox.length} queued — Auto-Retry Every 8s)</strong>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={retryingOutbox}
+                onClick={() => void flushOutbox()}
+              >
+                {retryingOutbox ? "Retrying…" : "Retry Queued Now"}
+              </button>
+            </div>
+            {outbox.map((qItem) => {
+              const id = qItem.payload.messageId;
+              const showingQr = activeQrId === id;
+              const fitsQr = qItem.packet.length <= 858;
+              return (
+                <div key={id} className="incident-item" style={{ cursor: "default" }}>
+                  <div className="row-between">
+                    <strong>
+                      {qItem.payload.category} · P{qItem.payload.priority}
+                    </strong>
+                    <span className="pill pill-warning">
+                      <span className="pill-dot" />
+                      Queued Offline
+                    </span>
+                  </div>
+                  <p className="content-preview">{qItem.payload.content}</p>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => setActiveQrId((cur) => (cur === id ? null : id))}
+                    >
+                      {showingQr ? "Hide Air-Gap QR" : "Show Air-Gap Relay QR"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(qItem.packet).catch(() => {});
+                        setCopiedPktId(id);
+                      }}
+                    >
+                      {copiedPktId === id ? "Copied AFTERNET:V1 Code" : "Copy Relay Code"}
+                    </button>
+                  </div>
+                  {showingQr && (
+                    <div className="coord-box" style={{ alignItems: "center" }}>
+                      {fitsQr ? (
+                        <QrCodeSvg value={qItem.packet} label="Air-Gap Browser SOS QR" sizePx={188} />
+                      ) : (
+                        <div className="meta-value">
+                          Payload is {qItem.packet.length} chars (over 858 single-QR limit) — share via Copy Relay Code.
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         <div className="row-between">
           <strong style={{ fontFamily: "var(--font-display)", fontSize: "1.05rem" }}>
             Your Submitted Reports &amp; Live Confirmation ({submitted.length})
@@ -606,6 +793,8 @@ export function CitizenSosPortal({
           <div className="incident-list">
             {submitted.map((item) => {
               const acked = item.deliveryState === "ACKNOWLEDGED_BY_RESPONDER";
+              const showingQr = activeQrId === item.messageId;
+              const fitsQr = Boolean(item.relayPacket && item.relayPacket.length <= 858);
               return (
                 <div key={item.messageId} className="incident-item" style={{ cursor: "default" }}>
                   <div className="row-between">
@@ -623,6 +812,38 @@ export function CitizenSosPortal({
                       Dispatch note: {item.responderAckNote}
                     </div>
                   )}
+                  {item.relayPacket && (
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => setActiveQrId((cur) => (cur === item.messageId ? null : item.messageId))}
+                      >
+                        {showingQr ? "Hide Air-Gap QR" : "Share via Air-Gap QR"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(item.relayPacket!).catch(() => {});
+                          setCopiedPktId(item.messageId);
+                        }}
+                      >
+                        {copiedPktId === item.messageId ? "Copied Code" : "Copy Relay Code"}
+                      </button>
+                    </div>
+                  )}
+                  {showingQr && item.relayPacket && (
+                    <div className="coord-box" style={{ alignItems: "center" }}>
+                      {fitsQr ? (
+                        <QrCodeSvg value={item.relayPacket} label="Citizen SOS Air-Gap QR" sizePx={180} />
+                      ) : (
+                        <div className="meta-value">
+                          Code is {item.relayPacket.length} chars — share via Copy Relay Code.
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="row-between mono">
                     <span>ID {item.messageId.slice(0, 8)}…</span>
                     <span>{new Date(item.createdAtMs).toLocaleTimeString()}</span>
@@ -632,6 +853,54 @@ export function CitizenSosPortal({
             })}
           </div>
         )}
+
+        <form onSubmit={handleWelfareSearch} className="ack-form" aria-label="Safe check-in lookup">
+          <div className="meta-label">Survivor Welfare / Family Check-In Lookup</div>
+          <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
+            Privacy rule: searches return <strong>only</strong> voluntary <code>[SAFE CHECK-IN]</code> posts; urgent
+            P1–P4 SOS distress reports remain hidden from public search.
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <input
+              className="input"
+              type="search"
+              placeholder="Search name, landmark, or device prefix (min 2 chars)…"
+              value={welfareQuery}
+              onChange={(e) => setWelfareQuery(e.target.value)}
+              style={{ flex: "1 1 200px" }}
+            />
+            <button
+              className="btn btn-outline btn-sm"
+              type="submit"
+              disabled={welfareLoading || welfareQuery.trim().length < 2}
+            >
+              {welfareLoading ? "Searching…" : "Find Safe Check-In"}
+            </button>
+          </div>
+          {welfareError && <div className="error-banner">{welfareError}</div>}
+          {welfareResults && (
+            welfareResults.length === 0 ? (
+              <div className="meta-value" style={{ color: "var(--text-secondary)" }}>
+                No matching active <code>[SAFE CHECK-IN]</code> records found on this station.
+              </div>
+            ) : (
+              <div className="incident-list">
+                {welfareResults.map((hit) => (
+                  <div key={hit.messageId} className="incident-item" style={{ cursor: "default" }}>
+                    <div className="row-between">
+                      <span className="pill pill-success">
+                        <span className="pill-dot" />
+                        SAFE CHECK-IN · {hit.originDeviceIdPrefix}…
+                      </span>
+                      <span className="mono">{new Date(hit.createdAtMs).toLocaleTimeString()}</span>
+                    </div>
+                    <p className="content-preview">{hit.content}</p>
+                  </div>
+                ))}
+              </div>
+            )
+          )}
+        </form>
       </section>
     </div>
   );

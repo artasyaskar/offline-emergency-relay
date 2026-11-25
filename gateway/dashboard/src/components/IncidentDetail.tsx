@@ -130,6 +130,12 @@ export function IncidentDetail({
             <span className="pill-dot" />
             {isResponderAcked ? "Acknowledged by Responder" : "Received by Gateway (Pending Response)"}
           </span>
+          {incident.isWelfareCheckIn && (
+            <span className="pill pill-success">
+              <span className="pill-dot" />
+              Safe Check-In
+            </span>
+          )}
           {typeof incident.triageScore === "number" && (
             <span className={`pill ${incident.triageScore >= 65 ? "pill-critical" : incident.triageScore >= 40 ? "pill-warning" : "pill-neutral"}`}>
               <span className="pill-dot" />
@@ -144,6 +150,17 @@ export function IncidentDetail({
           {incident.triageReasons.map((reason) => (
             <span key={reason} className="pill pill-neutral" style={{ fontSize: "0.74rem" }}>
               {reason}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {incident.resourceNeeds && incident.resourceNeeds.length > 0 && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }} aria-label="Operational resource demand">
+          <span className="meta-label">Operational Tags:</span>
+          {incident.resourceNeeds.map((tag) => (
+            <span key={tag} className="pill pill-warning" style={{ fontSize: "0.74rem" }}>
+              {tag}
             </span>
           ))}
         </div>

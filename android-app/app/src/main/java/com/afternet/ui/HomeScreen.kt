@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.afternet.R
+import com.afternet.protocol.EmergencyIntelligence
 import com.afternet.storage.CachedAdvisory
 import com.afternet.storage.ReportRow
 import com.afternet.transport.BleCapabilities
@@ -479,6 +480,10 @@ fun ReportSummaryCard(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+
+        if (EmergencyIntelligence.isWelfareCheckIn(row.content)) {
+            StatusPill(label = "Safe Check-In", tone = colors.success)
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),

@@ -37,8 +37,8 @@ Transforms the existing working Android offline SOS + BLE prototype into a calm,
 | APP-2 | Reusable restrained-depth components & adaptive navigation shell | `AUTOMATED_TESTED` | `com.afternet.ui.components.*`, `MainActivity.kt` |
 | APP-3 | Onboarding screen with honest offline/permission disclosures | `AUTOMATED_TESTED` | `OnboardingScreen.kt`, `01-onboarding-light.png` |
 | APP-4 | Home dashboard connected to real Room + BLE flows | `AUTOMATED_TESTED` | `HomeScreen.kt`, `02-home-light.png`, `03-home-dark-empty.png` |
-| APP-5 | SOS creation screen (7 categories, affected people, full-row location toggle + capture timestamp, confirmation, Room commit -> BLE pump) | `AUTOMATED_TESTED` | `CreateSosScreen.kt`, `ReportRepository.kt`, `04-create-sos-light.png` |
-| APP-6 | Reports history, Incident detail, Nearby & Relay, Settings & Privacy | `AUTOMATED_TESTED` | `ReportsScreen.kt`, `ReportDetailScreen.kt`, `NearbyScreen.kt`, `SettingsScreen.kt` |
-| APP-7 | Debug-only gating for Developer Diagnostics & fault controls (`BuildConfig.DEBUG`) | `IMPLEMENTED` | `SettingsScreen.kt`, `MainActivity.kt`, `:app:assembleRelease` |
+| APP-5 | SOS creation screen (7 categories, `[SAFE CHECK-IN]` preset, `+ Attach Medical ID`, affected people, full-row location toggle + capture timestamp, confirmation, Room commit -> BLE pump) | `AUTOMATED_TESTED` | `CreateSosScreen.kt`, `ReportRepository.kt`, `04-create-sos-light.png` |
+| APP-6 | Reports history, Incident detail (`QrCodeCanvas` + resource tags), Nearby & Relay (RSSI + LAN discovery + `AirGapPacketImporter` + advisories), Rescue Beacon & Settings (`ICE Card`) | `AUTOMATED_TESTED` | `ReportsScreen.kt`, `ReportDetailScreen.kt`, `NearbyScreen.kt`, `SettingsScreen.kt` |
+| APP-7 | Debug-only gating for Developer Diagnostics & fault controls (`BuildConfig.DEBUG`) | `AUTOMATED_TESTED` | `SettingsScreen.kt`, `MainActivity.kt`, `:app:assembleRelease` |
 | APP-8 | English + Urdu RTL string resources & accessibility audit | `AUTOMATED_TESTED` | `res/values/strings.xml`, `res/values-ur/strings.xml`, `08-home-320dp-largefont.png`, `09-home-urdu-rtl.png` |
-| APP-9 | Automated Compose UI + Room tests + rendered screenshot inspection | `AUTOMATED_TESTED` | `AfternetUiAndScreenshotTest`, `ReportRepositoryRoomTest`, `UiStateFormattersTest` (18 passing) |
+| APP-9 | Automated Compose UI + Room + Survival/Air-Gap tests + rendered screenshot inspection | `AUTOMATED_TESTED` | `AfternetUiAndScreenshotTest` (`11`), `ReportRepositoryRoomTest` (`10`), `UiStateFormattersTest` (`5`), `SurvivalFeaturesTest` (`3`) |

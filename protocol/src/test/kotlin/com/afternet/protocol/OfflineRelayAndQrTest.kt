@@ -136,4 +136,86 @@ class OfflineRelayAndQrTest {
         assertFailsWith<IllegalArgumentException> { QrMatrix.encode("") }
         assertFailsWith<IllegalArgumentException> { QrMatrix.encode("A".repeat(QrMatrix.MAX_BYTE_CAPACITY + 1)) }
     }
+
+    @Test
+    fun welfareCheckInAndResourceExtractionMatchProtocolRulesAndStoredBlockZlib() {
+        assertTrue(EmergencyIntelligence.isWelfareCheckIn("[SAFE CHECK-IN] Safe at North School"))
+        assertTrue(EmergencyIntelligence.isWelfareCheckIn("  [safe check-in] Reached family"))
+
+        // Routine safe check-in suppresses rescue/medical/fire dispatch tags
+        val routineWelfare = EmergencyIntelligence.extractResourceNeeds(
+            category = "FIRE",
+            content = "[SAFE CHECK-IN] Escaped fire safely, now uninjured at Park Gate.",
+        )
+        assertEquals(emptyList(), routineWelfare)
+
+        // Welfare check-in asking for drinking water / elderly support retains non-rescue support tags
+        val supportWelfare = EmergencyIntelligence.extractResourceNeeds(
+            category = "OTHER",
+            content = "[SAFE CHECK-IN] Elderly relative needs drinking water and blanket.",
+        )
+        assertEquals(
+            listOf(
+                EmergencyIntelligence.ResourceNeed.WATER_SHELTER,
+                EmergencyIntelligence.ResourceNeed.VULNERABLE_GROUP,
+            ),
+            supportWelfare,
+        )
+
+        val urgentNeeds = EmergencyIntelligence.extractResourceNeeds(
+            category = "FLOOD",
+            content = "Family with infants stranded on rooftop; 2 injured from collapsing wall, need boat and water.",
+        )
+        assertEquals(
+            listOf(
+                EmergencyIntelligence.ResourceNeed.MEDICAL_TRAUMA,
+                EmergencyIntelligence.ResourceNeed.SEARCH_EXTRACTION,
+                EmergencyIntelligence.ResourceNeed.BOAT_EVACUATION,
+                EmergencyIntelligence.ResourceNeed.WATER_SHELTER,
+                EmergencyIntelligence.ResourceNeed.VULNERABLE_GROUP,
+            ),
+            urgentNeeds,
+        )
+
+        // Cross-language parity: decode an uncompressed RFC 1950 stored-block (BTYPE=00) stream matching TypeScript encoder
+        val body = EmergencyBody(
+            protocolVersion = AfternetProtocol.VERSION,
+            messageId = "3f2b8c1e-5d7a-4b9e-8c21-0a6f4d9e7b53",
+            originDeviceId = "aaaaaaaa-0000-4000-8000-000000000001",
+            createdAtMs = nowMs,
+            expiresAtMs = nowMs + AfternetProtocol.DEFAULT_TTL_MS,
+            category = "OTHER",
+            priority = 5,
+            content = "[SAFE CHECK-IN] Safe at North School Shelter",
+            hopsRemaining = 8,
+            replicationRemaining = 16,
+        )
+        val raw = WireCodec.encode(EmergencyBody.serializer(), body)
+        val n = raw.size
+        val nlen = n.inv() and 0xFFFF
+        var s1 = 1
+        var s2 = 0
+        for (b in raw) {
+            s1 = (s1 + (b.toInt() and 0xFF)) % 65521
+            s2 = (s2 + s1) % 65521
+        }
+        val adler = (s2 shl 16) or s1
+        val storedZlib = ByteArrayOutputStream(raw.size + 11).apply {
+            write(0x78)
+            write(0x01)
+            write(0x01) // BFINAL=1, BTYPE=00 (stored)
+            write(n and 0xFF)
+            write((n ushr 8) and 0xFF)
+            write(nlen and 0xFF)
+            write((nlen ushr 8) and 0xFF)
+            write(raw)
+            write((adler ushr 24) and 0xFF)
+            write((adler ushr 16) and 0xFF)
+            write((adler ushr 8) and 0xFF)
+            write(adler and 0xFF)
+        }.toByteArray()
+        val storedPacket = OfflineRelayPacket.MESSAGE_PREFIX +
+            Base64.getUrlEncoder().withoutPadding().encodeToString(storedZlib)
+        assertEquals(body, OfflineRelayPacket.decodeMessage(storedPacket))
+    }
 }

@@ -34,6 +34,8 @@ export interface Incident {
   senderKeyFingerprint?: string | null;
   triageScore?: number;
   triageReasons?: string[];
+  isWelfareCheckIn?: boolean;
+  resourceNeeds?: string[];
   responderAckBy?: string | null;
   responderAckNote?: string | null;
   responderAckAtMs?: number | null;
@@ -55,9 +57,36 @@ export interface GatewayHealth {
   relayedCount?: number;
   directCount?: number;
   activeAdvisoryCount?: number;
+  welfareCheckInCount?: number;
   categoryCounts?: Record<string, number>;
+  resourceCounts?: Record<string, number>;
   lanUrls?: string[];
   serverTimeMs: number;
+}
+
+export interface WelfareCheckInItem {
+  messageId: string;
+  originDeviceIdPrefix: string;
+  content: string;
+  createdAtMs: number;
+  receivedAtMs: number;
+  location?: LocationPayload | null;
+  signatureVerified?: boolean;
+  deliveryState: string;
+  responderAckBy?: string | null;
+}
+
+export interface SitrepResponse {
+  gatewayId: string;
+  stationName: string;
+  generatedAtMs: number;
+  incidentCount: number;
+  unacknowledgedCriticalCount: number;
+  acknowledgedCount: number;
+  welfareCheckInCount: number;
+  hotspotCount: number;
+  resourceCounts: Record<string, number>;
+  markdown: string;
 }
 
 export interface IncidentCluster {

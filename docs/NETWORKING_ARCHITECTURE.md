@@ -29,9 +29,10 @@ Layer 0  Platform              Android BLE APIs, iOS CoreBluetooth, OS backgroun
 
 | Transport | Role | Platform | Status |
 |---|---|---|---|
-| Native BLE GATT | Primary. Cross-platform. | Android (Kotlin), iOS (Swift, planned) | Android: `v0.3.0-beta` two-phone BLE + Room v4 + 5-min watchdog trigger physically validated (`docs/validation/2026-11-21-two-phone-offline-gateway/`); 3-phone multi-hop routing `AUTOMATED_TESTED` via **SOFTWARE SIMULATION**. iOS: design only. |
-| Google Nearby Connections | Optional on Android when Google Play services are present. High throughput. | Android only | Not implemented in the new app. The old PoC is kept at `android-poc/` for reference. It is not part of the cross-platform path. |
-| Local Wi-Fi/LAN | Opt-in local gateway sync for phones and a laptop gateway on the same internet-independent Wi-Fi/hotspot. | Android (`LocalGatewayClient`), Laptop (`gateway/backend/` FastAPI + SQLite) | `AUTOMATED_TESTED` (`6/6` FastAPI + `3/3` Android loopback) & `PHYSICALLY_VALIDATED` via USB ADB TCP bridge (`adb reverse tcp:8765`) on `2026-11-21`; standalone wireless Wi-Fi/hotspot LAN upload pending off shared `eduroam`. Public cleartext HTTP URLs are rejected. |
+| Native BLE GATT | Primary. Cross-platform. | Android (Kotlin), iOS (Swift authored in `ios/AfternetIOS/`) | Android: `v0.3.0-beta` & `v0.5.0-rc` two-phone BLE (`RSSI -49 dBm`, `RelayService`, `AndroidKeyStore`, BLE `RECEIPT` return) physically validated (`2026-11-21`); Central-Only chipset pending; 3-phone multi-hop routing `AUTOMATED_TESTED` via **SOFTWARE SIMULATION**. iOS Swift package authored against golden vectors (`BLOCKED` pending macOS/Xcode/iPhone). |
+| Google Nearby Connections | Optional on Android when Google Play services are present. High throughput. | Android only | Excluded from canonical build. `android-poc/` is kept for reference only. |
+| Local Wi-Fi/LAN & Universal Web PWA | Opt-in local gateway sync for Android + zero-install Safari/Chrome browser Citizen SOS (`?mode=sos`) + offline browser outbox/Service Worker. | Android (`LocalGatewayClient` + UDP `8766`), Laptop Gateway (`gateway/backend/` + `gateway/dashboard/` PWA + Kiro MCP) | `AUTOMATED_TESTED` (`14/14` FastAPI + `4/4` Android + Vite `35` modules) & `PHYSICALLY_VALIDATED` (`v0.3.0-beta` & `v0.5.0-rc` Itel upload via USB ADB TCP bridge `adb reverse tcp:8765`); standalone wireless hotspot + phone browser pending off `eduroam`. Public cleartext HTTP URLs are rejected on Android. |
+| Air-Gap QR / Compact Packets | Zero-radio visual/SMS transfer (`AFTERNET:V1:` / `AFTERNET:ACK:`). | Android (`QrMatrix`/`QrCodeCanvas`/`AirGapPacketImporter`), Gateway (`QrCodeSvg`, `/api/v1/relay-packet`, `relayPacket.ts`) | `AUTOMATED_TESTED` across Kotlin, Python, and TypeScript (`16 KB` zip-bomb cap + ECDSA/TOFU preserved); hardware camera/screen re-test pending. |
 | Wi-Fi Direct, Wi-Fi Aware | Future. Hardware and manufacturer support vary. | Android | Not implemented. Not planned for version 1. |
 
 **Rules:**
@@ -69,12 +70,12 @@ Three statuses are tracked separately. A feature is not promoted from one to the
 
 | Claim | Designed for compatibility | Implemented | Physically validated |
 |---|---|---|---|
-| Android to Android over native BLE GATT (direct) | Yes | Yes (code compiles, APK builds, JVM/Room/UI tests) | **Pair-level validated (`v0.3.0-beta` on `2026-11-21` + `v0.1.0-alpha` pairs):** realme Note 50 ↔ itel A50C/A669L, realme Note 50 ↔ SEGO Note 70, realme Note 50 ↔ Samsung Galaxy A21s (`docs/validation/`). |
-| Android to iPhone over native BLE GATT | Yes | No | No |
-| iPhone to iPhone over native BLE GATT | Yes | No | No |
-| Store-carry-forward across three or more phones | Yes | Yes (production routing engine + paginated INVENTORY/INVENTORY_REQUEST + binary spray-and-wait + Room v4 `relay_events`, verified by 20-scenario 3-node **SOFTWARE SIMULATION**) | **No** (physical 3-phone test pending) |
-| Background relay | Partly (design only) | No (foreground-only today) | No |
-| Local Wi-Fi/LAN (phone to laptop gateway) | Yes (opt-in local LAN) | Yes (`LocalGatewayClient`, FastAPI/SQLite `gateway/backend/`, offline React dashboard `gateway/dashboard/`, `9` gateway automated tests passing) | **USB ADB TCP bridge (`2026-11-21`):** live Itel `LocalGatewayClient` upload to FastAPI/SQLite + responder `403`/`200` validated (`docs/validation/2026-11-21-two-phone-offline-gateway/`); standalone offline Wi-Fi/hotspot LAN upload pending. |
+| Android to Android over native BLE GATT (direct) | Yes | Yes (code compiles, APK builds, JVM/Room/UI tests) | **Pair-level validated (`v0.3.0-beta` & `v0.5.0-rc` on `2026-11-21` + `v0.1.0-alpha` pairs):** realme Note 50 ↔ itel A50C/A669L, realme Note 50 ↔ SEGO Note 70, realme Note 50 ↔ Samsung Galaxy A21s (`docs/validation/`). |
+| Android to iPhone over native BLE GATT | Yes | `ios/AfternetIOS/` Swift Package authored against `protocol-test-vectors-v1.json` | No (`BLOCKED` pending macOS/Xcode/iPhone; Safari `?mode=sos` works today over gateway Wi-Fi) |
+| iPhone to iPhone over native BLE GATT | Yes | `ios/AfternetIOS/` Swift Package authored | No (`BLOCKED` pending macOS/Xcode/iPhone) |
+| Store-carry-forward across three or more phones | Yes | Yes (production routing engine + paginated INVENTORY/INVENTORY_REQUEST + binary spray-and-wait + Room v5 `relay_events`, verified by 21-scenario 3-node **SOFTWARE SIMULATION**) | 2-phone `v0.5.0-rc` `A → B → Gateway → B → A` loop verified (`2026-11-21`); physical 3-phone `A → B → C` pending |
+| Background relay (`RelayService`) | Yes | Yes (`connectedDevice` foreground service with Pause notification + runtime `PowerHealth`) | **Pair-level validated (`v0.5.0-rc` `2026-11-21`):** FGS stayed active across transfers, noting `com.transsion.batterylab` stops BT after ~10 min idle on Itel |
+| Local Wi-Fi/LAN & Citizen Web PWA (phone to laptop gateway) | Yes (opt-in local LAN) | Yes (`LocalGatewayClient`, UDP `8766`, FastAPI/SQLite `v0.7.0-rc`, offline React/TS PWA `gateway/dashboard/`, Kiro MCP `mcp_server.py`, `14` gateway automated tests passing) | **USB ADB TCP bridge (`2026-11-21` `v0.3.0-beta` & `v0.5.0-rc`):** live Itel `LocalGatewayClient` upload + responder `403`/`200` + `/api/v1/receipts` validated; standalone wireless hotspot + `v0.6–v0.7` browser/SITREP/federation capture pending. |
 
 No row claims universal compatibility. Compatibility depends on each pair of devices, their Bluetooth hardware, OS version and permission state.
 
@@ -96,22 +97,20 @@ Pair results (not device results):
 
 The app records each device's measured capabilities and protocol results. A test is recorded as a pass only when the observed result matches the protocol step. Results go under `docs/validation/` with the date, device model, OS version and step results.
 
-## 8. Background relay
+## 8. Background relay & runtime power awareness
 
-Background behaviour is limited by the OS. The design is:
+Background behaviour is constrained by Android OS limits:
 
-- The user turns relay mode on. A foreground service with a visible notification states that the phone is relaying.
-- The service runs only while the OS allows it. The UI shows the real state (advertising, scanning, connected, or stopped by the OS).
-- Restarting after process death recovers the user's setting and the message queue. It does not promise an unbroken connection.
-- Android BLE PendingIntent scanning and CompanionDeviceManager are candidates to evaluate in the background phase. Neither is implemented.
-- No claim is made about force-stopped apps, battery optimisation or manufacturer restrictions.
+- The user turns relay mode on explicitly. `RelayService` (`connectedDevice` foreground service) displays a persistent notification with a Pause control while scanning and relaying.
+- `PowerHealth` inspects runtime `BatteryManager` capacity and `PowerManager.isIgnoringBatteryOptimizations` with zero manufacturer/model branches and surfaces actionable warnings without adding `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`.
+- Process restarts recover persisted settings and Room forwarding state cleanly without promising unbroken links under force-stop or aggressive OEM battery managers (such as `com.transsion.batterylab` observed on Itel A50C).
 
-## 9. Security boundaries (version 1)
+## 9. Security boundaries (`v0.7.0-rc`, Protocol v1)
 
-- BLE advertisements carry no content and no identifiers beyond the service UUID.
-- Integrity is checked with SHA-256. Authenticity is not provided. Responders must treat content as unverified until signatures are added.
-- Characteristic content is plaintext in version 1. Link encryption (bonding) is a later option.
-- Reports are stored unencrypted in version 1. The app excludes them from OS backup. Encryption at rest is a later milestone.
+- BLE advertisements carry strictly the 128-bit AFTERNET service UUID (zero content, location, or permanent ID).
+- Message integrity uses SHA-256 `immutableDigest`; authenticity uses per-install `AndroidKeyStore` ECDSA P-256 (`SHA256withECDSA`) + TOFU `originDeviceId` key pinning (rejecting swaps and signature-stripping downgrades).
+- Compact air-gap `AFTERNET:V1:`/`ACK:` packets cap decompressed payloads at `16,384` bytes and verify `MessagePolicy` + ECDSA/TOFU identically.
+- GATT characteristics, private-LAN HTTP, Room SQLite, and Gateway SQLite remain unencrypted v1 storage/wire layers (Android DBs & `afternet_prefs` are excluded from OS cloud backups). See [`SECURITY_THREAT_MODEL.md`](SECURITY_THREAT_MODEL.md).
 
 ## 10. Known open questions
 

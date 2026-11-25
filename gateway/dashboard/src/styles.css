@@ -41,6 +41,25 @@
   --success-ink: #8ee8c5;
 }
 
+[data-theme="blackout"] {
+  --deep-navy: #03060b;
+  --warm-white: #05080d;
+  --surface: #0a111a;
+  --surface-recessed: #060b12;
+  --border: #1b2b3d;
+  --text-primary: #dce8f2;
+  --text-secondary: #8ea4b8;
+  --deep-teal: #0b6b65;
+  --soft-mint: #5ec2b3;
+  --mint-tint: rgba(8, 127, 120, 0.16);
+  --emergency-red-bg: rgba(217, 72, 95, 0.16);
+  --emergency-red-ink: #ffaab8;
+  --warning-bg: rgba(217, 154, 50, 0.16);
+  --warning-ink: #f2cc84;
+  --success-bg: rgba(21, 128, 91, 0.18);
+  --success-ink: #7edab6;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -492,18 +511,37 @@ body {
   outline: none;
 }
 
-[data-theme="dark"] .notice-banner {
+[data-theme="dark"] .notice-banner,
+[data-theme="blackout"] .notice-banner {
   color: var(--soft-mint);
   border-color: rgba(116, 211, 195, 0.35);
 }
 
-[data-theme="dark"] .card {
+[data-theme="dark"] .card,
+[data-theme="blackout"] .card {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
-[data-theme="dark"] .pill-info {
+[data-theme="dark"] .pill-info,
+[data-theme="blackout"] .pill-info {
   color: var(--soft-mint);
   border-color: rgba(116, 211, 195, 0.38);
+}
+
+.sitrep-pre {
+  background: var(--surface-recessed);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 360px;
+  overflow-y: auto;
+  margin: 0;
+  color: var(--text-primary);
 }
 
 @media print {

@@ -18,9 +18,9 @@
 
 | ID | Task | Status | Evidence |
 |---|---|---|---|
-| MSG-1 | Protocol core (frames, fragmenter, reassembler, SHA-256 envelope, codecs, policy, negotiation) | `AUTOMATED_TESTED` | `protocol/src/main/kotlin/com/afternet/protocol/` |
-| MSG-2 | Committed comprehensive protocol JVM test suite (codecs, framing, validation, digests, routing budgets) | `AUTOMATED_TESTED` | `protocol/src/test/kotlin/` (17 passing JVM tests) |
-| MSG-3 | Room v1→v2→v3 additive schema & migrations (`EmergencyMessageEntity`, `CopyStateEntity`, `PeerDeliveryEntity`) | `AUTOMATED_TESTED` | `AfternettDatabase.kt`, `models.kt`, `Daos.kt` |
-| MSG-4 | Automated Room tests (migration, rollback, dedup, conflicting duplicate, cancel) | `AUTOMATED_TESTED` | `ReportRepositoryRoomTest` (6 passing tests) |
-| MSG-5 | Incoming persist-before-ACK & Outgoing session-matched ACK | `PHYSICALLY_VALIDATED` | Verified on realme-itel, realme-SEGO, realme-Samsung pairs (`docs/validation/`) |
+| MSG-1 | Protocol core (frames, fragmenter, reassembler, SHA-256 envelope, codecs, policy, negotiation, ECDSA `MessageCrypto`, `OfflineRelayPacket`, `QrMatrix`, `EmergencyIntelligence`) | `AUTOMATED_TESTED` | `protocol/src/main/kotlin/com/afternet/protocol/` |
+| MSG-2 | Committed comprehensive protocol JVM test suite (codecs, framing, validation, digests, ECDSA, QR/zlib packets, welfare & resource tags, routing budgets) | `AUTOMATED_TESTED` | `protocol/src/test/kotlin/` (`25` passing JVM tests) |
+| MSG-3 | Room v1→v2→v3→v4→v5 additive schema & migrations (`EmergencyMessageEntity`, `CopyStateEntity`, `PeerDeliveryEntity`, `RelayEventEntity`) | `AUTOMATED_TESTED` & `PHYSICALLY_VALIDATED` (`v4→v5` on `v0.5.0-rc`) | `AfternettDatabase.kt`, `models.kt`, `Daos.kt` |
+| MSG-4 | Automated Room + survival/air-gap tests (migration, rollback, dedup, conflicting duplicate, TOFU, cancel, `AirGapPacketImporter`) | `AUTOMATED_TESTED` | `ReportRepositoryRoomTest` (`10`) + `SurvivalFeaturesTest` (`3`) |
+| MSG-5 | Incoming persist-before-ACK, `AndroidKeyStore` ECDSA signing, & Outgoing session-matched ACK | `PHYSICALLY_VALIDATED` | Verified on realme-itel (`v0.3.0-beta` & `v0.5.0-rc`), realme-SEGO, realme-Samsung pairs (`docs/validation/`) |
 | MSG-6 | Trigger non-blocking `OutgoingDelivery.pumpAll()` after local user SOS save | `AUTOMATED_TESTED` | `MainActivity.kt`, `CreateSosScreen.kt` |

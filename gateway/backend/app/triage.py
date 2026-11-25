@@ -8,9 +8,49 @@ zero simulated patients, and transparent human-readable score factors.
 from __future__ import annotations
 
 import math
+from datetime import datetime, timezone
 from typing import Iterable
 
-from .schemas import ClusterResponse, IncidentResponse
+from .schemas import AdvisoryResponse, ClusterResponse, IncidentResponse
+
+SAFE_CHECKIN_PREFIX = "[SAFE CHECK-IN]"
+
+_MEDICAL_KEYWORDS = (
+    "injur", "bleed", "trauma", "medic", "ambulance", "insulin", "fracture", "unconscious", "breathing",
+)
+_SEARCH_KEYWORDS = ("trapped", "collaps", "rubble", "debris", "buried", "stuck")
+_BOAT_KEYWORDS = ("flood", "stranded", "rooftop", "submerged", "boat", "rising water")
+_FIRE_KEYWORDS = ("fire", "smoke", "burn", "explosion", "gas leak", "transformer")
+_WATER_SHELTER_KEYWORDS = ("water", "shelter", "food", "ration", "blanket", "dehydrat")
+_VULNERABLE_KEYWORDS = ("child", "infant", "baby", "elderly", "pregnant", "disabled", "wheelchair")
+
+
+def is_welfare_checkin(content: str) -> bool:
+    return content.lstrip().lower().startswith(SAFE_CHECKIN_PREFIX.lower())
+
+
+def extract_resource_needs(category: str, content: str) -> list[str]:
+    cat = category.strip().upper()
+    lower = content.lower()
+    welfare = is_welfare_checkin(content)
+    needs: list[str] = []
+
+    if not welfare:
+        if cat == "MEDICAL" or any(kw in lower for kw in _MEDICAL_KEYWORDS):
+            needs.append("MEDICAL_TRAUMA")
+        if cat in ("RESCUE", "STRUCTURAL") or any(kw in lower for kw in _SEARCH_KEYWORDS):
+            needs.append("SEARCH_EXTRACTION")
+        if cat == "FLOOD" or any(kw in lower for kw in _BOAT_KEYWORDS):
+            needs.append("BOAT_EVACUATION")
+        if cat == "FIRE" or any(kw in lower for kw in _FIRE_KEYWORDS):
+            needs.append("FIRE_HAZMAT")
+
+    if any(kw in lower for kw in _WATER_SHELTER_KEYWORDS):
+        needs.append("WATER_SHELTER")
+    if any(kw in lower for kw in _VULNERABLE_KEYWORDS):
+        needs.append("VULNERABLE_GROUP")
+
+    return needs
 
 _PRIORITY_BASE = {
     1: 55,
@@ -49,40 +89,50 @@ def compute_triage(
     signature_verified: bool,
     has_location: bool,
     now_ms: int,
+    content: str = "",
 ) -> tuple[int, list[str]]:
+    welfare = is_welfare_checkin(content) if content else False
     base = _PRIORITY_BASE.get(priority, 10)
     reasons: list[str] = [_PRIORITY_LABEL.get(priority, f"P{priority}")]
     score = base
 
-    if affected_people is not None and affected_people >= 2:
-        if affected_people >= 50:
-            score += 22
-        elif affected_people >= 15:
-            score += 16
-        elif affected_people >= 5:
-            score += 10
-        else:
-            score += 4
-        reasons.append(f"{affected_people} affected people")
+    if welfare:
+        score = min(base, 8)
+        reasons.append("Safe / Welfare check-in")
+    else:
+        if affected_people is not None and affected_people >= 2:
+            if affected_people >= 50:
+                score += 22
+            elif affected_people >= 15:
+                score += 16
+            elif affected_people >= 5:
+                score += 10
+            else:
+                score += 4
+            reasons.append(f"{affected_people} affected people")
 
-    if delivery_state != "ACKNOWLEDGED_BY_RESPONDER":
-        wait_min = max(0, (now_ms - created_at_ms) // 60_000)
-        if wait_min >= 5:
-            bonus = min(15, wait_min // 5)
-            score += bonus
-            reasons.append(f"Waiting {wait_min}m unacked")
+        if delivery_state != "ACKNOWLEDGED_BY_RESPONDER":
+            wait_min = max(0, (now_ms - created_at_ms) // 60_000)
+            if wait_min >= 5:
+                bonus = min(15, wait_min // 5)
+                score += bonus
+                reasons.append(f"Waiting {wait_min}m unacked")
 
     if signature_verified:
-        score += 5
+        if not welfare:
+            score += 5
         reasons.append("ECDSA verified")
 
     if has_location:
-        score += 5
+        if not welfare:
+            score += 5
         reasons.append("GPS attached")
 
     if delivery_state == "ACKNOWLEDGED_BY_RESPONDER":
-        score = min(score, 35)
+        score = min(score, 8 if welfare else 35)
         reasons.append("Responder confirmed")
+    elif welfare:
+        score = min(score, 8)
 
     return min(100, max(0, score)), reasons
 
@@ -153,3 +203,93 @@ def compute_clusters(
     for idx, c in enumerate(clusters):
         c.clusterId = f"cluster-{idx + 1}"
     return clusters
+
+
+def generate_sitrep_markdown(
+    *,
+    gateway_id: str,
+    station_name: str,
+    generated_at_ms: int,
+    incidents: list[IncidentResponse],
+    clusters: list[ClusterResponse],
+    advisories: list[AdvisoryResponse],
+    resource_counts: dict[str, int],
+    welfare_count: int,
+    total_affected: int,
+    relayed_count: int,
+    direct_count: int,
+    acked_count: int,
+    unacked_crit_count: int,
+) -> str:
+    """Produces a deterministic UN-OCHA / NATO-style offline field SITREP from real SQLite data."""
+    utc_str = datetime.fromtimestamp(generated_at_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    multi_hotspots = [c for c in clusters if c.incidentCount >= 2]
+    lines: list[str] = [
+        f"# AFTERNET Field Situation Report (SITREP)",
+        "",
+        f"- **Station:** {station_name}",
+        f"- **Gateway ID:** `{gateway_id}`",
+        f"- **Generated At:** {utc_str}",
+        f"- **Mode:** Internet-Independent Local Emergency Gateway (Honest SQLite Ledger)",
+        "",
+        "## 1. Executive Summary",
+        "",
+        "| Metric | Observed Count |",
+        "|---|---|",
+        f"| Total Recorded Messages | {len(incidents)} |",
+        f"| Pending Critical / High (P1–P2 Unacknowledged) | {unacked_crit_count} |",
+        f"| Responder Acknowledged (`ACKNOWLEDGED_BY_RESPONDER`) | {acked_count} |",
+        f"| Survivor Safe / Welfare Check-Ins (`[SAFE CHECK-IN]`) | {welfare_count} |",
+        f"| Reported Affected People (Sum) | {total_affected} |",
+        f"| Multi-Hop BLE Relayed vs Direct LAN/Web | {relayed_count} relayed / {direct_count} direct |",
+        f"| Multi-Incident Geographic Hotspots (>=2 reports within 250 m) | {len(multi_hotspots)} |",
+        "",
+        "## 2. Operational Resource Demand",
+        "",
+    ]
+
+    if not resource_counts:
+        lines.append("_No active resource demand tags inferred from stored reports._")
+    else:
+        lines.extend(["| Resource Tag | Report Count |", "|---|---|"])
+        for tag, count in sorted(resource_counts.items(), key=lambda kv: (-kv[1], kv[0])):
+            lines.append(f"| `{tag}` | {count} |")
+
+    lines.extend(["", "## 3. Geographic Hotspots (Haversine Single-Linkage, Real GPS Only)", ""])
+    if not multi_hotspots:
+        lines.append("_No multi-incident spatial hotspots detected yet._")
+    else:
+        for idx, h in enumerate(multi_hotspots, start=1):
+            lines.append(
+                f"- **Hotspot #{idx}** (`{h.centerLat:.4f}, {h.centerLon:.4f}`, radius {h.radiusMeters:.0f} m): "
+                f"{h.incidentCount} report(s), {h.unacknowledgedCount} unacked, highest P{h.highestPriority}, "
+                f"{h.totalAffectedPeople} affected"
+            )
+
+    lines.extend(["", "## 4. Top Unacknowledged Critical & High-Priority SOS", ""])
+    urgent = [
+        i
+        for i in sorted(incidents, key=lambda x: (-x.triageScore, x.priority, x.createdAtMs))
+        if not i.isWelfareCheckIn and i.deliveryState != "ACKNOWLEDGED_BY_RESPONDER"
+    ][:10]
+    if not urgent:
+        lines.append("_No unacknowledged urgent SOS reports pending._")
+    else:
+        for i in urgent:
+            auth = f"ECDSA:{i.senderKeyFingerprint}" if i.signatureVerified and i.senderKeyFingerprint else "Unsigned-v1"
+            loc = f"{i.location.lat:.4f},{i.location.lon:.4f}" if i.location else "No GPS"
+            tags = ", ".join(i.resourceNeeds) if i.resourceNeeds else "GENERAL"
+            lines.append(
+                f"- **[Triage {i.triageScore}/100 | P{i.priority} {i.category}]** `{i.messageId[:8]}` "
+                f"({auth}, {loc}, tags: {tags}) — {i.content}"
+            )
+
+    lines.extend(["", "## 5. Active Station Safety Advisories", ""])
+    if not advisories:
+        lines.append("_No active station safety advisories._")
+    else:
+        for adv in advisories:
+            lines.append(f"- **[{adv.severity}] {adv.title}** (Issued by {adv.issuedBy}): {adv.body}")
+
+    lines.append("")
+    return "\n".join(lines)
