@@ -22,9 +22,15 @@ if (-not $env:JAVA_HOME) {
     }
 }
 if (-not $env:ANDROID_HOME) {
-    $sdkCandidate = Join-Path $env:USERPROFILE 'Android\Sdk'
-    if (Test-Path $sdkCandidate) {
-        $env:ANDROID_HOME = $sdkCandidate
+    foreach ($sdkCandidate in @(
+        (Join-Path $env:USERPROFILE 'Android\Sdk'),
+        (Join-Path $env:LOCALAPPDATA 'Android\Sdk'),
+        'C:\Android\Sdk'
+    )) {
+        if ($sdkCandidate -and (Test-Path $sdkCandidate)) {
+            $env:ANDROID_HOME = $sdkCandidate
+            break
+        }
     }
 }
 
