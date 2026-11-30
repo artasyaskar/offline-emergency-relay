@@ -32,7 +32,10 @@ Resurrects survivor agency and situational command after catastrophic infrastruc
 
 ---
 
-## 3. 60-Second Offline Judge Verification (No Phones or Internet Required)
+## 3. 1-Click Local Station Launch & 60-Second Judge Verification
+
+- **Double-Click Full Website (No Cloud Needed):** Double-click [`LAUNCH-AFTERNET.bat`](../LAUNCH-AFTERNET.bat) on Windows (or run [`./launch-afternet.sh`](../launch-afternet.sh) on macOS/Linux) to bootstrap the local FastAPI station + React PWA and automatically open `http://127.0.0.1:8765`. Click **Get Mobile App** in the top bar for offline Android APK sideloading (`/api/v1/download/android-apk` + QR / GitHub Releases fallback) and instant iPhone Citizen PWA QR access (`/?mode=sos`).
+- **60-Second Automated Verification (No Phones or Internet Required):**
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-all-offline.ps1
@@ -60,6 +63,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-all-offline.p
 |---|---|---|
 | `AUTOMATED_TESTED` (Kotlin Protocol) | `:protocol:test` (golden vectors, ECDSA, framing, spray budgets, `OutgoingConnectionPolicy`, `OfflineRelayPacket` + stored-block zlib, `QrMatrix`, `EmergencyIntelligence`) | **`25 / 25` passing** |
 | `AUTOMATED_TESTED` (Android & Simulation) | `ReportRepositoryRoomTest` (`10`), `ThreeNodeRoutingSimulationTest` (`8` **SOFTWARE SIMULATION** / `21` scenarios), `AfternetUiAndScreenshotTest` (`11`), `UiStateFormattersTest` (`5`), `LocalGatewayClientTest` (`4`), `SurvivalFeaturesTest` (`3`) | **`41 / 41` passing**, **`0` Lint errors** (`67` warnings), `app-debug.apk` `17.37 MB`, `app-release-unsigned.apk` `2.19 MB` |
-| `AUTOMATED_TESTED` (Gateway, PWA & Kiro MCP) | `gateway/backend/tests/test_gateway.py` (FastAPI SQLite, ECDSA/TOFU, triage/clusters, welfare, SITREP, air-gap packets, advisories, federation, live stdio MCP subprocess) + `npm run build` PWA | **`14 / 14` pytest passing**, **`35` Vite modules** (`0` errors) |
-| `PHYSICALLY_VALIDATED` (2-Phone Hardware `2026-11-21`) | `v0.5.0-rc` & `v0.3.0-beta` on **Realme Note 50 ↔ Itel A50C**: wireless `AndroidKeyStore` signed BLE transfer, RSSI `-49 dBm` UI, Room `v4→v5` migration, `force-stop` persistence, USB-bridged FastAPI sync + `403`/`200` responder ack, wireless BLE `RECEIPT` return | **Recorded** in [`docs/validation/2026-11-21-v050-two-phone-acceptance/`](validation/2026-11-21-v050-two-phone-acceptance/README.md) |
-| Pending / Blocked Hardware Items | Fresh physical re-test of `v0.6.0–v0.7.0-rc` additions, isolated wireless hotspot LAN upload off university `eduroam`, mobile browser Citizen PWA capture, Central-Only chipset test, macOS/Xcode iPhone BLE (`BLOCKED`), physical 3-phone `A→B→C` routing, external keystore signing | **Explicitly disclosed — never inflated** |
+| `AUTOMATED_TESTED` (Gateway, PWA & Kiro MCP) | `gateway/backend/tests/test_gateway.py` (FastAPI SQLite, ECDSA/TOFU, triage/clusters, welfare, SITREP, air-gap packets, advisories, federation, mobile APK distribution, live stdio MCP subprocess) + `npm run build` PWA | **`15 / 15` pytest passing**, React Vite bundle **`0` errors** |
+| `PHYSICALLY_VALIDATED` (2-Phone Hardware `2026-11-21` + `2026-11-30`) | `v0.5.0-rc` (`2026-11-21`) & `v0.7.0-rc` (`2026-11-30`) on **Realme Note 50 ↔ Itel A50C**: Rescue Beacon (Camera2 torch + 3 kHz whistle), offline P1 & `[SAFE CHECK-IN]` (P5) `AndroidKeyStore` ECDSA P-256 BLE transfers (`8+8=16`, `ACK STORED`), Air-Gap QR render/pixel-decode/import, USB-bridged FastAPI gateway + `403`/`200` ack + wireless BLE `RECEIPT` return, and `force-stop` Room `v5` persistence *(local signed `app-release.apk` `2.21 MB`, `SHA-256 C0EA9BD2…F533F6` built externally via `scripts\build-signed-release.ps1`)* | Recorded in [`docs/validation/2026-11-21-v050-two-phone-acceptance/`](validation/2026-11-21-v050-two-phone-acceptance/README.md) & `2026-11-30` external device verification logs |
+| Pending / Blocked Hardware Items | Optical camera-to-screen QR aiming (verified via pixel decode + supported paste/import receiver flow), isolated wireless hotspot LAN upload, mobile browser Citizen PWA capture, Central-Only chipset test, macOS/Xcode iPhone BLE (`BLOCKED`), physical 3-phone `A→B→C` routing | **Explicitly disclosed — never inflated** |

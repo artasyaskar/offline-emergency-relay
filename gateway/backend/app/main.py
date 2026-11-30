@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import csv
+import hashlib
 import hmac
 import io
 import ipaddress
@@ -39,6 +40,7 @@ from .schemas import (
     HealthResponse,
     IncidentIngestRequest,
     IncidentResponse,
+    MobileDistributionResponse,
     ReceiptResponse,
     RelayPacketRequest,
     RelayPacketResponse,
@@ -118,6 +120,43 @@ def _detect_lan_urls(port: int) -> list[str]:
     return [f"http://{ip}:{port}" for ip in sorted(ips)]
 
 
+_DEFAULT_RELEASES_URL = "https://github.com/artasyaskar/offline-emergency-relay/releases"
+_APK_SHA_CACHE: dict[tuple[str, int, int], str] = {}
+
+
+def _resolve_local_android_apk(repo_root: Path, explicit_path: Optional[Path] = None) -> Optional[Path]:
+    """Resolve an external signed Android release APK on this station (never stored in Git)."""
+    if explicit_path is not None:
+        return explicit_path if explicit_path.is_file() else None
+    env_apk = os.environ.get("AFTERNET_ANDROID_APK_PATH", "").strip()
+    if env_apk:
+        candidate = Path(env_apk)
+        if candidate.is_file():
+            return candidate
+    for candidate in (
+        repo_root / "gateway" / "backend" / "downloads" / "afternet-release.apk",
+        repo_root / "android-app" / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk",
+    ):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _apk_sha256_hex(path: Path) -> str:
+    stat = path.stat()
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    cached = _APK_SHA_CACHE.get(key)
+    if cached is not None:
+        return cached
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65_536), b""):
+            digest.update(chunk)
+    hex_digest = digest.hexdigest().upper()
+    _APK_SHA_CACHE[key] = hex_digest
+    return hex_digest
+
+
 def create_app(
     db_path: Optional[Path] = None,
     clock_ms: Optional[Callable[[], int]] = None,
@@ -125,11 +164,14 @@ def create_app(
     responder_token: Optional[str] = None,
     station_name: Optional[str] = None,
     enable_discovery: bool = False,
+    android_apk_path: Optional[Path] = None,
 ) -> FastAPI:
     resolved_db = db_path or Path(
         os.environ.get("AFTERNET_GATEWAY_DB", str(Path(__file__).resolve().parent.parent / "data" / "gateway.db"))
     )
     resolved_dist = dashboard_dist_dir or (Path(__file__).resolve().parent.parent.parent / "dashboard" / "dist")
+    repo_root = Path(__file__).resolve().parents[3]
+    releases_url = (os.environ.get("AFTERNET_RELEASES_URL", _DEFAULT_RELEASES_URL).strip() or _DEFAULT_RELEASES_URL)
     expected_token = responder_token if responder_token is not None else os.environ.get("AFTERNET_RESPONDER_TOKEN")
     resolved_station = (
         station_name
@@ -528,6 +570,41 @@ def create_app(
             generate(),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    @app.get("/api/v1/mobile-distribution", response_model=MobileDistributionResponse)
+    def mobile_distribution() -> MobileDistributionResponse:
+        apk = _resolve_local_android_apk(repo_root, explicit_path=android_apk_path)
+        lan_urls = _detect_lan_urls(listen_port)
+        if apk is not None:
+            size_bytes = apk.stat().st_size
+            return MobileDistributionResponse(
+                androidLocalApkAvailable=True,
+                androidApkFilename="afternet-v0.7.0-rc-release.apk",
+                androidApkSizeBytes=size_bytes,
+                androidApkSha256=_apk_sha256_hex(apk),
+                androidApkDownloadPath="/api/v1/download/android-apk",
+                androidGithubReleasesUrl=releases_url,
+                lanUrls=lan_urls,
+            )
+        return MobileDistributionResponse(
+            androidLocalApkAvailable=False,
+            androidGithubReleasesUrl=releases_url,
+            lanUrls=lan_urls,
+        )
+
+    @app.get("/api/v1/download/android-apk", include_in_schema=False)
+    def download_android_apk() -> FileResponse:
+        apk = _resolve_local_android_apk(repo_root, explicit_path=android_apk_path)
+        if apk is None:
+            raise HTTPException(
+                status_code=404,
+                detail={"error": "No local Android APK staged on this station."},
+            )
+        return FileResponse(
+            str(apk),
+            media_type="application/vnd.android.package-archive",
+            filename="afternet-v0.7.0-rc-release.apk",
         )
 
     # Serve compiled offline React dashboard if present (zero internet required on LAN).

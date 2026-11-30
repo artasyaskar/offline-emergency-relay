@@ -750,3 +750,39 @@ def test_kiro_mcp_server_stdio_jsonrpc_and_golden_vectors(tmp_path: Path) -> Non
     sitrep_out = json.loads(out_msgs[1]["result"]["content"][0]["text"])
     assert sitrep_out["incidentCount"] == 1
     assert "MCP Subprocess Hub" in sitrep_out["markdown"]
+
+
+def test_mobile_distribution_endpoint_local_apk_and_absent_fallback(tmp_path: Path) -> None:
+    import hashlib
+
+    # 1. Absent APK returns honest unavailable metadata + 404 download + iPhone PWA path
+    missing_apk = tmp_path / "does-not-exist.apk"
+    client_missing = TestClient(create_app(db_path=tmp_path / "gw-missing.db", android_apk_path=missing_apk))
+    meta_missing = client_missing.get("/api/v1/mobile-distribution")
+    assert meta_missing.status_code == 200
+    body_missing = meta_missing.json()
+    assert body_missing["androidLocalApkAvailable"] is False
+    assert body_missing["androidApkDownloadPath"] is None
+    assert body_missing["iosPwaPath"] == "/?mode=sos"
+    assert "github.com" in body_missing["androidGithubReleasesUrl"]
+    assert client_missing.get("/api/v1/download/android-apk").status_code == 404
+
+    # 2. Staged local signed APK returns exact byte count, SHA-256, and serves Android MIME stream
+    fake_apk = tmp_path / "app-release.apk"
+    payload = b"PK\x03\x04AFTERNET_SIGNED_TEST_APK_BYTES"
+    fake_apk.write_bytes(payload)
+    expected_sha = hashlib.sha256(payload).hexdigest().upper()
+
+    client_present = TestClient(create_app(db_path=tmp_path / "gw-present.db", android_apk_path=fake_apk))
+    meta_present = client_present.get("/api/v1/mobile-distribution")
+    assert meta_present.status_code == 200
+    body_present = meta_present.json()
+    assert body_present["androidLocalApkAvailable"] is True
+    assert body_present["androidApkSizeBytes"] == len(payload)
+    assert body_present["androidApkSha256"] == expected_sha
+    assert body_present["androidApkDownloadPath"] == "/api/v1/download/android-apk"
+
+    dl = client_present.get("/api/v1/download/android-apk")
+    assert dl.status_code == 200
+    assert dl.headers["content-type"].startswith("application/vnd.android.package-archive")
+    assert dl.content == payload

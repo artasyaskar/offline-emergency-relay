@@ -6,6 +6,7 @@ import type {
   GatewayHealth,
   Incident,
   IncidentCluster,
+  MobileDistributionInfo,
   SitrepResponse,
   SyncImportResult,
   WelfareCheckInItem,
@@ -189,4 +190,8 @@ export function fetchWelfareCheckIns(query: string): Promise<WelfareCheckInItem[
 
 export function fetchSitrep(): Promise<SitrepResponse> {
   return requestJson<SitrepResponse>("/api/v1/sitrep");
+}
+
+export function fetchMobileDistribution(): Promise<MobileDistributionInfo> {
+  return requestJson<MobileDistributionInfo>("/api/v1/mobile-distribution");
 }

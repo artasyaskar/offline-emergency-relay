@@ -162,3 +162,15 @@ export interface CitizenGatewayAck {
   responderAckNote?: string | null;
   responderAckAtMs?: number | null;
 }
+
+export interface MobileDistributionInfo {
+  androidLocalApkAvailable: boolean;
+  androidApkFilename?: string | null;
+  androidApkSizeBytes?: number | null;
+  androidApkSha256?: string | null;
+  androidApkDownloadPath?: string | null;
+  androidGithubReleasesUrl: string;
+  iosPwaPath: string;
+  iosNativeSourcePath: string;
+  lanUrls: string[];
+}

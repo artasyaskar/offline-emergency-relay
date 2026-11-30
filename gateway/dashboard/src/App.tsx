@@ -7,6 +7,7 @@ import {
   fetchHealth,
   fetchIncidentDetail,
   fetchIncidents,
+  fetchMobileDistribution,
   fetchSitrep,
   importSyncBundle,
   publishAdvisory,
@@ -15,9 +16,17 @@ import {
 } from "./api";
 import { CitizenSosPortal } from "./components/CitizenSosPortal";
 import { IncidentDetail } from "./components/IncidentDetail";
+import { MobileAppModal } from "./components/MobileAppModal";
 import { QrCodeSvg } from "./components/QrCodeSvg";
 import { TacticalMapPanel } from "./components/TacticalMapPanel";
-import type { GatewayAdvisory, GatewayHealth, Incident, IncidentCluster, SitrepResponse } from "./types";
+import type {
+  GatewayAdvisory,
+  GatewayHealth,
+  Incident,
+  IncidentCluster,
+  MobileDistributionInfo,
+  SitrepResponse,
+} from "./types";
 
 const CATEGORIES = ["ALL", "MEDICAL", "FIRE", "RESCUE", "FLOOD", "VIOLENCE", "INFRASTRUCTURE", "OTHER"];
 
@@ -97,7 +106,24 @@ export function App() {
   const [advBody, setAdvBody] = useState("");
   const [sitrepData, setSitrepData] = useState<SitrepResponse | null>(null);
   const [sitrepBusy, setSitrepBusy] = useState(false);
+  const [mobileModalOpen, setMobileModalOpen] = useState(false);
+  const [mobileDistInfo, setMobileDistInfo] = useState<MobileDistributionInfo | null>(null);
+  const [mobileDistLoading, setMobileDistLoading] = useState(false);
+  const [mobileDistError, setMobileDistError] = useState<string | null>(null);
   const seenUnackedP1Ref = useRef<Set<string> | null>(null);
+
+  const loadMobileDistribution = useCallback(async () => {
+    setMobileDistLoading(true);
+    setMobileDistError(null);
+    try {
+      const data = await fetchMobileDistribution();
+      setMobileDistInfo(data);
+    } catch (err) {
+      setMobileDistError(err instanceof Error ? err.message : "Failed to fetch mobile distribution metadata");
+    } finally {
+      setMobileDistLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", themeMode);
@@ -315,6 +341,16 @@ export function App() {
               onClick={() => setPortalMode((m) => (m === "responder" ? "sos" : "responder"))}
             >
               {portalMode === "sos" ? "Responder Console" : "Citizen SOS (iPhone / Android Web)"}
+            </button>
+            <button
+              className="btn btn-outline-dark btn-sm"
+              type="button"
+              onClick={() => {
+                setMobileModalOpen(true);
+                void loadMobileDistribution();
+              }}
+            >
+              Get Mobile App
             </button>
             <button
               className="btn btn-outline-dark btn-sm"
@@ -844,6 +880,16 @@ export function App() {
           </>
         )}
       </main>
+
+      <MobileAppModal
+        open={mobileModalOpen}
+        info={mobileDistInfo}
+        loading={mobileDistLoading}
+        error={mobileDistError}
+        onClose={() => setMobileModalOpen(false)}
+        onRetry={() => void loadMobileDistribution()}
+        onOpenCitizenPortal={() => setPortalMode("sos")}
+      />
     </div>
   );
 }

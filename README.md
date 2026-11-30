@@ -4,7 +4,7 @@ An offline-first, peer-to-peer emergency communication and store-carry-forward n
 
 > **The emergency report must survive even when the network fails.**
 
-**Current release:** `v0.7.0-rc` (`versionCode = 7`, `com.afternet`) — **80 / 80 automated tests passing** (`25` protocol, `41` Android Room/routing/gateway/UI/survival, `14` FastAPI + stdio MCP pytest), `0` Android Lint errors/fatal (`67` warnings), debug APK (`17.37 MB`) and R8-minified unsigned release APK (`2.19 MB`), plus `35`-module offline React PWA (`tsc -b && vite build`). **`v0.7.0-rc` finalization adds:** a full **Kiro IDE Ecosystem** (stdio JSON-RPC 2.0 MCP server [`gateway/backend/mcp_server.py`](gateway/backend/mcp_server.py) + `.kiro/settings/mcp.json`, 3 automated Kiro IDE hooks, & synchronized specs/steering), **Voluntary `[SAFE CHECK-IN]` Workflow + Privacy-Scoped Family Lookup (`/api/v1/welfare`)**, deterministic **Operational Resource Extraction (`EmergencyIntelligence`) & NATO/UN-OCHA `/api/v1/sitrep` Markdown Reports**, a **Browser Offline Outbox + Service Worker PWA (`/sw.js`) + Instant `AFTERNET:V1:` Browser QR Bridge**, and a **Blackout OLED** nocturnal responder theme — building on `v0.6.0-rc` (air-gapped QR/relay packets, triage/Haversine clustering, station federation & advisories, Morse torch/3 kHz whistle, ICE card, `PowerHealth`) and `v0.5.0-rc` (`AndroidKeyStore` ECDSA P-256 + TOFU, RSSI routing, Central-Only fallback, `ios/AfternetIOS/`, Universal Citizen Web Portal `?mode=sos`). See the Kiroween judge brief at [`docs/KIROWEEN_SUBMISSION.md`](docs/KIROWEEN_SUBMISSION.md). Two-phone physical device validation covers **`v0.3.0-beta`** ([`2026-11-21-two-phone-offline-gateway/`](docs/validation/2026-11-21-two-phone-offline-gateway/README.md)) and **`v0.5.0-rc`** ([`2026-11-21-v050-two-phone-acceptance/`](docs/validation/2026-11-21-v050-two-phone-acceptance/README.md)); `v0.6.0-rc` and `v0.7.0-rc` additions are `AUTOMATED_TESTED` pending physical re-test alongside isolated wireless Wi-Fi LAN gateway validation, Citizen Portal phone browser test, Central-Only chipset testing, macOS/Xcode iPhone BLE testing, three-phone hardware routing, and maintainer keystore signing. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [docs/DEMO_AND_SUBMISSION_GUIDE.md](docs/DEMO_AND_SUBMISSION_GUIDE.md).
+**Current release:** `v0.7.0-rc` (`versionCode = 7`, `com.afternet`) — **81 / 81 automated tests passing** (`25` protocol, `41` Android Room/routing/gateway/UI/survival, `15` FastAPI + stdio MCP + mobile-distribution pytest), `0` Android Lint errors/fatal (`67` warnings), debug APK (`17.37 MB`), R8-minified signed release APK built & verified locally (`2.21 MB` / `2,314,797` bytes, `SHA-256: C0EA9BD2B9201B5B2941F505C23498786465333612840890223A12C433F533F6`, kept outside Git for GitHub Releases attachment), plus `35+`-module offline React PWA (`tsc -b && vite build`). **`v0.7.0-rc` finalization adds:** **1-Click Zero-Cloud Station Launchers** ([`LAUNCH-AFTERNET.bat`](LAUNCH-AFTERNET.bat) on Windows / [`launch-afternet.sh`](launch-afternet.sh) on macOS/Linux) with an offline **`Get Mobile App`** modal (`/api/v1/mobile-distribution`, `/api/v1/download/android-apk`, & scannable QR codes for local Wi-Fi Android APK sideloading and instant iPhone Citizen PWA access), a full **Kiro IDE Ecosystem** (stdio JSON-RPC 2.0 MCP server [`gateway/backend/mcp_server.py`](gateway/backend/mcp_server.py) + `.kiro/settings/mcp.json`, 3 automated Kiro IDE hooks, & synchronized specs/steering), **Voluntary `[SAFE CHECK-IN]` Workflow + Privacy-Scoped Family Lookup (`/api/v1/welfare`)**, deterministic **Operational Resource Extraction (`EmergencyIntelligence`) & NATO/UN-OCHA `/api/v1/sitrep` Markdown Reports**, a **Browser Offline Outbox + Service Worker PWA (`/sw.js`) + Instant `AFTERNET:V1:` Browser QR Bridge**, and a **Blackout OLED** nocturnal responder theme — building on `v0.6.0-rc` (air-gapped QR/relay packets, triage/Haversine clustering, station federation & advisories, Morse torch/3 kHz whistle, ICE card, `PowerHealth`) and `v0.5.0-rc` (`AndroidKeyStore` ECDSA P-256 + TOFU, RSSI routing, Central-Only fallback, `ios/AfternetIOS/`, Universal Citizen Web Portal `?mode=sos`). See the Kiroween judge brief at [`docs/KIROWEEN_SUBMISSION.md`](docs/KIROWEEN_SUBMISSION.md). Two-phone physical validation covers `v0.3.0-beta`, `v0.5.0-rc`, and `v0.7.0-rc` core flows on Realme Note 50 ↔ Itel A50C over BLE GATT + USB-bridged FastAPI gateway (while isolated wireless Wi-Fi LAN upload, optical camera-to-screen QR lens aiming, Central-Only chipset testing, macOS/Xcode iPhone BLE testing, and physical 3-phone routing remain documented pending/blocked items). See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [docs/DEMO_AND_SUBMISSION_GUIDE.md](docs/DEMO_AND_SUBMISSION_GUIDE.md).
 
 ---
 
@@ -99,16 +99,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-signed-release
 
 Ordinary-user installation instructions (no Android Studio, ADB, or USB debugging required) are in [`docs/RELEASE_AND_INSTALLATION_GUIDE.md`](docs/RELEASE_AND_INSTALLATION_GUIDE.md).
 
-### 3. Run the Internet-Independent Local Emergency Gateway & Dashboard
+### 3. Run the Internet-Independent Local Emergency Gateway & Dashboard (1-Click Launch)
+
+- **Windows (Double-Click):** Double-click [`LAUNCH-AFTERNET.bat`](LAUNCH-AFTERNET.bat) (or run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\launch-station.ps1`). It creates `gateway/backend/.venv` if needed, builds `gateway/dashboard/dist` if missing, starts the offline FastAPI station, and auto-opens `http://127.0.0.1:8765`.
+- **macOS / Linux:** Run `./launch-afternet.sh`.
+- **Get Mobile App (Inside the Website):** Click **Get Mobile App** in the top bar for one-click Android APK sideloading over local Wi-Fi (or GitHub Releases when un-staged) plus scannable QR codes for Android and the zero-install iPhone Citizen SOS PWA (`/?mode=sos`).
 
 ```powershell
-# Build the zero-CDN offline React bundle (once, or after dashboard edits)
-Set-Location gateway\dashboard
-npm install
-npm run build
-
-# Start FastAPI on 0.0.0.0:8765 (UDP 8766 LAN discovery enabled by default; prints Citizen ?mode=sos LAN URLs)
-powershell -NoProfile -ExecutionPolicy Bypass -File ..\backend\run_gateway.ps1 -PromptResponderToken
+# Or start manually with explicit responder token prompt:
+powershell -NoProfile -ExecutionPolicy Bypass -File gateway\backend\run_gateway.ps1 -PromptResponderToken
 ```
 
 ---

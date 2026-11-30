@@ -231,3 +231,15 @@ class SitrepResponse(BaseModel):
     hotspotCount: int
     resourceCounts: dict[str, int] = Field(default_factory=dict)
     markdown: str
+
+
+class MobileDistributionResponse(BaseModel):
+    androidLocalApkAvailable: bool
+    androidApkFilename: Optional[str] = None
+    androidApkSizeBytes: Optional[int] = None
+    androidApkSha256: Optional[str] = None
+    androidApkDownloadPath: Optional[str] = None
+    androidGithubReleasesUrl: str
+    iosPwaPath: str = "/?mode=sos"
+    iosNativeSourcePath: str = "ios/AfternetIOS/"
+    lanUrls: list[str] = Field(default_factory=list)
