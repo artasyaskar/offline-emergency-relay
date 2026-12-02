@@ -178,6 +178,11 @@ export function MobileAppModal({
                       GitHub Releases
                     </a>
                   </div>
+                  <p style={{ margin: 0, fontSize: "0.76rem", color: "var(--text-secondary)" }}>
+                    Fresh phones install directly. If an older debug build of{" "}
+                    <span className="mono">com.afternet</span> is already installed, uninstall it first before
+                    installing the signed release APK.
+                  </p>
                 </>
               ) : (
                 <>
