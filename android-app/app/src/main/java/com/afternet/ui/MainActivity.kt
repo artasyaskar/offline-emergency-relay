@@ -11,13 +11,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BluetoothConnected
 import androidx.compose.material.icons.filled.Description
@@ -27,6 +33,8 @@ import androidx.compose.material.icons.outlined.BluetoothConnected
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -38,6 +46,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +57,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +71,7 @@ import com.afternet.AfternetApplication
 import com.afternet.BuildConfig
 import com.afternet.R
 import com.afternet.location.LastKnownLocation
+import com.afternet.protocol.EmergencyBody
 import com.afternet.service.RelayService
 import com.afternet.storage.ThemePreference
 import com.afternet.transport.BleCapabilityDetector
@@ -68,6 +79,8 @@ import com.afternet.transport.TransportKind
 import com.afternet.ui.components.RescueBeaconDialog
 import com.afternet.ui.theme.AFTERNETTheme
 import com.afternet.ui.theme.AfternetTheme
+import com.afternet.util.IncomingAlertKind
+import com.afternet.util.IncomingAlertPolicy
 import com.afternet.util.IncomingSosAlertNotifier
 import com.afternet.util.PowerHealth
 import kotlinx.coroutines.delay
@@ -169,6 +182,31 @@ private fun AfternetAppShell(
             app.transports.start()
         }
     }
+    val autoPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        capabilities = BleCapabilityDetector.detect(context)
+        if (autoRelayEnabled && capabilities.permissionsGranted && capabilities.bluetoothEnabled) {
+            if (!RelayService.start(context)) {
+                app.transports.start()
+            }
+        }
+    }
+    var promptedPermissionsOnce by rememberSaveable { mutableStateOf(false) }
+    var activeAlertBanner by remember { mutableStateOf<EmergencyBody?>(null) }
+
+    LaunchedEffect(Unit) {
+        app.alertNotifier.inAppAlerts.collect { incoming ->
+            activeAlertBanner = incoming
+        }
+    }
+    LaunchedEffect(activeAlertBanner?.messageId) {
+        if (activeAlertBanner != null) {
+            delay(10_000L)
+            activeAlertBanner = null
+        }
+    }
+
     val startRelay: () -> Unit = {
         app.preferences.setAutoRelayEnabled(true)
         capabilities = BleCapabilityDetector.detect(context)
@@ -202,16 +240,37 @@ private fun AfternetAppShell(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    LaunchedEffect(onboardingDone, autoRelayEnabled, capabilities.permissionsGranted) {
+        if (onboardingDone && autoRelayEnabled && !promptedPermissionsOnce && !capabilities.permissionsGranted) {
+            promptedPermissionsOnce = true
+            val perms = buildList {
+                addAll(capabilities.missingPermissions)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    add(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }.distinct()
+            if (perms.isNotEmpty()) {
+                autoPermissionLauncher.launch(perms.toTypedArray())
+            }
+        }
+    }
+
     LaunchedEffect(
         onboardingDone,
         autoRelayEnabled,
         capabilities.permissionsGranted,
         capabilities.bluetoothEnabled,
+        bleStatus.bluetoothEnabled,
     ) {
+        val latestCaps = BleCapabilityDetector.detect(context)
+        capabilities = latestCaps
         if (onboardingDone &&
             autoRelayEnabled &&
-            capabilities.permissionsGranted &&
-            capabilities.bluetoothEnabled &&
+            latestCaps.permissionsGranted &&
+            latestCaps.bluetoothEnabled &&
             !bleStatus.available &&
             !backgroundRelayRunning
         ) {
@@ -464,6 +523,65 @@ private fun AfternetAppShell(
                 },
             ) { innerPadding ->
                 tabContent(Modifier.fillMaxSize().padding(innerPadding))
+            }
+        }
+
+        activeAlertBanner?.let { incoming ->
+            val kind = IncomingAlertPolicy.classify(incoming.category, incoming.priority)
+            val bannerTone = if (kind == IncomingAlertKind.CRITICAL_SOS) colors.critical else colors.success
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = bannerTone.container,
+                border = BorderStroke(1.5.dp, bannerTone.accent),
+                shadowElevation = 6.dp,
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.WarningAmber,
+                            contentDescription = null,
+                            tint = bannerTone.accent,
+                        )
+                        Text(
+                            text = IncomingAlertPolicy.notificationTitle(incoming.category, incoming.priority),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = bannerTone.onContainer,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Text(
+                        text = incoming.content.trim().take(120),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = bannerTone.onContainer,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        TextButton(onClick = { activeAlertBanner = null }) {
+                            Text("Dismiss")
+                        }
+                        Button(
+                            onClick = {
+                                activeAlertBanner = null
+                                openReport(incoming.messageId, false)
+                            },
+                        ) {
+                            Text("Open")
+                        }
+                    }
+                }
             }
         }
     }

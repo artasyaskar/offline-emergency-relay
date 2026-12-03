@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.os.VibrationEffect
@@ -20,13 +21,18 @@ import android.os.VibratorManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.afternet.R
 import com.afternet.protocol.EmergencyBody
 import com.afternet.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.PI
 import kotlin.math.sin
@@ -95,8 +101,9 @@ object IncomingAlertPolicy {
 }
 
 /**
- * Dispatches lock-screen-visible offline notifications and a finite triple-pulse 3 kHz acoustic
- * alert + haptic pattern when a new critical emergency SOS arrives from a nearby peer.
+ * Dispatches heads-up lock-screen notifications (backed by the bundled 3 kHz triple-pulse WAV
+ * channel sound on ALARM stream), haptics, in-app alert banners, and an AudioTrack fallback when
+ * notifications are suppressed, every time a new critical SOS arrives from a nearby peer.
  */
 class IncomingSosAlertNotifier(
     context: Context,
@@ -105,40 +112,68 @@ class IncomingSosAlertNotifier(
     private val appContext = context.applicationContext
     private val alertPlaying = AtomicBoolean(false)
     private val lastAudioAlertMs = AtomicLong(0L)
+    private val notificationCounter = AtomicInteger(0)
+
+    private val _inAppAlerts = MutableSharedFlow<EmergencyBody>(extraBufferCapacity = 16)
+    val inAppAlerts: SharedFlow<EmergencyBody> = _inAppAlerts.asSharedFlow()
 
     fun notifyIncoming(body: EmergencyBody, soundEnabled: Boolean) {
         val kind = IncomingAlertPolicy.classify(body.category, body.priority)
         BriefWakeLock.pulse(appContext, "afternet:incoming_sos_alert", 8_000L)
+        _inAppAlerts.tryEmit(body)
 
         ensureChannels()
-        postNotificationIfPermitted(body, kind)
+        val posted = postNotificationIfPermitted(body, kind, soundEnabled)
 
         if (IncomingAlertPolicy.shouldPlayAcousticAlert(kind, soundEnabled)) {
-            playEmergencyTriplePulse()
             vibrateEmergencyPattern()
+            if (!posted) {
+                playEmergencyTriplePulseFallback()
+            }
             Log.i(
                 TAG,
-                "Emergency 3kHz alert + notification dispatched for ${body.messageId} (P${body.priority} ${body.category})",
+                "Emergency 3kHz alert + notification dispatched for ${body.messageId} (P${body.priority} ${body.category}, posted=$posted)",
             )
         } else {
             Log.i(
                 TAG,
-                "Calm notification dispatched for ${body.messageId} (kind=$kind soundEnabled=$soundEnabled)",
+                "Calm notification dispatched for ${body.messageId} (kind=$kind soundEnabled=$soundEnabled, posted=$posted)",
             )
         }
     }
 
     private fun ensureChannels() {
         val nm = appContext.getSystemService(NotificationManager::class.java) ?: return
+        runCatching { nm.deleteNotificationChannel(LEGACY_CHANNEL_EMERGENCY_V1) }
+        runCatching { nm.deleteNotificationChannel(LEGACY_CHANNEL_SAFE_V1) }
+
+        val soundUri = Uri.parse("android.resource://${appContext.packageName}/${R.raw.sos_alert_3khz}")
+        val alarmAttrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+
         val emergencyChannel = NotificationChannel(
             CHANNEL_EMERGENCY_ALERTS,
             "AFTERNET Emergency SOS Alerts",
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "High-priority alerts when a nearby peer relays an offline emergency SOS"
+            description = "Heads-up 3 kHz alerts when a nearby peer relays an offline emergency SOS"
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 350, 150, 350, 150, 500)
+            enableLights(true)
+            setSound(soundUri, alarmAttrs)
+        }
+        val emergencySilentChannel = NotificationChannel(
+            CHANNEL_EMERGENCY_SILENT,
+            "AFTERNET Emergency SOS Alerts (Muted)",
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = "Heads-up alerts without audio when 3 kHz SOS alert sound is muted in Settings"
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 300, 150, 300)
             setSound(null, null)
         }
         val safeChannel = NotificationChannel(
@@ -150,31 +185,37 @@ class IncomingSosAlertNotifier(
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         nm.createNotificationChannel(emergencyChannel)
+        nm.createNotificationChannel(emergencySilentChannel)
         nm.createNotificationChannel(safeChannel)
     }
 
-    private fun postNotificationIfPermitted(body: EmergencyBody, kind: IncomingAlertKind) {
+    private fun postNotificationIfPermitted(
+        body: EmergencyBody,
+        kind: IncomingAlertKind,
+        soundEnabled: Boolean,
+    ): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            return
+            return false
         }
-        val nm = appContext.getSystemService(NotificationManager::class.java) ?: return
+        val nm = appContext.getSystemService(NotificationManager::class.java) ?: return false
+        val notifId = NOTIFICATION_ID_BASE + (notificationCounter.incrementAndGet() and 0x7FFF)
         val openIntent = Intent(appContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(EXTRA_OPEN_REPORT_ID, body.messageId)
         }
         val contentPending = PendingIntent.getActivity(
             appContext,
-            body.messageId.hashCode(),
+            notifId,
             openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val channelId = if (kind == IncomingAlertKind.CRITICAL_SOS) {
-            CHANNEL_EMERGENCY_ALERTS
-        } else {
-            CHANNEL_SAFE_CHECKIN
+        val channelId = when {
+            kind == IncomingAlertKind.SAFE_CHECKIN -> CHANNEL_SAFE_CHECKIN
+            soundEnabled -> CHANNEL_EMERGENCY_ALERTS
+            else -> CHANNEL_EMERGENCY_SILENT
         }
         val title = IncomingAlertPolicy.notificationTitle(body.category, body.priority)
         val text = IncomingAlertPolicy.notificationBody(body.content, kind)
@@ -192,28 +233,31 @@ class IncomingSosAlertNotifier(
             )
             .setContentIntent(contentPending)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
+            .setOnlyAlertOnce(false)
             .setAutoCancel(true)
-            .setSilent(true)
 
         if (kind == IncomingAlertKind.CRITICAL_SOS) {
             builder
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
         } else {
             builder
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
         }
 
-        runCatching {
-            nm.notify(NOTIFICATION_ID_BASE + (body.messageId.hashCode() and 0x7FFF), builder.build())
-        }
+        return runCatching {
+            nm.notify(notifId, builder.build())
+            true
+        }.getOrDefault(false)
     }
 
-    private fun playEmergencyTriplePulse() {
+    private fun playEmergencyTriplePulseFallback() {
         val now = System.currentTimeMillis()
         val prev = lastAudioAlertMs.get()
-        if (now - prev < AUDIO_DEBOUNCE_MS) return
+        if (now - prev < AUDIO_OVERLAP_GUARD_MS) return
         if (!alertPlaying.compareAndSet(false, true)) return
         lastAudioAlertMs.set(now)
 
@@ -221,18 +265,28 @@ class IncomingSosAlertNotifier(
             var track: AudioTrack? = null
             try {
                 val sampleRate = 22_050
-                val pulseDurationMs = 220
-                val sampleCount = sampleRate * pulseDurationMs / 1000
-                val pcm = ShortArray(sampleCount)
+                val pulseSamples = sampleRate * 220 / 1000
+                val gapSamples = sampleRate * 140 / 1000
+                val totalSamples = pulseSamples * 3 + gapSamples * 2
+                val pcm = ShortArray(totalSamples)
                 val freqHz = 3000.0
-                for (i in pcm.indices) {
-                    val env = when {
-                        i < 220 -> i / 220.0
-                        i > sampleCount - 220 -> (sampleCount - i) / 220.0
-                        else -> 1.0
+                val fade = 220
+
+                fun writePulseAt(offset: Int) {
+                    for (i in 0 until pulseSamples) {
+                        val env = when {
+                            i < fade -> i.toDouble() / fade
+                            i > pulseSamples - fade -> (pulseSamples - i).toDouble() / fade
+                            else -> 1.0
+                        }
+                        pcm[offset + i] =
+                            (sin(2.0 * PI * freqHz * i / sampleRate) * Short.MAX_VALUE * 0.85 * env).toInt().toShort()
                     }
-                    pcm[i] = (sin(2.0 * PI * freqHz * i / sampleRate) * Short.MAX_VALUE * 0.85 * env).toInt().toShort()
                 }
+                writePulseAt(0)
+                writePulseAt(pulseSamples + gapSamples)
+                writePulseAt((pulseSamples + gapSamples) * 2)
+
                 val minBuf = AudioTrack.getMinBufferSize(
                     sampleRate,
                     AudioFormat.CHANNEL_OUT_MONO,
@@ -256,16 +310,8 @@ class IncomingSosAlertNotifier(
                     .setTransferMode(AudioTrack.MODE_STATIC)
                     .build()
                 track.write(pcm, 0, pcm.size)
-
-                repeat(3) { pulseIndex ->
-                    runCatching {
-                        track.stop()
-                        track.reloadStaticData()
-                        track.play()
-                    }
-                    delay(220L)
-                    if (pulseIndex < 2) delay(140L)
-                }
+                track.play()
+                delay(1_050L)
             } catch (_: Throwable) {
                 // Hardware audio unavailable in Robolectric / restricted environments
             } finally {
@@ -294,10 +340,13 @@ class IncomingSosAlertNotifier(
 
     companion object {
         const val EXTRA_OPEN_REPORT_ID = "com.afternet.extra.OPEN_REPORT_ID"
-        const val CHANNEL_EMERGENCY_ALERTS = "afternet_sos_alerts_v1"
-        const val CHANNEL_SAFE_CHECKIN = "afternet_safe_checkin_v1"
+        const val CHANNEL_EMERGENCY_ALERTS = "afternet_sos_alerts_v2"
+        const val CHANNEL_EMERGENCY_SILENT = "afternet_sos_alerts_silent_v2"
+        const val CHANNEL_SAFE_CHECKIN = "afternet_safe_checkin_v2"
+        private const val LEGACY_CHANNEL_EMERGENCY_V1 = "afternet_sos_alerts_v1"
+        private const val LEGACY_CHANNEL_SAFE_V1 = "afternet_safe_checkin_v1"
         private const val NOTIFICATION_ID_BASE = 2000
-        private const val AUDIO_DEBOUNCE_MS = 3_000L
+        private const val AUDIO_OVERLAP_GUARD_MS = 400L
         private const val TAG = "AfternetAlert"
     }
 }

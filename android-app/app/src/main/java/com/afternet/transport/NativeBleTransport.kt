@@ -121,6 +121,7 @@ class NativeBleTransport(
         /** Closed links kept for display, with their reasons. */
         private const val RECENT_CLOSED_LIMIT = 6
 
+        private const val RECENT_PEER_CACHE_MS = 45_000L
         private const val RSSI_PUBLISH_DELTA_DBM = 4
 
         private val UUID_SERVICE: UUID = UUID.fromString(AfternetProtocol.SERVICE_UUID)
@@ -153,6 +154,7 @@ class NativeBleTransport(
     private var outgoingPolicy = newOutgoingPolicy()
     private val lastSeenLogMs = HashMap<String, Long>()
     private val lastRssiByAddress = HashMap<String, Int>()
+    private val recentDevicesByAddress = HashMap<String, Pair<BluetoothDevice, Long>>()
     private var adapter: BluetoothAdapter? = null
     private var server: BluetoothGattServer? = null
     private var gattService: BluetoothGattService? = null
@@ -286,6 +288,7 @@ class NativeBleTransport(
             linkById.values.toList().forEach { closeLinkLocked(it, closeGatt = true, reason = "Bluetooth turned off") }
             closeServerLocked()
             adapter = null
+            recentDevicesByAddress.clear()
             outgoingPolicy = newOutgoingPolicy()
             reason = if (wantedRunning) "Bluetooth is turned off" else "Stopped"
             publishStatusLocked()
@@ -309,24 +312,34 @@ class NativeBleTransport(
 
     override fun boostDiscovery(durationMs: Long) {
         synchronized(lock) {
+            val now = clock()
             outgoingPolicy = newOutgoingPolicy()
             val currentAdapter = adapter
             if (wantedRunning && currentAdapter != null && !scanning && !scanRestartPending) {
                 scanFailureRetries = 0
                 startScanningLocked(currentAdapter)
             }
+            tryReconnectRecentPeersLocked(now)
         }
     }
 
     private fun newOutgoingPolicy() = OutgoingConnectionPolicy(
-        baseBackoffMs = 5_000L,
-        maxBackoffMs = 120_000L,
-        addressCooldownMs = 5_000L,
+        baseBackoffMs = 4_000L,
+        maxBackoffMs = 60_000L,
+        addressCooldownMs = 4_000L,
     )
 
     private fun startLocked() {
         run {
-            if (server != null || scanning || scanRestartPending) return
+            if (server != null) {
+                val currentAdapter = adapter
+                if (!scanning && !scanRestartPending && currentAdapter != null) {
+                    scanFailureRetries = 0
+                    startScanningLocked(currentAdapter)
+                }
+                return
+            }
+            if (scanning || scanRestartPending) return
             val caps = capabilities()
             Log.i(TAG, "Capabilities: $caps")
             caps.unavailableReason()?.let { message ->
@@ -399,6 +412,7 @@ class NativeBleTransport(
             linkById.values.toList().forEach { closeLinkLocked(it, reason = "transport stopped") }
             closeServerLocked()
             adapter = null
+            recentDevicesByAddress.clear()
             outgoingPolicy = newOutgoingPolicy()
             reason = "Stopped"
             publishStatusLocked()
@@ -473,7 +487,25 @@ class NativeBleTransport(
         val bluetoothAdapter = adapter ?: return
         val caps = capabilities()
         startAdvertisingLocked(bluetoothAdapter, caps)
-        startScanningLocked(bluetoothAdapter, caps)
+        if (caps.canAdvertise && server != null) {
+            // Stagger scanner registration briefly after advertising starts so single-slot BLE HALs do not collide.
+            if (!scanning && !scanRestartPending) {
+                scanRestartPending = true
+                val gen = radioGeneration
+                handler.postDelayed({
+                    synchronized(lock) {
+                        if (gen != radioGeneration) return@synchronized
+                        scanRestartPending = false
+                        val currentAdapter = adapter
+                        if (wantedRunning && currentAdapter != null && !scanning) {
+                            startScanningLocked(currentAdapter)
+                        }
+                    }
+                }, BleRadioLifecyclePolicy.SCAN_START_STAGGER_MS)
+            }
+        } else {
+            startScanningLocked(bluetoothAdapter, caps)
+        }
     }
 
     private fun startAdvertisingLocked(bluetoothAdapter: BluetoothAdapter, caps: BleCapabilities = capabilities()) {
@@ -511,7 +543,7 @@ class NativeBleTransport(
         val settings = AdvertiseSettings.Builder()
             .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
             .setConnectable(true)
-            .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
+            .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
             .build()
         // Only the service UUID is advertised. No device name, content or location.
         val data = AdvertiseData.Builder()
@@ -579,9 +611,6 @@ class NativeBleTransport(
         val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid(UUID_SERVICE)).build()
         val settings = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_BALANCED)
-            .setMatchMode(ScanSettings.MATCH_MODE_AGGRESSIVE)
-            .setNumOfMatches(ScanSettings.MATCH_NUM_MAX_ADVERTISEMENT)
-            .setReportDelay(0L)
             .build()
         val callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
@@ -660,6 +689,7 @@ class NativeBleTransport(
         val now = clock()
         lastScanActivityMs = now
         lastRssiByAddress[address] = rssi
+        recentDevicesByAddress[address] = device to now
         val lastSeen = lastSeenLogMs[address]
         if (lastSeen == null || now - lastSeen >= SEEN_LOG_INTERVAL_MS) {
             lastSeenLogMs[address] = now
@@ -678,7 +708,13 @@ class NativeBleTransport(
             if (changed) publishLinksLocked()
             return
         }
+        attemptConnectLocked(device, rssi, now)
+    }
+
+    private fun attemptConnectLocked(device: BluetoothDevice, rssi: Int, now: Long) {
         if (!outgoingEnabled()) return
+        val address = device.address
+        if (linkById.values.any { it.address == address }) return
         if (linkById.values.count { it.outgoing } >= MAX_OUTGOING_LINKS) {
             Log.i(TAG, "Not connecting to $address: outgoing link limit reached")
             return
@@ -697,6 +733,17 @@ class NativeBleTransport(
         link.gatt = device.connectGatt(context, false, clientCallback(link), BluetoothDevice.TRANSPORT_LE)
         scheduleHandshakeTimeout(link)
         publishLinksLocked()
+    }
+
+    private fun tryReconnectRecentPeersLocked(now: Long) {
+        if (!wantedRunning || !outgoingEnabled()) return
+        if (linkById.values.any { it.state == LinkState.ESTABLISHED }) return
+        recentDevicesByAddress.entries.removeAll { now - it.value.second > RECENT_PEER_CACHE_MS }
+        for ((address, entry) in recentDevicesByAddress.entries.sortedByDescending { it.value.second }) {
+            if (linkById.values.any { it.address == address }) continue
+            val rssi = lastRssiByAddress[address] ?: -70
+            attemptConnectLocked(entry.first, rssi, now)
+        }
     }
 
     // ---- GATT server (peripheral role) -----------------------------------------------------------
@@ -1211,6 +1258,7 @@ class NativeBleTransport(
     private fun heartbeatTickLocked() {
         val now = clock()
         scanWatchdogLocked(now)
+        tryReconnectRecentPeersLocked(now)
         for (link in linkById.values.toList()) {
             if (link.state != LinkState.ESTABLISHED || !link.remoteHeartbeat) continue
             val sentAt = link.pingSentAtMs

@@ -25,6 +25,7 @@ class BleRadioLifecyclePolicyTest {
     @Test
     fun `scan restart cooldown gives BLE stack time to release previous registration`() {
         assertTrue(BleRadioLifecyclePolicy.SCAN_RESTART_COOLDOWN_MS >= 500L)
+        assertTrue(BleRadioLifecyclePolicy.SCAN_START_STAGGER_MS in 200L..1_000L)
     }
 
     @Test

@@ -123,6 +123,7 @@ fun CreateSosScreen(
 
     val canSubmit = !saving && trimmed.isNotEmpty() && !tooLong && !affectedInvalid
 
+    val context = LocalContext.current
     val deniedMsg = stringResource(R.string.sos_location_denied)
     val unavailableMsg = stringResource(R.string.sos_location_unavailable)
 
@@ -130,6 +131,8 @@ fun CreateSosScreen(
         val acc = fix.accuracyM?.let { "±%.0f m".format(it) } ?: "accuracy unknown"
         val captured = fix.capturedAtMs?.let { " · captured ${formatTime(it)}" } ?: ""
         "Location ready (${"%.5f".format(fix.lat)}, ${"%.5f".format(fix.lon)}, $acc$captured)."
+    } else if (freshLocationReader != null) {
+        LastKnownLocation.unavailableReason(context)
     } else {
         unavailableMsg
     }
@@ -138,7 +141,7 @@ fun CreateSosScreen(
         val cached = locationReader()
         location = cached
         if (freshLocationReader != null && cached == null) {
-            locationNote = "Acquiring GPS fix…"
+            locationNote = "Acquiring Fused/GPS fix…"
             scope.launch {
                 val fresh = freshLocationReader.invoke() ?: locationReader()
                 if (includeLocation) {

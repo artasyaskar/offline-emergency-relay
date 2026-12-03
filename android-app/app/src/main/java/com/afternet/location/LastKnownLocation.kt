@@ -15,8 +15,8 @@ import kotlin.coroutines.resume
 
 /**
  * Reads location only when the user explicitly turns on location for a report.
- * Tries a short fresh platform fix when permitted, falling back seamlessly to cached last-known
- * coordinates without ever blocking SOS creation if hardware GPS is unavailable indoors.
+ * Queries fastest available enabled platform provider first (Fused / Network / GPS),
+ * falling back seamlessly to cached last-known coordinates without ever blocking SOS creation.
  */
 object LastKnownLocation {
     val REQUIRED_PERMISSIONS: Array<String> = arrayOf(
@@ -29,62 +29,101 @@ object LastKnownLocation {
             ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
         }
 
+    fun isLocationEnabled(context: Context): Boolean {
+        val manager = context.getSystemService(LocationManager::class.java) ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching { manager.isLocationEnabled }.getOrDefault(false)
+        } else {
+            runCatching {
+                manager.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+                    manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+            }.getOrDefault(false)
+        }
+    }
+
+    fun unavailableReason(context: Context): String =
+        if (!isLocationEnabled(context)) {
+            "Phone Location is turned off. Enable Location in Quick Settings, or continue without GPS."
+        } else {
+            "GPS satellites are not reachable indoors right now (offline). Type your landmark in Description — your SOS still saves and sends without GPS."
+        }
+
     /**
-     * Requests a fresh single-shot fix on Android 11+ (bounded by [timeoutMs]) and falls back cleanly
-     * to [read] if GPS is disabled, indoor-blocked, or timed out.
+     * Requests a fresh single-shot fix on Android 11+ (bounded by [timeoutMs]) across enabled
+     * providers in fastest-first order, falling back cleanly to [read] if indoor-blocked or offline.
      */
     @SuppressLint("MissingPermission")
-    suspend fun readFreshOrLastKnown(context: Context, timeoutMs: Long = 3_500L): Location? {
+    suspend fun readFreshOrLastKnown(context: Context, timeoutMs: Long = 6_000L): Location? {
         if (!hasPermission(context)) return null
         val manager = context.getSystemService(LocationManager::class.java) ?: return null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val provider = when {
-                runCatching { manager.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false) ->
-                    LocationManager.GPS_PROVIDER
-                runCatching { manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) }.getOrDefault(false) ->
-                    LocationManager.NETWORK_PROVIDER
-                else -> null
-            }
-            if (provider != null) {
-                val fresh = withTimeoutOrNull(timeoutMs) {
-                    suspendCancellableCoroutine { cont ->
-                        val signal = CancellationSignal()
-                        cont.invokeOnCancellation { signal.cancel() }
-                        runCatching {
-                            manager.getCurrentLocation(
-                                provider,
-                                signal,
-                                context.mainExecutor,
-                            ) { loc ->
-                                if (cont.isActive) {
-                                    cont.resume(
-                                        loc?.let {
-                                            Location(
-                                                lat = it.latitude,
-                                                lon = it.longitude,
-                                                accuracyM = if (it.hasAccuracy()) it.accuracy.toDouble() else null,
-                                                capturedAtMs = it.time.takeIf { ts -> ts > 0L },
-                                            )
-                                        },
-                                    )
-                                }
-                            }
-                        }.onFailure {
-                            if (cont.isActive) cont.resume(null)
-                        }
-                    }
+            val providerAttempts = buildList {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    add(LocationManager.FUSED_PROVIDER to minOf(2_000L, timeoutMs))
                 }
+                add(LocationManager.NETWORK_PROVIDER to minOf(1_500L, timeoutMs))
+                add(LocationManager.GPS_PROVIDER to maxOf(3_000L, timeoutMs / 2))
+            }
+            for ((provider, stepTimeoutMs) in providerAttempts) {
+                val enabled = runCatching { manager.isProviderEnabled(provider) }.getOrDefault(false)
+                if (!enabled) continue
+                val fresh = requestSingleShot(context, manager, provider, stepTimeoutMs)
                 if (fresh != null) return fresh
             }
         }
         return read(context)
     }
 
+    @SuppressLint("MissingPermission")
+    private suspend fun requestSingleShot(
+        context: Context,
+        manager: LocationManager,
+        provider: String,
+        timeoutMs: Long,
+    ): Location? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return withTimeoutOrNull(timeoutMs) {
+            suspendCancellableCoroutine { cont ->
+                val signal = CancellationSignal()
+                cont.invokeOnCancellation { signal.cancel() }
+                runCatching {
+                    manager.getCurrentLocation(
+                        provider,
+                        signal,
+                        context.mainExecutor,
+                    ) { loc ->
+                        if (cont.isActive) {
+                            cont.resume(
+                                loc?.let {
+                                    Location(
+                                        lat = it.latitude,
+                                        lon = it.longitude,
+                                        accuracyM = if (it.hasAccuracy()) it.accuracy.toDouble() else null,
+                                        capturedAtMs = it.time.takeIf { ts -> ts > 0L },
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }.onFailure {
+                    if (cont.isActive) cont.resume(null)
+                }
+            }
+        }
+    }
+
     @SuppressLint("MissingPermission") // Guarded by hasPermission().
     fun read(context: Context): Location? {
         if (!hasPermission(context)) return null
         val manager = context.getSystemService(LocationManager::class.java) ?: return null
-        val candidates = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+        val candidates = buildList {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(LocationManager.FUSED_PROVIDER)
+            }
+            add(LocationManager.GPS_PROVIDER)
+            add(LocationManager.NETWORK_PROVIDER)
+            add(LocationManager.PASSIVE_PROVIDER)
+        }
         val fix = candidates.asSequence()
             .mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
             .maxByOrNull { it.time }

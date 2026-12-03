@@ -1,6 +1,7 @@
 package com.afternet.util
 
 import androidx.test.core.app.ApplicationProvider
+import com.afternet.R
 import com.afternet.storage.AppPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,6 +43,12 @@ class IncomingSosAlertPolicyTest {
         assertEquals("Safe Check-In Received", safeTitle)
         val safeBody = IncomingAlertPolicy.notificationBody("Safe at community hall", IncomingAlertKind.SAFE_CHECKIN)
         assertTrue(safeBody.contains("Not a critical emergency"))
+    }
+
+    @Test
+    fun `bundled 3kHz WAV asset and v2 notification channel constants are configured`() {
+        assertTrue(R.raw.sos_alert_3khz != 0)
+        assertEquals("afternet_sos_alerts_v2", IncomingSosAlertNotifier.CHANNEL_EMERGENCY_ALERTS)
     }
 
     @Test

@@ -7,6 +7,9 @@ import android.bluetooth.le.ScanCallback
  * Applies uniformly across all Android devices with no OEM or hardware-specific branching.
  */
 object BleRadioLifecyclePolicy {
+    /** Staggers initial scanner registration after advertiser registration to prevent controller collisions. */
+    const val SCAN_START_STAGGER_MS = 350L
+
     /** Async teardown gap between stopScan and a subsequent startScan to avoid controller registration collisions. */
     const val SCAN_RESTART_COOLDOWN_MS = 600L
 
