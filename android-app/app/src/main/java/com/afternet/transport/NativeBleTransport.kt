@@ -120,8 +120,6 @@ class NativeBleTransport(
         /** Closed links kept for display, with their reasons. */
         private const val RECENT_CLOSED_LIMIT = 6
 
-        /** Temporary balanced scan/advertise window on start or new SOS creation. */
-        private const val DISCOVERY_BOOST_MS = 25_000L
         private const val RSSI_PUBLISH_DELTA_DBM = 4
 
         private val UUID_SERVICE: UUID = UUID.fromString(AfternetProtocol.SERVICE_UUID)
@@ -163,10 +161,12 @@ class NativeBleTransport(
     private var scanSettingsConfig: ScanSettings? = null
     private var lastScanActivityMs = 0L
     private var advertising = false
+    private var advertisePending = false
     private var advertiseRetries = 0
     private var scanning = false
-    private var highDutyUntilMs = 0L
-    private var highDutyActive = false
+    private var scanRestartPending = false
+    private var scanFailureRetries = 0
+    private var radioGeneration = 0L
     private var reason: String? = "Not started"
 
     /** One logical connection. Outgoing links are GATT clients; incoming links are GATT server peers. */
@@ -273,9 +273,13 @@ class NativeBleTransport(
     private fun onAdapterOff() {
         synchronized(lock) {
             Log.w(TAG, "Bluetooth turned off: closing ${linkById.size} link(s) and the GATT server")
+            radioGeneration += 1
             advertiseRetries = 0
+            advertisePending = false
             advertiseCallback = null
             scanCallback = null
+            scanRestartPending = false
+            scanFailureRetries = 0
             advertising = false
             scanning = false
             linkById.values.toList().forEach { closeLinkLocked(it, closeGatt = true, reason = "Bluetooth turned off") }
@@ -298,44 +302,24 @@ class NativeBleTransport(
     override fun start() {
         synchronized(lock) {
             wantedRunning = true
-            highDutyUntilMs = maxOf(highDutyUntilMs, clock() + DISCOVERY_BOOST_MS)
             startLocked()
         }
     }
 
     override fun boostDiscovery(durationMs: Long) {
         synchronized(lock) {
-            val until = clock() + durationMs.coerceAtLeast(1_000L)
-            val alreadyBoosted = highDutyActive && clock() < highDutyUntilMs
-            if (until > highDutyUntilMs) highDutyUntilMs = until
-            if (wantedRunning && (server != null || scanning) && !alreadyBoosted) {
-                restartRadioModesLocked()
+            outgoingPolicy = OutgoingConnectionPolicy()
+            val currentAdapter = adapter
+            if (wantedRunning && currentAdapter != null && !scanning && !scanRestartPending) {
+                scanFailureRetries = 0
+                startScanningLocked(currentAdapter)
             }
         }
-    }
-
-    private fun restartRadioModesLocked() {
-        val bluetoothAdapter = adapter ?: return
-        if (advertising) {
-            advertiseCallback?.let { cb ->
-                runCatching { bluetoothAdapter.bluetoothLeAdvertiser?.stopAdvertising(cb) }
-            }
-            advertising = false
-            advertiseCallback = null
-        }
-        if (scanning) {
-            scanCallback?.let { cb ->
-                runCatching { bluetoothAdapter.bluetoothLeScanner?.stopScan(cb) }
-            }
-            scanning = false
-            scanCallback = null
-        }
-        startAdvertisingAndScanningLocked()
     }
 
     private fun startLocked() {
         run {
-            if (server != null || scanning) return
+            if (server != null || scanning || scanRestartPending) return
             val caps = capabilities()
             Log.i(TAG, "Capabilities: $caps")
             caps.unavailableReason()?.let { message ->
@@ -382,17 +366,27 @@ class NativeBleTransport(
     override fun stop() {
         synchronized(lock) {
             wantedRunning = false
-            highDutyUntilMs = 0L
-            highDutyActive = false
+            radioGeneration += 1
             handler.removeCallbacksAndMessages(null)
             heartbeatTickScheduled = false
             // Stop only what actually started. Stopping an advertising set whose registration is still pending
             // leaked the registration on one test device and later scans failed with platform error 2.
-            if (advertising) advertiseCallback?.let { callback -> adapter?.bluetoothLeAdvertiser?.stopAdvertising(callback) }
-            if (scanning) scanCallback?.let { callback -> adapter?.bluetoothLeScanner?.stopScan(callback) }
+            if (advertising) {
+                advertiseCallback?.let { callback ->
+                    runCatching { adapter?.bluetoothLeAdvertiser?.stopAdvertising(callback) }
+                }
+            }
+            if (scanning) {
+                scanCallback?.let { callback ->
+                    runCatching { adapter?.bluetoothLeScanner?.stopScan(callback) }
+                }
+            }
             advertiseRetries = 0
+            advertisePending = false
             advertiseCallback = null
             scanCallback = null
+            scanRestartPending = false
+            scanFailureRetries = 0
             advertising = false
             scanning = false
             linkById.values.toList().forEach { closeLinkLocked(it, reason = "transport stopped") }
@@ -471,112 +465,182 @@ class NativeBleTransport(
     private fun startAdvertisingAndScanningLocked() {
         val bluetoothAdapter = adapter ?: return
         val caps = capabilities()
-        val boosted = clock() < highDutyUntilMs
-        highDutyActive = boosted
+        startAdvertisingLocked(bluetoothAdapter, caps)
+        startScanningLocked(bluetoothAdapter, caps)
+    }
 
+    private fun startAdvertisingLocked(bluetoothAdapter: BluetoothAdapter, caps: BleCapabilities = capabilities()) {
         if (!caps.canAdvertise) {
             advertiseRetries = 0
+            advertisePending = false
             advertising = false
             Log.i(TAG, "Device does not support BLE peripheral advertising; operating in Central-Only scan mode")
-        } else {
-            val advertiser = bluetoothAdapter.bluetoothLeAdvertiser
-            if (advertiser == null) {
-                // Right after Bluetooth is turned on, the advertiser can be unavailable for a few seconds. Retry instead of giving up.
-                reason = "BLE advertising is not available yet; retrying"
-                Log.w(TAG, "Advertiser unavailable (attempt ${advertiseRetries + 1}); retrying")
-                if (advertiseRetries < MAX_ADVERTISE_RETRIES) {
-                    advertiseRetries += 1
-                    handler.postDelayed({
-                        synchronized(lock) {
-                            if ((server != null || scanning) && !advertising) startAdvertisingAndScanningLocked()
-                        }
-                    }, ADVERTISE_RETRY_MS)
-                }
-            } else {
-                val advMode = if (boosted) {
-                    AdvertiseSettings.ADVERTISE_MODE_BALANCED
-                } else {
-                    AdvertiseSettings.ADVERTISE_MODE_LOW_POWER
-                }
-                val settings = AdvertiseSettings.Builder()
-                    .setAdvertiseMode(advMode)
-                    .setConnectable(true)
-                    .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
-                    .build()
-                // Only the service UUID is advertised. No device name, content or location.
-                val data = AdvertiseData.Builder()
-                    .addServiceUuid(ParcelUuid(UUID_SERVICE))
-                    .setIncludeDeviceName(false)
-                    .setIncludeTxPowerLevel(false)
-                    .build()
-                val callback = object : AdvertiseCallback() {
-                    override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
-                        synchronized(lock) {
-                            advertising = true
-                            Log.i(TAG, "Advertiser initialized: started (boosted=$boosted), service UUID only")
-                            publishStatusLocked()
-                        }
-                    }
+            return
+        }
+        if (advertising || advertisePending) return
 
-                    override fun onStartFailure(errorCode: Int) {
-                        synchronized(lock) {
-                            if (errorCode == ADVERTISE_FAILED_ALREADY_STARTED) {
-                                advertising = true
-                                publishStatusLocked()
-                                return
-                            }
-                            advertising = false
-                            reason = if (scanning) {
-                                "Scanning active (advertising unavailable: code $errorCode)"
-                            } else {
-                                "Advertising failed (platform error $errorCode)"
-                            }
-                            Log.e(TAG, "Advertising failed: $errorCode")
-                            publishStatusLocked()
+        val advertiser = bluetoothAdapter.bluetoothLeAdvertiser
+        if (advertiser == null) {
+            // Right after Bluetooth is turned on, the advertiser can be unavailable for a few seconds. Retry instead of giving up.
+            reason = "BLE advertising is not available yet; retrying"
+            Log.w(TAG, "Advertiser unavailable (attempt ${advertiseRetries + 1}); retrying")
+            if (advertiseRetries < MAX_ADVERTISE_RETRIES) {
+                advertiseRetries += 1
+                val gen = radioGeneration
+                handler.postDelayed({
+                    synchronized(lock) {
+                        if (gen != radioGeneration) return@synchronized
+                        val currentAdapter = adapter ?: return@synchronized
+                        if (wantedRunning && (server != null || scanning) && !advertising && !advertisePending) {
+                            startAdvertisingLocked(currentAdapter)
                         }
                     }
+                }, ADVERTISE_RETRY_MS)
+            }
+            publishStatusLocked()
+            return
+        }
+
+        val settings = AdvertiseSettings.Builder()
+            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
+            .setConnectable(true)
+            .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
+            .build()
+        // Only the service UUID is advertised. No device name, content or location.
+        val data = AdvertiseData.Builder()
+            .addServiceUuid(ParcelUuid(UUID_SERVICE))
+            .setIncludeDeviceName(false)
+            .setIncludeTxPowerLevel(false)
+            .build()
+        val callback = object : AdvertiseCallback() {
+            override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
+                synchronized(lock) {
+                    if (advertiseCallback !== this) return
+                    advertisePending = false
+                    advertising = true
+                    advertiseRetries = 0
+                    if (scanning && capabilities().canAdvertise && server != null) {
+                        reason = null
+                    }
+                    Log.i(TAG, "Advertiser initialized: started (balanced mode), service UUID only")
+                    publishStatusLocked()
                 }
-                advertiseCallback = callback
-                advertiser.startAdvertising(settings, data, callback)
+            }
+
+            override fun onStartFailure(errorCode: Int) {
+                synchronized(lock) {
+                    if (advertiseCallback !== this) return
+                    advertisePending = false
+                    if (errorCode == ADVERTISE_FAILED_ALREADY_STARTED) {
+                        advertising = true
+                        publishStatusLocked()
+                        return
+                    }
+                    advertising = false
+                    advertiseCallback = null
+                    reason = if (scanning) {
+                        "Scanning active (advertising unavailable: code $errorCode)"
+                    } else {
+                        "Advertising failed (platform error $errorCode)"
+                    }
+                    Log.e(TAG, "Advertising failed: $errorCode")
+                    publishStatusLocked()
+                }
             }
         }
+        advertiseCallback = callback
+        advertisePending = true
+        runCatching { advertiser.startAdvertising(settings, data, callback) }.onFailure { err ->
+            advertisePending = false
+            advertiseCallback = null
+            Log.e(TAG, "Failed to start BLE advertising: ${err.message}")
+            publishStatusLocked()
+        }
+    }
+
+    private fun startScanningLocked(bluetoothAdapter: BluetoothAdapter, caps: BleCapabilities = capabilities()) {
+        if (scanning || scanRestartPending) return
 
         val scanner = bluetoothAdapter.bluetoothLeScanner
         if (scanner == null) {
             reason = "BLE scanning is not available (Bluetooth off?)"
-        } else if (!scanning) {
-            // Filter by service UUID so only AFTERNET advertisements wake the scanner.
-            val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid(UUID_SERVICE)).build()
-            val scanMode = if (boosted) ScanSettings.SCAN_MODE_BALANCED else ScanSettings.SCAN_MODE_LOW_POWER
-            val settings = ScanSettings.Builder().setScanMode(scanMode).build()
-            val callback = object : ScanCallback() {
-                override fun onScanResult(callbackType: Int, result: ScanResult) {
-                    synchronized(lock) { onDiscoveredLocked(result.device, result.rssi) }
-                }
+            publishStatusLocked()
+            return
+        }
 
-                override fun onScanFailed(errorCode: Int) {
-                    synchronized(lock) {
-                        Log.e(TAG, "Scan registration failed: platform error $errorCode")
-                        scanning = false
-                        reason = "Scanning failed (platform error $errorCode)"
+        // Filter by service UUID so only AFTERNET advertisements wake the scanner.
+        val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid(UUID_SERVICE)).build()
+        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_BALANCED).build()
+        val callback = object : ScanCallback() {
+            override fun onScanResult(callbackType: Int, result: ScanResult) {
+                synchronized(lock) {
+                    if (scanCallback !== this) return
+                    scanFailureRetries = 0
+                    onDiscoveredLocked(result.device, result.rssi)
+                }
+            }
+
+            override fun onScanFailed(errorCode: Int) {
+                synchronized(lock) {
+                    if (scanCallback !== this) return
+                    if (BleRadioLifecyclePolicy.isBenignAlreadyStartedScanError(errorCode)) {
+                        scanning = true
+                        scanFailureRetries = 0
+                        publishStatusLocked()
+                        return
+                    }
+                    scanning = false
+                    scanCallback = null
+                    val retryDelay = BleRadioLifecyclePolicy.nextScanRetryDelayMs(scanFailureRetries)
+                    if (wantedRunning && adapter != null && retryDelay != null && !scanRestartPending) {
+                        scanFailureRetries += 1
+                        scanRestartPending = true
+                        reason = BleRadioLifecyclePolicy.scanRetryStatusMessage(errorCode, retryDelay)
+                        Log.w(
+                            TAG,
+                            "Scan registration failed: platform error $errorCode; retrying in ${retryDelay}ms " +
+                                "(attempt $scanFailureRetries/${BleRadioLifecyclePolicy.MAX_SCAN_RETRIES})",
+                        )
+                        publishStatusLocked()
+                        val gen = radioGeneration
+                        handler.postDelayed({
+                            synchronized(lock) {
+                                if (gen != radioGeneration) return@synchronized
+                                scanRestartPending = false
+                                val currentAdapter = adapter
+                                if (wantedRunning && currentAdapter != null && !scanning) {
+                                    startScanningLocked(currentAdapter)
+                                }
+                            }
+                        }, retryDelay)
+                    } else {
+                        Log.e(TAG, "Scan registration failed: platform error $errorCode (retries exhausted)")
+                        reason = BleRadioLifecyclePolicy.scanExhaustedStatusMessage(errorCode)
                         publishStatusLocked()
                     }
                 }
             }
-            scanCallback = callback
-            scanFilters = listOf(filter)
-            scanSettingsConfig = settings
-            scanner.startScan(scanFilters, settings, callback)
-            lastScanActivityMs = clock()
+        }
+        scanCallback = callback
+        scanFilters = listOf(filter)
+        scanSettingsConfig = settings
+        lastScanActivityMs = clock()
+        runCatching { scanner.startScan(scanFilters, settings, callback) }.onSuccess {
             scanning = true
-            Log.i(TAG, "Scanner initialized (boosted=$boosted): filtering on AFTERNET service UUID")
+            if (!caps.canAdvertise || server == null) {
+                reason = "Scanning active (central-only mode)"
+            } else if (advertising || advertisePending) {
+                reason = null
+            }
+            Log.i(TAG, "Scanner initialized (balanced mode): filtering on AFTERNET service UUID")
+            publishStatusLocked()
+        }.onFailure { err ->
+            scanning = false
+            scanCallback = null
+            reason = "BLE scan start failed: ${err.message}"
+            Log.e(TAG, "Failed to start BLE scan: ${err.message}")
+            publishStatusLocked()
         }
-        reason = if (scanning && (!caps.canAdvertise || server == null)) {
-            "Scanning active (central-only mode)"
-        } else {
-            null
-        }
-        publishStatusLocked()
     }
 
     private fun onDiscoveredLocked(device: BluetoothDevice, rssi: Int) {
@@ -1083,16 +1147,28 @@ class NativeBleTransport(
      * for SCAN_SILENCE_RESTART_MS, the scan is stopped and started again. This is a mitigation, not a root-cause fix.
      */
     private fun scanWatchdogLocked(now: Long) {
-        if (!scanning) return
+        if (!scanning || scanRestartPending) return
         val callback = scanCallback ?: return
-        val settings = scanSettingsConfig ?: return
         val silentMs = now - lastScanActivityMs
         if (silentMs < SCAN_SILENCE_RESTART_MS) return
         val scanner = adapter?.bluetoothLeScanner ?: return
-        Log.w(TAG, "No scan results for ${silentMs / 1000} s: restarting the BLE scan")
-        scanner.stopScan(callback)
-        scanner.startScan(scanFilters, settings, callback)
+        Log.w(TAG, "No scan results for ${silentMs / 1000} s: restarting the BLE scan after cooldown")
+        runCatching { scanner.stopScan(callback) }
+        scanning = false
+        scanCallback = null
+        scanRestartPending = true
         lastScanActivityMs = now
+        val gen = radioGeneration
+        handler.postDelayed({
+            synchronized(lock) {
+                if (gen != radioGeneration) return@synchronized
+                scanRestartPending = false
+                val currentAdapter = adapter
+                if (wantedRunning && currentAdapter != null && !scanning) {
+                    startScanningLocked(currentAdapter)
+                }
+            }
+        }, BleRadioLifecyclePolicy.SCAN_RESTART_COOLDOWN_MS)
     }
 
     private fun scheduleHeartbeatTick() {
@@ -1100,7 +1176,7 @@ class NativeBleTransport(
         heartbeatTickScheduled = true
         handler.postDelayed({
             synchronized(lock) {
-                if (server != null || scanning || (wantedRunning && adapter != null)) {
+                if (server != null || scanning || scanRestartPending || (wantedRunning && adapter != null)) {
                     heartbeatTickLocked()
                     heartbeatTickScheduled = false
                     scheduleHeartbeatTick()
@@ -1119,10 +1195,6 @@ class NativeBleTransport(
      */
     private fun heartbeatTickLocked() {
         val now = clock()
-        if (highDutyActive && now >= highDutyUntilMs) {
-            Log.i(TAG, "Discovery boost window elapsed; stepping back to balanced low-power duty")
-            restartRadioModesLocked()
-        }
         scanWatchdogLocked(now)
         for (link in linkById.values.toList()) {
             if (link.state != LinkState.ESTABLISHED || !link.remoteHeartbeat) continue
