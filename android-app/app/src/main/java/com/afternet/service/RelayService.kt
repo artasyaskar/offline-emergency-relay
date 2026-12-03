@@ -43,6 +43,7 @@ class RelayService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val app = application as? AfternetApplication
         if (intent?.action == ACTION_STOP) {
+            app?.preferences?.setAutoRelayEnabled(false)
             app?.transports?.stop()
             _isRunning.value = false
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)

@@ -1,6 +1,7 @@
 package com.afternet.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -39,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -66,13 +68,18 @@ import com.afternet.transport.TransportKind
 import com.afternet.ui.components.RescueBeaconDialog
 import com.afternet.ui.theme.AFTERNETTheme
 import com.afternet.ui.theme.AfternetTheme
+import com.afternet.util.IncomingSosAlertNotifier
 import com.afternet.util.PowerHealth
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val pendingOpenReportId = MutableStateFlow<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        handleNotificationIntent(intent)
         val app = application as AfternetApplication
         setContent {
             val themePref by app.preferences.themePreference.collectAsStateWithLifecycle()
@@ -86,9 +93,25 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    AfternetAppShell(app)
+                    AfternetAppShell(
+                        app = app,
+                        pendingOpenReportId = pendingOpenReportId,
+                    )
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        val reportId = intent?.getStringExtra(IncomingSosAlertNotifier.EXTRA_OPEN_REPORT_ID)
+        if (!reportId.isNullOrBlank()) {
+            pendingOpenReportId.value = reportId
         }
     }
 }
@@ -115,7 +138,10 @@ private fun rememberNowMs(): Long = produceState(initialValue = System.currentTi
 }.value
 
 @Composable
-private fun AfternetAppShell(app: AfternetApplication) {
+private fun AfternetAppShell(
+    app: AfternetApplication,
+    pendingOpenReportId: MutableStateFlow<String?>,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val onboardingDone by app.preferences.onboardingCompleted.collectAsStateWithLifecycle()
@@ -124,6 +150,9 @@ private fun AfternetAppShell(app: AfternetApplication) {
     val gatewayUrl by app.preferences.gatewayUrl.collectAsStateWithLifecycle()
     val medicalProfile by app.preferences.medicalProfile.collectAsStateWithLifecycle()
     val cachedAdvisories by app.preferences.cachedAdvisories.collectAsStateWithLifecycle()
+    val autoRelayEnabled by app.preferences.autoRelayEnabled.collectAsStateWithLifecycle()
+    val incomingAlertSoundEnabled by app.preferences.incomingAlertSoundEnabled.collectAsStateWithLifecycle()
+    val requestedOpenReportId by pendingOpenReportId.collectAsStateWithLifecycle()
     val rows by app.reports.reports.collectAsStateWithLifecycle(initialValue = emptyList())
     val bleStatus by app.transports.statuses.getValue(TransportKind.BLE_GATT).collectAsStateWithLifecycle()
     val bleLinks by app.transports.linkStates.getValue(TransportKind.BLE_GATT).collectAsStateWithLifecycle()
@@ -141,6 +170,7 @@ private fun AfternetAppShell(app: AfternetApplication) {
         }
     }
     val startRelay: () -> Unit = {
+        app.preferences.setAutoRelayEnabled(true)
         capabilities = BleCapabilityDetector.detect(context)
         if (capabilities.permissionsGranted) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -156,6 +186,7 @@ private fun AfternetAppShell(app: AfternetApplication) {
         }
     }
     val stopRelay: () -> Unit = {
+        app.preferences.setAutoRelayEnabled(false)
         RelayService.stop(context)
         app.transports.stop()
     }
@@ -171,10 +202,39 @@ private fun AfternetAppShell(app: AfternetApplication) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    LaunchedEffect(
+        onboardingDone,
+        autoRelayEnabled,
+        capabilities.permissionsGranted,
+        capabilities.bluetoothEnabled,
+    ) {
+        if (onboardingDone &&
+            autoRelayEnabled &&
+            capabilities.permissionsGranted &&
+            capabilities.bluetoothEnabled &&
+            !bleStatus.available &&
+            !backgroundRelayRunning
+        ) {
+            if (!RelayService.start(context)) {
+                app.transports.start()
+            }
+        }
+    }
+
     var activeTab by rememberSaveable { mutableStateOf(TopTab.HOME) }
     var modal by rememberSaveable { mutableStateOf(ModalScreen.NONE) }
     var selectedReportId by rememberSaveable { mutableStateOf<String?>(null) }
     var detailJustSaved by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(requestedOpenReportId, onboardingDone) {
+        val targetId = requestedOpenReportId
+        if (!targetId.isNullOrBlank() && onboardingDone) {
+            selectedReportId = targetId
+            detailJustSaved = false
+            modal = ModalScreen.DETAIL
+            pendingOpenReportId.value = null
+        }
+    }
 
     if (!onboardingDone) {
         OnboardingScreen(
@@ -205,7 +265,14 @@ private fun AfternetAppShell(app: AfternetApplication) {
                 onSaved = { id -> openReport(id, true) },
                 onBack = { modal = ModalScreen.NONE },
                 onAfterCommit = {
-                    // Non-blocking opportunistic inventory update & transfer if any peer link is ESTABLISHED.
+                    // Auto-wake nearby BLE relay when sending an emergency report, then update peer inventory.
+                    val latestCaps = BleCapabilityDetector.detect(context)
+                    if (latestCaps.permissionsGranted && latestCaps.bluetoothEnabled && !bleStatus.available) {
+                        app.preferences.setAutoRelayEnabled(true)
+                        if (!RelayService.start(context)) {
+                            app.transports.start()
+                        }
+                    }
                     app.delivery.onLocalInventoryChanged()
                 },
                 defaultTtlHours = retentionHours,
@@ -314,6 +381,12 @@ private fun AfternetAppShell(app: AfternetApplication) {
                         signingKeyFingerprint = app.signingKey.keyFingerprint,
                         medicalProfile = medicalProfile,
                         onSaveMedicalProfile = { app.preferences.setMedicalProfile(it) },
+                        autoRelayEnabled = autoRelayEnabled,
+                        onSetAutoRelayEnabled = { enabled ->
+                            if (enabled) startRelay() else stopRelay()
+                        },
+                        incomingAlertSoundEnabled = incomingAlertSoundEnabled,
+                        onSetIncomingAlertSoundEnabled = { app.preferences.setIncomingAlertSoundEnabled(it) },
                     )
                 }
             }

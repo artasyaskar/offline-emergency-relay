@@ -78,6 +78,12 @@ class AppPreferences(context: Context) {
     private val _cachedAdvisories = MutableStateFlow(readAdvisories())
     val cachedAdvisories: StateFlow<List<CachedAdvisory>> = _cachedAdvisories.asStateFlow()
 
+    private val _autoRelayEnabled = MutableStateFlow(prefs.getBoolean(KEY_AUTO_RELAY_ENABLED, true))
+    val autoRelayEnabled: StateFlow<Boolean> = _autoRelayEnabled.asStateFlow()
+
+    private val _incomingAlertSoundEnabled = MutableStateFlow(prefs.getBoolean(KEY_INCOMING_ALERT_SOUND, true))
+    val incomingAlertSoundEnabled: StateFlow<Boolean> = _incomingAlertSoundEnabled.asStateFlow()
+
     private fun readMedicalProfile(): MedicalProfile {
         val raw = prefs.getString(KEY_MEDICAL_PROFILE, null) ?: return MedicalProfile()
         return runCatching { prefJson.decodeFromString(MedicalProfile.serializer(), raw) }
@@ -130,6 +136,16 @@ class AppPreferences(context: Context) {
         _cachedAdvisories.value = active
     }
 
+    fun setAutoRelayEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_RELAY_ENABLED, enabled).apply()
+        _autoRelayEnabled.value = enabled
+    }
+
+    fun setIncomingAlertSoundEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_INCOMING_ALERT_SOUND, enabled).apply()
+        _incomingAlertSoundEnabled.value = enabled
+    }
+
     companion object {
         private val prefJson = Json {
             ignoreUnknownKeys = true
@@ -142,6 +158,8 @@ class AppPreferences(context: Context) {
         private const val KEY_GATEWAY_URL = "local_gateway_url"
         private const val KEY_MEDICAL_PROFILE = "local_medical_profile_v1"
         private const val KEY_CACHED_ADVISORIES = "cached_station_advisories_v1"
+        private const val KEY_AUTO_RELAY_ENABLED = "auto_relay_enabled_v1"
+        private const val KEY_INCOMING_ALERT_SOUND = "incoming_alert_sound_v1"
         const val DEFAULT_RETENTION_HOURS = 72
     }
 }

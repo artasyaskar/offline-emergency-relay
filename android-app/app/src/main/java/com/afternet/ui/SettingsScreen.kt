@@ -32,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -76,6 +77,10 @@ fun SettingsScreen(
     signingKeyFingerprint: String? = null,
     medicalProfile: MedicalProfile? = null,
     onSaveMedicalProfile: ((MedicalProfile) -> Unit)? = null,
+    autoRelayEnabled: Boolean = true,
+    onSetAutoRelayEnabled: ((Boolean) -> Unit)? = null,
+    incomingAlertSoundEnabled: Boolean = true,
+    onSetIncomingAlertSoundEnabled: ((Boolean) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val colors = AfternetTheme.colors
@@ -174,6 +179,37 @@ fun SettingsScreen(
                     shape = RoundedCornerShape(12.dp),
                 ) {
                     Text("Open Android App Permissions")
+                }
+            }
+
+            if (onSetAutoRelayEnabled != null || onSetIncomingAlertSoundEnabled != null) {
+                AfternetSurfaceCard {
+                    Text(
+                        text = "Automatic Relay & SOS Alerts",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                    )
+                    Text(
+                        text = "Keep AFTERNET ready to exchange offline SOS reports automatically and sound a 3 kHz alert on critical incoming emergencies (P5 Safe Check-Ins stay quiet).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                    if (onSetAutoRelayEnabled != null) {
+                        SettingsSwitchRow(
+                            title = "Auto-start nearby BLE relay",
+                            subtitle = "Automatically connect and relay reports when Bluetooth is on",
+                            checked = autoRelayEnabled,
+                            onCheckedChange = onSetAutoRelayEnabled,
+                        )
+                    }
+                    if (onSetIncomingAlertSoundEnabled != null) {
+                        SettingsSwitchRow(
+                            title = "3 kHz incoming SOS alert sound",
+                            subtitle = "Sound triple-pulse rescue tone on incoming P1–P4 emergency reports",
+                            checked = incomingAlertSoundEnabled,
+                            onCheckedChange = onSetIncomingAlertSoundEnabled,
+                        )
+                    }
                 }
             }
 
@@ -476,6 +512,45 @@ private fun SettingsStatusRow(label: String, value: String, ok: Boolean) {
         StatusPill(
             label = value,
             tone = if (ok) colors.success else colors.neutral,
+        )
+    }
+}
+
+@Composable
+private fun SettingsSwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val colors = AfternetTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textPrimary,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
         )
     }
 }

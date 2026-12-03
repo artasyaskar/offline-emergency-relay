@@ -44,6 +44,7 @@ import com.afternet.protocol.ProtocolException
 import com.afternet.protocol.Reassembler
 import com.afternet.protocol.Roles
 import com.afternet.protocol.WireCodec
+import com.afternet.util.BriefWakeLock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -149,7 +150,7 @@ class NativeBleTransport(
 
     /** Snapshots of closed links, newest last, so the diagnostics screen can show why a link ended. */
     private val recentClosed = ArrayDeque<PeerLink>()
-    private var outgoingPolicy = OutgoingConnectionPolicy()
+    private var outgoingPolicy = newOutgoingPolicy()
     private val lastSeenLogMs = HashMap<String, Long>()
     private val lastRssiByAddress = HashMap<String, Int>()
     private var adapter: BluetoothAdapter? = null
@@ -285,7 +286,7 @@ class NativeBleTransport(
             linkById.values.toList().forEach { closeLinkLocked(it, closeGatt = true, reason = "Bluetooth turned off") }
             closeServerLocked()
             adapter = null
-            outgoingPolicy = OutgoingConnectionPolicy()
+            outgoingPolicy = newOutgoingPolicy()
             reason = if (wantedRunning) "Bluetooth is turned off" else "Stopped"
             publishStatusLocked()
         }
@@ -308,7 +309,7 @@ class NativeBleTransport(
 
     override fun boostDiscovery(durationMs: Long) {
         synchronized(lock) {
-            outgoingPolicy = OutgoingConnectionPolicy()
+            outgoingPolicy = newOutgoingPolicy()
             val currentAdapter = adapter
             if (wantedRunning && currentAdapter != null && !scanning && !scanRestartPending) {
                 scanFailureRetries = 0
@@ -316,6 +317,12 @@ class NativeBleTransport(
             }
         }
     }
+
+    private fun newOutgoingPolicy() = OutgoingConnectionPolicy(
+        baseBackoffMs = 5_000L,
+        maxBackoffMs = 120_000L,
+        addressCooldownMs = 5_000L,
+    )
 
     private fun startLocked() {
         run {
@@ -392,7 +399,7 @@ class NativeBleTransport(
             linkById.values.toList().forEach { closeLinkLocked(it, reason = "transport stopped") }
             closeServerLocked()
             adapter = null
-            outgoingPolicy = OutgoingConnectionPolicy()
+            outgoingPolicy = newOutgoingPolicy()
             reason = "Stopped"
             publishStatusLocked()
             publishLinksLocked()
@@ -504,7 +511,7 @@ class NativeBleTransport(
         val settings = AdvertiseSettings.Builder()
             .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
             .setConnectable(true)
-            .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
+            .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
             .build()
         // Only the service UUID is advertised. No device name, content or location.
         val data = AdvertiseData.Builder()
@@ -568,9 +575,14 @@ class NativeBleTransport(
             return
         }
 
-        // Filter by service UUID so only AFTERNET advertisements wake the scanner.
+        // Filter by service UUID so hardware-offloaded scanning wakes only for AFTERNET advertisements.
         val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid(UUID_SERVICE)).build()
-        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_BALANCED).build()
+        val settings = ScanSettings.Builder()
+            .setScanMode(ScanSettings.SCAN_MODE_BALANCED)
+            .setMatchMode(ScanSettings.MATCH_MODE_AGGRESSIVE)
+            .setNumOfMatches(ScanSettings.MATCH_NUM_MAX_ADVERTISEMENT)
+            .setReportDelay(0L)
+            .build()
         val callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 synchronized(lock) {
@@ -680,6 +692,7 @@ class NativeBleTransport(
             lastRssi = rssi
         }
         linkById[link.linkId] = link
+        BriefWakeLock.pulse(context, "afternet:ble_transfer", 8_000L)
         Log.i(TAG, "GATT client initialized: connecting to advertising peer (rssi=$rssi)")
         link.gatt = device.connectGatt(context, false, clientCallback(link), BluetoothDevice.TRANSPORT_LE)
         scheduleHandshakeTimeout(link)
@@ -723,6 +736,7 @@ class NativeBleTransport(
                         link.connectedAtMs = clock()
                         link.state = LinkState.CONNECTED
                         linkById[id] = link
+                        BriefWakeLock.pulse(context, "afternet:ble_transfer", 8_000L)
                         scheduleHandshakeTimeout(link)
                         publishLinksLocked()
                     }
@@ -1036,6 +1050,7 @@ class NativeBleTransport(
 
     private fun handleInboundFragmentLocked(link: Link, characteristic: UUID, bytes: ByteArray) {
         link.lastActivityMs = clock()
+        BriefWakeLock.pulse(context, "afternet:ble_transfer", 8_000L)
         val frame = try {
             Frame.decode(bytes)
         } catch (e: ProtocolException) {

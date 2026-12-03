@@ -19,6 +19,7 @@ import com.afternet.transport.NativeBleTransport
 import com.afternet.transport.LinkState
 import com.afternet.transport.TransportKind
 import com.afternet.transport.TransportManager
+import com.afternet.util.IncomingSosAlertNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -56,6 +57,9 @@ class AfternetApplication : Application() {
         private set
 
     lateinit var airGapImporter: AirGapPacketImporter
+        private set
+
+    lateinit var alertNotifier: IncomingSosAlertNotifier
         private set
 
     /** Developer-only BLE message test. Exposed only in debug builds. */
@@ -115,10 +119,17 @@ class AfternetApplication : Application() {
             onMessageStored = { _, fromPeerId -> delivery.onLocalInventoryChanged(excludePeerId = fromPeerId) },
             onReceiptApplied = { messageId -> delivery.onResponderReceiptAvailable(messageId) },
         )
+        alertNotifier = IncomingSosAlertNotifier(this, appScope)
         val incoming = IncomingMessageHandler(
             repository = reports,
             transports = transports,
             onMessagePersisted = { _, fromPeerId -> delivery.onLocalInventoryChanged(excludePeerId = fromPeerId) },
+            onEmergencyStored = { body, _ ->
+                alertNotifier.notifyIncoming(
+                    body = body,
+                    soundEnabled = preferences.incomingAlertSoundEnabled.value,
+                )
+            },
         )
         devTest = DeveloperMessageTest(reports, delivery, transports, appScope)
 

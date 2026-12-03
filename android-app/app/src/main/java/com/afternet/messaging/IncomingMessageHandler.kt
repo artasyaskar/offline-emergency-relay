@@ -40,6 +40,7 @@ class IncomingMessageHandler(
      * Receives `(messageId, receivedFromPeerId)`.
      */
     private val onMessagePersisted: ((messageId: String, fromPeerId: String) -> Unit)? = null,
+    private val onEmergencyStored: ((body: EmergencyBody, fromPeerId: String) -> Unit)? = null,
 ) {
     companion object {
         private const val TAG = "AfternetIncoming"
@@ -76,6 +77,7 @@ class IncomingMessageHandler(
             is ReportRepository.PersistOutcome.Stored -> {
                 Log.i(TAG, "PERSISTED ${body.messageId} from ${peerId.take(8)} session=${session ?: "none"}")
                 sendAck(peerId, body.messageId, "STORED")
+                onEmergencyStored?.invoke(body, peerId)
                 onMessagePersisted?.invoke(body.messageId, peerId)
             }
             is ReportRepository.PersistOutcome.Duplicate -> {
