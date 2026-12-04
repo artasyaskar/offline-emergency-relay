@@ -43,3 +43,6 @@ gateway/dashboard/dist/
 
 # Personal working notes (not a product deliverable). Kept locally, not tracked.
 updated_chatgpt_recommendations.txt
+
+# Local demo video recordings & media captures (upload externally, never commit)
+video/
