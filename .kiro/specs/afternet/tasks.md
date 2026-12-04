@@ -68,7 +68,7 @@ Never promote `IMPLEMENTED`, `AUTOMATED_TESTED`, or `SOFTWARE SIMULATION` to `PH
 ## Phase 9–11: Validation Matrix, Governance & Reliability
 
 - [ ] **9.1** Expand physical matrix: isolated wireless hotspot upload (`UDP 8766` + `HTTP 8765`), Citizen Web Portal capture from phone browser, Central-Only scan-only chipset test, and 3-phone `A → B → C` physical routing *(two-phone `v0.5.0-rc` BLE + USB-bridged gateway + BLE `RECEIPT` return completed `2026-11-21`)*. — `IN_PROGRESS`
-- [x] **10.1–10.8** Sanitized git hygiene, `.kiro/` (specs + steering + 3 IDE hooks + `.kiro/settings/mcp.json`) + `.agents/` synchronization, threat model (`v1.4`). — `AUTOMATED_TESTED` *(remote push awaits explicit approval)*
+- [x] **10.1–10.8** Sanitized git hygiene, `.kiro/` (specs + steering + 3 IDE hooks + `.kiro/settings/mcp.json`) synchronization, threat model (`v1.4`). — `AUTOMATED_TESTED`
 - [x] **11.1–11.6** `OutgoingConnectionPolicy` (9 JVM tests) + 5-min scanner watchdog; ADR 0001 token deferred. — `AUTOMATED_TESTED` / `IN_PROGRESS` *(physical churn stress test pending)*
 
 ## Phase 12–17: Product UI, Survival Tools, Kiro MCP, Welfare Check-Ins & Release Packaging (`v0.7.0-rc`)

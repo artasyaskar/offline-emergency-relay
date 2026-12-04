@@ -136,7 +136,7 @@ See [`docs/SECURITY_THREAT_MODEL.md`](docs/SECURITY_THREAT_MODEL.md) for the com
 | [`gateway/dashboard/`](gateway/dashboard/) | Offline-capable React + TypeScript responder command console & Citizen SOS Web Portal (`?mode=sos`) served by FastAPI at `/`. |
 | [`scripts/`](scripts/) | Verified automation (`run-protocol-tests.ps1`, `build-signed-release.ps1`, and hook guards). |
 | [`docs/`](docs/) | Normative specs (`AFTERNET_PROTOCOL.md`, `NETWORKING_ARCHITECTURE.md`, `IOS_INTEROPERABILITY.md`, `SECURITY_THREAT_MODEL.md`), [`protocol-test-vectors-v1.json`](docs/protocol-test-vectors-v1.json), ADRs, [`RELEASE_AND_INSTALLATION_GUIDE.md`](docs/RELEASE_AND_INSTALLATION_GUIDE.md), [`DEMO_AND_SUBMISSION_GUIDE.md`](docs/DEMO_AND_SUBMISSION_GUIDE.md), [`screenshots/`](docs/screenshots/android/), and [`validation/`](docs/validation/README.md). |
-| [`.kiro/`](.kiro/) & [`.agents/`](.agents/) | Synchronized Kiro feature specifications/steering and Antigravity engineering rules, skills, and hooks. |
+| [`.kiro/`](.kiro/) | Synchronized Kiro feature specifications, steering rules, PostFileSave hooks, and stdio MCP configuration. |
 | [`android-poc/`](android-poc/) | Legacy two-phone Google Nearby PoC (reference only; excluded from product build). |
 
 ## License

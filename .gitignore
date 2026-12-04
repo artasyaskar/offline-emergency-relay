@@ -14,6 +14,7 @@ local.properties
 .idea/
 *.iml
 .vscode/
+.agents/
 
 # Signing material and credentials. Never commit these. Future release signing reads them from environment variables
 # or from a keystore.properties file kept outside the repository.

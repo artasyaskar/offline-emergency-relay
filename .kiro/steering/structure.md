@@ -18,7 +18,6 @@
 | `ios/AfternetIOS/` | Authored native Swift CoreBluetooth + CryptoKit package aligned with `docs/protocol-test-vectors-v1.json` (awaits macOS/Xcode + iPhone hardware). |
 | `docs/` | Normative specs, ADRs, `protocol-test-vectors-v1.json`, `KIROWEEN_SUBMISSION.md`, `RELEASE_AND_INSTALLATION_GUIDE.md`, `DEMO_AND_SUBMISSION_GUIDE.md`, screenshots, and sanitized `validation/`. |
 | `.kiro/` | Synchronized Kiro master/domain `specs/`, `steering/`, automated `hooks/`, and `settings/mcp.json`. |
-| `.agents/` | Antigravity-native project rules, skills, and verified lifecycle hooks synchronized with `.kiro/`. |
 | `scripts/` | Verified test, release signing, offline verification (`verify-all-offline.ps1`), and hook automation scripts. |
 | `.github/workflows/` | CI workflow verifying Android tests/lint/debug/release + FastAPI pytest + Vite dashboard build. |
 | `android-poc/` | Legacy two-phone Nearby Connections proof of concept (reference only; excluded from product build). |

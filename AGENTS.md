@@ -13,8 +13,7 @@ AFTERNET is an offline-first, peer-to-peer emergency communication and store-car
 | `protocol/` | Platform-independent pure Kotlin/JVM wire protocol (`:protocol`): constants, GATT UUIDs, framing/fragmentation/reassembly, SHA-256 envelopes, JSON codecs, validation, binary-spray routing policy, `OutgoingConnectionPolicy`, and JVM unit tests. No Android dependencies. |
 | `android-app/` | Canonical Android Gradle root (`:app`, includes `:protocol`). Kotlin, Jetpack Compose, Material 3, Room (KSP), native Android BLE GATT client/server. |
 | `docs/` | Normative specifications (`AFTERNET_PROTOCOL.md`, `NETWORKING_ARCHITECTURE.md`, `IOS_INTEROPERABILITY.md`, `ADDRESS_ROTATION_AND_IDENTITY.md`, `SECURITY_THREAT_MODEL.md`), ADRs (`docs/adr/`), and sanitized physical-device validation records (`docs/validation/`). |
-| `.kiro/` | Authoritative Kiro project knowledge: steering (`steering/`), feature specifications (`specs/`), and Kiro hook (`hooks/protocol-tests-on-save.json`). Must stay synchronized with code and evidence. |
-| `.agents/` | Antigravity-native project rules (`rules/`), reusable operational skills (`skills/`), and verified lifecycle hooks (`hooks.json`). |
+| `.kiro/` | Authoritative Kiro project knowledge: steering (`steering/`), feature specifications (`specs/`), automated `hooks/`, and `settings/mcp.json`. Must stay synchronized with code and evidence. |
 | `scripts/` | Verified developer automation scripts (including `run-protocol-tests.ps1` and hook helpers). |
 | `android-poc/` | Legacy two-phone Google Nearby Connections proof of concept. Reference only; not part of the canonical product build. |
 
@@ -71,4 +70,3 @@ When requirements, protocol rules, schema, or milestone progress change:
 1. Update the relevant `.kiro/specs/` requirement/design/task files with truthful status labels.
 2. Update `docs/AFTERNET_PROTOCOL.md`, `docs/NETWORKING_ARCHITECTURE.md`, or an ADR if architecture or wire behavior changed.
 3. Update `IMPLEMENTATION_STATUS.md` and `README.md` only with verified facts.
-4. Keep `.agents/rules/` concise and update `.agents/skills/` only when repeatable procedures change.
