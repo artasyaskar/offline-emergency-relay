@@ -211,12 +211,14 @@ interface ReportDao {
 
     /**
      * Persistent store-carry-forward queue: all non-cancelled, non-expired reports (both local-origin
-     * and received from peers) that still have hop budget, ordered by priority ascending then oldest first.
+     * and received from peers) that still have hop budget and have not yet been explicitly confirmed
+     * by an authorized responder, ordered by priority ascending then oldest first.
      */
     @Query(
         "SELECT $OUTGOING_COLUMNS FROM emergency_messages m " +
             "INNER JOIN copy_state c ON c.messageId = m.messageId " +
             "WHERE c.cancelled = 0 AND m.expiresAtMs > :nowMs AND c.hopsRemaining >= 1 " +
+            "AND c.deliveryState != 'ACKNOWLEDGED_BY_RESPONDER' " +
             "ORDER BY m.priority ASC, m.createdAtMs ASC",
     )
     suspend fun getForwardingCandidates(nowMs: Long): List<OutgoingRow>
